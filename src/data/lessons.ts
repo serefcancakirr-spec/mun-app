@@ -113,33 +113,13 @@ export const lessons: Lesson[] = [
     ],
   },
   {
-    id: 'akis', title: 'Oturum nasıl ilerler?', goal: 'Oturumda hangi aşamada olduğunu ve ne yapacağını bileceksin.', ruleset: 'hmun',
-    body: [
-      'Bu ders Harvard usulünü anlatır. Oturum yoklamayla başlar. Ülken okununca “present” ya da “present and voting” dersin. İkincisi, karar oylamasında çekimser kalmayacağın anlamına gelir.',
-      'Sonra konuşmacı listesi açılır. Konuşmak isteyen ülkeler listeye yazılır ve sırayla konuşur.',
-      'Tartışmanın biçimini değiştirmek için öneri verirsin. Buna motion denir. Başkan sorunca plakanı kaldırır, önerini söylersin ve komite oylar.',
-      'Moderated caucus’ta herkes yerinde oturur ve tek bir alt konu konuşulur. Başkan tek tek söz verir, konuşmalar kısadır.',
-      'Unmoderated caucus’ta herkes ayağa kalkar ve istediğiyle konuşur. Gruplar burada kurulur, karar metinleri çoğunlukla burada yazılır.',
-      'Usulle ya da kendi durumunla ilgili bir şey söyleyeceksen point kullanırsın. Örneğin konuşmacıyı duymuyorsan “point of personal privilege” dersin.',
-    ],
-    words: [['Placard', 'Üstünde ülkenin adı yazan plaka.'], ['Motion', 'Komitenin ne yapacağına dair öneri. Oylanır.'], ['Point', 'Usul ya da rahatsızlık bildirimi. Oylanmaz.'], ['Moderated caucus', 'Başkanın söz verdiği, tek konulu kısa tartışma.'], ['Unmoderated caucus', 'Serbest görüşme arası.'], ['Bloc', 'Birlikte çalışan ülkeler.']],
-    example: { title: 'Motion verirken söylenecekler', en: true, lines: ['Motion for a ten-minute moderated caucus with a one-minute speaking time, to discuss funding.', 'Motion for a fifteen-minute unmoderated caucus.'], note: 'Moderated caucus’ta toplam süreyi, konuşma süresini ve konuyu söylersin. Unmoderated caucus’ta süre yeter.' },
-    mistake: { wrong: 'Unmoderated caucus’ta yerinde oturup beklemek.', right: 'Kalkıp konuşmasını beğendiğin bir ülkeye gitmek: “Finansman önerin bizimkine benziyor, birlikte yazalım mı?”' },
-    todo: { text: 'Kurallar sayfasında yapmak istediğin şeyi seçip İngilizcesini bulabilirsin. Üç cümleyi yüksek sesle oku. THIMUN’a katılacaksan orada THIMUN usulünü seç.', href: '#kurallar', link: 'Kurallara bak' },
-    questions: [
-      { q: 'Bir grup kurmak istiyorsun. Hangi motion uygun?', options: ['Moderated caucus', 'Unmoderated caucus', 'Point of order'], answer: 1, why: 'Unmoderated caucus serbest görüşme süresidir.' },
-      { q: 'Konuşmacıyı duyamıyorsun. Ne dersin?', options: ['Point of personal privilege', 'Motion to adjourn the meeting', 'Hiçbir şey, beklerim'], answer: 0, why: 'Duyamama, konuşmacıyı bölebileceğin tek durumdur.' },
-      { q: 'Moderated caucus isterken ne söylersin?', options: ['Yalnızca ülkemin adını', 'Yalnızca süreyi', 'Toplam süreyi, konuşma süresini ve konuyu'], answer: 2, why: 'Komite neyi oyladığını bilmelidir.' },
-    ],
-  },
-  {
     id: 'karar', title: 'Karar yazmak', goal: 'Bir giriş ve bir karar maddesi yazabileceksin.',
     body: [
       'Karar, komitenin ortak metnidir ve tek bir uzun cümle gibi yazılır. İki bölümü vardır.',
       'Giriş maddeleri nedeni anlatır: Hangi sorun var, daha önce hangi kararlar alındı? “Recalling” ya da “Deeply concerned” gibi bir kalıpla başlar ve virgülle biter. Numarası yoktur.',
       'Karar maddeleri ne yapılacağını söyler. Numaralıdır, “Requests” ya da “Encourages” gibi bir fiille başlar ve noktalı virgülle biter. Son madde noktayla biter.',
       'Fiilin gücüne dikkat et. “Encourages” yumuşaktır, “Urges” daha güçlüdür. “Demands” gibi en sert fiiller Güvenlik Konseyi’ne bırakılır.',
-      'Harvard usulünde metni yazanlara sponsor denir. Signatory ise yalnızca metnin tartışılmasını ister. İmza, evet oyu sözü değildir.',
+      'Harvard usulünde metni yazanlara sponsor denir. Signatory ise yalnızca metnin tartışılmasını ister. İmza, evet oyu sözü değildir. THIMUN’da bunların yerine main submitter ve co-submitter vardır.',
     ],
     words: [['Preambulatory clause', 'Giriş maddesi. Nedeni anlatır.'], ['Operative clause', 'Karar maddesi. Ne yapılacağını söyler.'], ['Sponsor', 'Metni yazan ülke.'], ['Signatory', 'Metnin tartışılmasını isteyen ülke.'], ['Amendment', 'Metinde değişiklik önerisi.']],
     example: { title: 'Dört maddelik mini karar', en: true, lines: ['Recalling its resolution 64/292 on the human right to water and sanitation,', 'Deeply concerned that 2.1 billion people lack safely managed drinking water,', '1. Encourages Member States to share data on common rivers;', '2. Requests UNICEF to support safe water in schools through voluntary contributions.'], note: 'İlk ikisi nedeni, son ikisi yapılacak işi söyler. Noktalama işaretlerine bak.' },
@@ -163,11 +143,135 @@ export const lessons: Lesson[] = [
     words: [['In favor', 'Evet.'], ['Against', 'Hayır.'], ['Abstain', 'Çekimser kalmak.'], ['Simple majority', 'Evetin hayırdan fazla olması.'], ['Two-thirds majority', 'Evetin, hayırın en az iki katı olması.']],
     example: { title: 'Gerçek bir oylama', lines: ['Genel Kurul, Aralık 2022’de enkaz bırakan uydu vurma denemelerinin yapılmaması çağrısını oyladı (A/RES/77/41).', '155 evet, 9 hayır, 9 çekimser.', 'Çekimserler sayılmaz. 155, 9’dan büyük olduğu için karar geçti.'], note: 'Bir ülkenin böyle bir oylamadaki oyu, sana tutumunu gösteren iyi bir ipucudur.' },
     mistake: { wrong: 'Taslağını desteklemeyen ülkeyle konuşmayı bırakmak.', right: '“Hangi maddeyi değiştirsek destek verirsin?” diye sormak. Bazen tek kelime yeter.' },
-    todo: { text: 'Konferans hazırlığının hangi adımda olduğunu Panel’de görebilirsin.', href: '#panel', link: 'Hazırlığına dön' },
+    todo: { text: 'Temel dersler bitti. Sırada konferansının usul dersleri var. İstersen önce hazırlığına bak.', href: '#panel', link: 'Hazırlığına bak' },
     questions: [
       { q: '20 evet, 12 hayır. Üçte iki sağlandı mı?', options: ['Evet', 'Hayır'], answer: 1, why: '12 hayıra karşı en az 24 evet gerekirdi.' },
       { q: '10 evet, 8 hayır, 15 çekimser. Salt çoğunlukla geçer mi?', options: ['Evet', 'Hayır, çekimserler daha fazla', 'Oylama yenilenir'], answer: 0, why: 'Çekimserler sayılmaz, 10 evet 8 hayırdan fazladır.' },
       { q: 'Bir ülke taslağına karşı. İlk ne yaparsın?', options: ['Kürsüden onu eleştiririm', 'Hangi maddeye karşı olduğunu sorarım', 'Taslağı geri çekerim'], answer: 1, why: 'Sorunu bilirsen maddeyi değiştirip oy kazanabilirsin.' },
     ],
   },
+  {
+    id: 'akis', title: 'Yoklama ve konuşmacı listesi', goal: 'Oturumun ilk yarım saatinde ne yapacağını bileceksin.', ruleset: 'hmun',
+    body: [
+      'Oturum yoklamayla başlar. Ülken okununca plakanı kaldırır ve iki şeyden birini söylersin: “present” ya da “present and voting”.',
+      '“Present” dersen karar oylamasında çekimser kalabilirsin. “Present and voting” dersen yalnızca evet ya da hayır verebilirsin ve o oturumda bundan geri dönemezsin. Emin değilsen “present” de.',
+      'Üyelerin dörtte biri salondaysa tartışma açılır. Oylama içinse yarıdan fazlası gerekir.',
+      'Sonra konuşmacı listesi açılır. Adını yazdırmak için plakanı kaldırırsın. Her konuşma başta bir dakikadır. Liste, konu bitene kadar açık kalır ve başka bir şey yapılmadığında komite hep ona döner.',
+      'Konuşman erken biterse kalan süreni bırakırsın, buna yield denir. Üç seçeneğin var: başka bir delegeye, sorulara ya da başkana.',
+    ],
+    words: [['Roll call', 'Yoklama.'], ['Present', 'Buradayım, çekimser kalabilirim.'], ['Present and voting', 'Buradayım, çekimser kalmayacağım.'], ['Speakers’ list', 'Konuşmacı sırası.'], ['Moderator', 'Tartışmayı yöneten ve söz veren kişi.'], ['Yield', 'Kalan süreyi bırakmak.']],
+    example: { title: 'Kürsüde söylenecekler', en: true, lines: ['Kenya is present.', 'Kenya would like to be added to the speakers’ list.', 'Kenya yields its remaining time to questions.', 'Kenya yields its remaining time to the Chair.'], note: 'Konuşmandan eminsen süreni sorulara bırak. Yalnızca cevapların süreden düşer, yani daha uzun konuşmuş olursun.' },
+    mistake: { wrong: 'Kendini hazır hissedene kadar listeye yazılmamak.', right: 'Baştan yazılmak. Büyük komitelerde sıra çok geç gelebilir, beklerken konuşmanı düzeltirsin.' },
+    todo: { text: 'Konuşma sekmesinde bir dakikalık konuşmanı yaz ve sonuna bir yield cümlesi ekle.', href: '#yaz', link: 'Konuşmanı aç' },
+    questions: [
+      { q: 'Karar oylamasında çekimser kalmak isteyebilirsin. Yoklamada ne dersin?', options: ['Present and voting', 'Present', 'Hiçbir şey'], answer: 1, why: '“Present” çekimser kalma hakkını korur.' },
+      { q: 'Konuşman 40 saniyede bitti. Kalan süreyle ne yapabilirsin?', options: ['Sorulara, bir delegeye ya da başkana bırakırım', 'Sonraki konuşmama eklerim', 'Mecburen konuşmayı sürdürürüm'], answer: 0, why: 'Bu üçü Harvard usulündeki yield seçenekleridir.' },
+      { q: '40 üyeli komitede 12 ülke salonda. Ne yapılabilir?', options: ['Hem tartışma hem oylama', 'Hiçbiri', 'Tartışma açılır, oylama yapılamaz'], answer: 2, why: 'Tartışma için 10 ülke yeter. Oylama için en az 21 ülke gerekir.' },
+    ],
+  },
+  {
+    id: 'h-caucus', title: 'Point, motion ve caucus', goal: 'Doğru anda doğru İngilizce cümleyi söyleyebileceksin.', ruleset: 'hmun',
+    body: [
+      'Point, usul ya da kendi durumun hakkındadır ve oylanmaz. Duymuyorsan “personal privilege”, usul hatası varsa “order”, kuralı soracaksan “parliamentary inquiry” dersin. Konuşmacıyı yalnızca duyamadığında bölebilirsin.',
+      'Motion, komitenin ne yapacağına dair öneridir ve oylanır. Çoğu için evet oylarının hayırdan fazla olması yeter. Bu usul oylamalarında çekimser oy yoktur.',
+      'Moderated caucus tek bir alt konuyu konuşmak içindir. Herkes yerinde oturur, Moderator tek tek söz verir. Konuyu, konuşma süresini ve toplam süreyi söylersin. Burada yield yapılmaz.',
+      'Unmoderated caucus’ta herkes ayağa kalkar ve istediğiyle konuşur. Yalnızca süreyi söylersin. Gruplar burada kurulur, metinler burada yazılır.',
+      'Birden çok motion varsa önce tartışmayı en çok bölen oylanır. Bu yüzden unmoderated caucus, moderated caucus’tan önce oylanır.',
+      'Süre yetmezse uzatma istenir. Uzatma, ilk sürenin yarısını geçemez.',
+    ],
+    words: [['Placard', 'Üstünde ülkenin adı yazan plaka.'], ['Point', 'Usul ya da rahatsızlık bildirimi. Oylanmaz.'], ['Motion', 'Komitenin ne yapacağına dair öneri. Oylanır.'], ['Moderated caucus', 'Söz verilerek yapılan, tek konulu tartışma.'], ['Unmoderated caucus', 'Serbest görüşme.'], ['Bloc', 'Birlikte çalışan ülkeler.']],
+    example: { title: 'Motion cümleleri', en: true, lines: ['Motion for a ten-minute moderated caucus with a one-minute speaking time, on the topic of funding.', 'Motion for a fifteen-minute unmoderated caucus.', 'Motion to extend the caucus by five minutes.'], note: 'Moderator “Are there any points or motions?” diye sorunca plakanı kaldır. Söz almadan konuşma.' },
+    mistake: { wrong: 'Unmoderated caucus’ta yerinde oturup beklemek.', right: 'Kalkıp konuşmasını beğendiğin bir ülkeye gitmek: “Finansman önerin bizimkine benziyor, birlikte yazalım mı?”' },
+    todo: { text: 'Kurallar sayfasında Harvard usulünü seç. Üç motion cümlesini yüksek sesle oku.', href: '#kurallar', link: 'Kurallara bak' },
+    questions: [
+      { q: 'Bir grup kurmak istiyorsun. Hangi motion uygun?', options: ['Moderated caucus', 'Unmoderated caucus', 'Point of order'], answer: 1, why: 'Unmoderated caucus serbest görüşme süresidir.' },
+      { q: 'Moderated caucus isterken ne söylersin?', options: ['Yalnızca süreyi', 'Yalnızca konuyu', 'Konuyu, konuşma süresini ve toplam süreyi'], answer: 2, why: 'Üçü de söylenmezse öneri eksik kalır.' },
+      { q: '20 dakikalık caucus bitti. En çok kaç dakika uzatılabilir?', options: ['10', '20', '30'], answer: 0, why: 'Uzatma ilk sürenin yarısını geçemez.' },
+    ],
+  },
+  {
+    id: 'h-karar', title: 'Taslaktan oylamaya', goal: 'Bir taslağın karara dönüşmesini adım adım izleyebileceksin.', ruleset: 'hmun',
+    body: [
+      'Fikirler önce working paper olur. Bu, komitenin tartıştığı ilk taslaktır. Üzerinde çalışılır, benzerleri birleştirilir ve draft resolution hâline gelir.',
+      'Taslağın tanıtılması için Director’ın onayı ve yeterli sayıda sponsor ile signatory gerekir. Sayıyı Director söyler. Sonra biri “Motion to introduce the resolutions” der.',
+      'Sponsorlardan seçilen bir grup taslağı anlatır ve soruları cevaplar. Bu gruba authors’ panel denir.',
+      'Değişiklik önerisine amendment denir. Bütün sponsorlar kabul ederse friendly olur ve hemen metne girer. Biri bile karşıysa unfriendly olur ve üçte iki oy ister.',
+      '“Motion to enter voting procedure” kabul edilirse tartışma kapanır ve oylama başlar. Kararın geçmesi için evet oylarının hayırdan fazla olması yeter.',
+    ],
+    words: [['Working paper', 'Tartışılan ilk taslak.'], ['Draft resolution', 'Onaylanmış karar taslağı.'], ['Director', 'Belgeleri onaylayan komite yöneticisi.'], ['Authors’ panel', 'Taslağı sunan ve soru alan sponsorlar.'], ['Friendly amendment', 'Bütün sponsorların kabul ettiği değişiklik.'], ['Unfriendly amendment', 'En az bir sponsorun karşı olduğu değişiklik.']],
+    example: { title: 'Bir değişikliğin yolu', lines: ['Fransa, kararın 3. maddesine bir bitiş tarihi eklemek istiyor.', 'Taslağın dört sponsoru var. Üçü kabul ediyor, biri karşı çıkıyor.', 'Değişiklik unfriendly sayılıyor ve oylanıyor: 18 evet, 10 hayır.', 'Üçte iki için en az 20 evet gerekiyordu. Değişiklik düşüyor.'], note: 'Fransa karşı çıkan sponsorla önceden konuşup onu ikna etseydi oylamaya gerek kalmayacaktı.' },
+    mistake: { wrong: 'Taslak bitince imza aramaya başlamak.', right: 'Yazarken imza toplamak. İmzanın destek sözü olmadığını, yalnızca tartışılsın demek olduğunu anlatmak.' },
+    todo: { text: 'Karar sekmesinde konu, sponsor ve imzacı satırlarını doldur, bir de karar maddesi ekle.', href: '#yaz', link: 'Taslağını aç' },
+    questions: [
+      { q: 'Bütün sponsorlar değişikliği kabul etti. Ne olur?', options: ['Hemen metne eklenir', 'Üçte iki oy gerekir', 'Taslak geri çekilir'], answer: 0, why: 'Bu friendly amendment’tır.' },
+      { q: 'Unfriendly amendment: 22 evet, 12 hayır. Geçer mi?', options: ['Evet, evet oyları fazla', 'Hayır, en az 24 evet gerekir'], answer: 1, why: 'Üçte iki için evet, hayırın en az iki katı olmalıdır.' },
+      { q: 'Taslağı oylamaya götürmek için ne dersin?', options: ['Point of order', 'Motion for a moderated caucus', 'Motion to enter voting procedure'], answer: 2, why: 'Kabul edilirse tartışma kapanır ve oylama başlar.' },
+    ],
+  },
+  {
+    id: 't-lobi', title: 'Lobbying ve merging', goal: 'Tartışma başlamadan bir gruba girip taslağa katkı verebileceksin.', ruleset: 'thimun',
+    body: [
+      'THIMUN’da kararlar oturum sırasında değil, başta yazılır. Bu süreye lobbying denir. Konferansa kendi taslağınla ya da en azından birkaç maddeyle gelirsin.',
+      'Aynı konuda çalışan ülkeleri bulur, fikirlerini anlatırsın. Benzer taslaklar tek metinde birleştirilir, buna merging denir.',
+      'Grup bir main submitter seçer. Kararı o okur ve ilk konuşmayı o yapar. Diğer destekçiler co-submitter olur. Kaç co-submitter gerektiğini konferans belirler. Lahey 2026’da sayı 20’ydi.',
+      'Taslağı önce başkanlar, sonra Approval Panel inceler: Biçimi doğru mu, komitenin yetkisine uyuyor mu? Onaylanmayan taslak düzeltilip yeniden verilir.',
+      'Harvard usulündeki caucus’lar burada yoktur. Grup kurma işi lobbying’de biter, o yüzden bu süreyi iyi kullan.',
+    ],
+    words: [['Lobbying', 'Tartışmadan önceki görüşme ve yazma süresi.'], ['Merging', 'Taslakları birleştirmek.'], ['Main submitter', 'Kararı sunan delegasyon.'], ['Co-submitter', 'Kararı birlikte sunan delegasyon.'], ['Approval Panel', 'Taslakları inceleyip onaylayan ekip.']],
+    example: { title: 'Lobbying’de sohbet açmak', en: true, lines: ['Hi, I am the delegate of Kenya. What are you working on?', 'Your clause on funding is close to ours. Could we merge them?', 'Would you like to co-submit this resolution?'], note: 'Üç cümle yeter. İlkini söylemek en zorudur, sonrası kendiliğinden gelir.' },
+    mistake: { wrong: 'Taslağının tek kelimesine dokundurmamak.', right: 'En önemli iki maddeni korumak, gerisini diğer ülkelerin fikirleriyle birleştirmek.' },
+    todo: { text: 'Konferansının kurallarını THIMUN seçersen Karar sekmesi main submitter ve co-submitter alanlarını gösterir. İki karar maddesi yaz.', href: '#yaz', link: 'Taslağını hazırla' },
+    questions: [
+      { q: 'THIMUN’da gruplar en çok ne zaman kurulur?', options: ['Lobbying süresinde', 'Unmoderated caucus’ta', 'Oylamadan sonra'], answer: 0, why: 'THIMUN’da caucus yoktur, görüşmeler başta yapılır.' },
+      { q: 'Kararı kürsüde ilk kim savunur?', options: ['Başkan', 'Main submitter', 'En son imza atan ülke'], answer: 1, why: 'Main submitter kararı okur ve ilk konuşmayı yapar.' },
+      { q: 'Merging ne demektir?', options: ['Taslağı oylamak', 'Taslağı geri çekmek', 'Benzer taslakları birleştirmek'], answer: 2, why: 'Ortak metin daha çok destek toplar.' },
+    ],
+  },
+  {
+    id: 't-tartisma', title: 'Open debate ve sorular', goal: 'Söz alıp konuşabilecek ve konuşmacıya soru sorabileceksin.', ruleset: 'thimun',
+    body: [
+      'Main submitter kararın ana maddelerini okur. Başkan bir süre belirler ve open debate başlar. Bu sürede hem kararı destekleyenler hem karşı çıkanlar konuşabilir.',
+      'Söz almak için başkan sorduğunda plakanı kaldırırsın. Adın okununca kürsüye gider, “Honourable chairs, fellow delegates” diye başlarsın.',
+      'Konuşman bitince başkan soru alıp almayacağını sorar. Kabul edersen diğer delegeler sana soru sorar. Buna point of information denir. Harvard usulünde yoktur, THIMUN’un en canlı bölümüdür.',
+      'Soru kısa olmalı ve gerçekten soru olmalı. Konuşmacıyla karşılıklı sohbet edilmez, ikinci soru ancak başkan izin verirse sorulur.',
+      'Sonra sözü başkana ya da başka bir ülkeye bırakırsın. Söz arka arkaya yalnızca bir kez devredilir. Sana devredildiyse sen onu başkana bırakırsın.',
+    ],
+    words: [['Open debate', 'Lehte ve aleyhte konuşmaların aynı sürede yapılması.'], ['To take the floor', 'Kürsüye çıkıp söz almak.'], ['Point of information', 'Konuşmacıya sorulan soru.'], ['Follow-up', 'Aynı kişinin ikinci sorusu.'], ['The house', 'Salondaki bütün delegeler.']],
+    example: { title: 'Zayıf soru, iyi soru', en: true, lines: ['We disagree with you and your plan is too expensive.', 'Is the speaker aware that this fund would need new contributions every year?', 'Could the delegate explain who will manage the fund?'], note: 'İlki soru değil, yorumdur. Diğer ikisi kısa, nazik ve cevaplanabilir.' },
+    mistake: { wrong: 'Soru korkusuyla her seferinde “no points of information” demek.', right: 'Bir soruya açık olduğunu söylemek: “The delegate is open to one point of information.”' },
+    todo: { text: 'Kurallar sayfasında THIMUN usulünü seç. En alttaki kürsü kalıplarını yüksek sesle oku.', href: '#kurallar', link: 'Kürsü kalıplarına bak' },
+    questions: [
+      { q: 'Hangisi doğru bir point of information?', options: ['The delegate is wrong.', 'Could the delegate explain clause 3?', 'I support this resolution.'], answer: 1, why: 'Point of information soru biçiminde olmalıdır.' },
+      { q: 'Söz sana Mısır’dan devredildi. Konuşman bitince ne yaparsın?', options: ['Sözü Fransa’ya devrederim', 'Mısır’a geri veririm', 'Başkana bırakırım'], answer: 2, why: 'Söz arka arkaya yalnızca bir kez devredilebilir.' },
+      { q: 'Kararı desteklemiyorsun. Open debate’te konuşabilir misin?', options: ['Evet', 'Hayır, yalnızca destekleyenler konuşur'], answer: 0, why: 'Open debate’te iki taraf da konuşur.' },
+    ],
+  },
+  {
+    id: 't-oylama', title: 'Değişiklik ve oylama', goal: 'Bir maddeyi değiştirmeyi önerebilecek ve oylamayı takip edebileceksin.', ruleset: 'thimun',
+    body: [
+      'Kararda bir şeyi değiştirmek istiyorsan önce yazılı olarak başkanlara gönderirsin. Sonra söz alır ve amendment’ını sunarsın. Bir amendment tek bir maddeyle ilgili olmalıdır.',
+      'Değişiklikler closed debate ile tartışılır. Önce yalnızca destekleyenler, sonra yalnızca karşı çıkanlar konuşur. Süreleri ayrıdır.',
+      'Karşı çıkanların süresinde değişikliğe de değişiklik önerilebilir. Buna second degree denir. O geçerse ilk değişiklik de geçmiş sayılır.',
+      'THIMUN’da friendly amendment yoktur. Tek kelimelik değişiklik bile oylanır.',
+      'Tartışmayı bitirmek için “previous question” önerilir. Birinin desteklemesi gerekir, buna second denir. Biri itiraz ederse öneri düşer ve tartışma sürer.',
+      'Oylamada evet, hayır ya da çekimser dersin. Evet hayırdan fazlaysa geçer, eşitlikte düşer. Çekimserler sayılmaz.',
+    ],
+    words: [['Closed debate', 'Önce lehte, sonra aleyhte konuşulan tartışma.'], ['Time in favour', 'Destekleyenlerin süresi.'], ['Time against', 'Karşı çıkanların süresi.'], ['Second', 'Bir öneriyi desteklediğini söylemek.'], ['Objection', 'Bir öneriye itiraz etmek.'], ['Previous question', 'Tartışmayı kapatıp oylamaya geçme önerisi.']],
+    example: { title: 'Previous question nasıl işler?', en: true, lines: ['Delegate: Motion to move to the previous question.', 'Another delegate: Second!', 'Chair: Are there any objections?', 'Third delegate: Objection!', 'Chair: There has been an objection. Debate continues.'], note: 'Bir değişikliğin lehte süresinde söylenirse oylamaya değil, aleyhte süreye geçilir.' },
+    mistake: { wrong: 'Bütün kararı kötü bulduğun için maddeleri tek tek sildirmeye çalışmak.', right: 'Kararı iyileştiren bir ekleme önermek. Kararı tümden istemiyorsan aleyhte konuşup hayır oyu vermek.' },
+    todo: { text: 'Kurallar sayfasında THIMUN usulünü seç ve “değişiklik” diye ara. İki derece arasındaki farkı oku.', href: '#kurallar', link: 'Kurallara bak' },
+    questions: [
+      { q: 'Main submitter değişikliğini beğendi. Oylanmadan eklenir mi?', options: ['Evet', 'Hayır, yine oylanır'], answer: 1, why: 'THIMUN’da friendly amendment yoktur.' },
+      { q: 'Previous question önerildi, bir ülke itiraz etti. Ne olur?', options: ['Tartışma sürer', 'Hemen oylamaya geçilir', 'Oturum kapanır'], answer: 0, why: 'İtiraz öneriyi düşürür.' },
+      { q: '14 evet, 14 hayır, 6 çekimser. Karar geçer mi?', options: ['Evet', 'Başkanın oyu belirler', 'Hayır'], answer: 2, why: 'Eşitlikte karar düşer.' },
+    ],
+  },
 ]
+
+export type Track = 'hmun' | 'thimun'
+export const tracks: [Track, string][] = [['hmun', 'Harvard usulü'], ['thimun', 'THIMUN usulü']]
+/** Ortak dersler ve seçilen usulün dersleri. */
+export const lessonsFor = (t: Track) => lessons.filter(l => !l.ruleset || l.ruleset === t)
+/** Öğrencinin seçimi yoksa konferansının kuralları geçerlidir. UNA-USA için Harvard dersleri gösterilir. */
+export const trackOf = (chosen: unknown, rules?: RulesetId): Track =>
+  chosen === 'hmun' || chosen === 'thimun' ? chosen : rules === 'thimun' ? 'thimun' : 'hmun'

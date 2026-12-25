@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
-import { lessons } from '../data/lessons'
+import { lessonsFor, trackOf } from '../data/lessons'
 import { questions } from '../data/questions'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
@@ -70,20 +70,21 @@ export function Home() {
   if (!c || adding) return <><h1>{c ? 'Yeni konferans' : 'MUN’a buradan hazırlan'}</h1>
     <p className="lead">Ülkeni ve konunu gir. Araştırma, yazma ve kurallar sana göre hazırlansın.</p>
     <NewConference onDone={c ? () => setAdding(false) : undefined} />
-    {!c && <><p>Hiç MUN’a gitmediysen önce <a href="#ogren">sekiz kısa derse</a> bak. Komite yönetiyorsan <a href="#baskan">Başkan masası</a>, öğrencilerini izliyorsan <a href="#takim">Takım</a> bölümü konferans eklemeden de çalışır.</p><Backup /></>}</>
+    {!c && <><p>Hiç MUN’a gitmediysen önce <a href="#ogren">kısa derslere</a> bak. Komite yönetiyorsan <a href="#baskan">Başkan masası</a>, öğrencilerini izliyorsan <a href="#takim">Takım</a> bölümü konferans eklemeden de çalışır.</p><Backup /></>}</>
 
   const list = checklist, left = daysUntil(c.start), paper = daysUntil(c.deadline)
   const covered = new Set(c.notes.map(n => n.q)).size, pw = words(c.paper.slice(0, 3).join(' '))
   const com = committees.find(x => x.id === c.committee)?.short ?? ''
   const done = c.done.filter(d => list.some(l => l[0] === d)).length
-  const next = data.learned.length < 3 && !c.notes.length ? ['ogren', 'Önce ilk dersleri bitir'] : covered < questions.length ? ['arastir', `${questions[questions.findIndex((_, i) => !c.notes.some(n => n.q === i))].title}`] : pw < 150 ? ['yaz', 'Position paper’ını yaz'] : !c.speech.trim() ? ['yaz', 'Açılış konuşmanı yaz'] : ['kurallar', 'Kuralları tekrar et']
+  const all = lessonsFor(trackOf(data.track, c.ruleset)), learned = all.filter(l => data.learned.includes(l.id)).length
+  const next = learned < 3 && !c.notes.length ? ['ogren', 'Önce ilk dersleri bitir'] : covered < questions.length ? ['arastir', `${questions[questions.findIndex((_, i) => !c.notes.some(n => n.q === i))].title}`] : pw < 150 ? ['yaz', 'Position paper’ını yaz'] : !c.speech.trim() ? ['yaz', 'Açılış konuşmanı yaz'] : ['kurallar', 'Kuralları tekrar et']
   return <>
     <section className="placard"><p>{c.name}</p><h1>{c.country}</h1><p>{com}{c.topic && `, ${c.topic}`}</p></section>
     <div className="facts">
       <div><b>{left === null ? '–' : Math.max(0, left)}</b>{left !== null && left <= 0 ? 'Konferans başladı ya da bitti' : 'gün kaldı'}<small>{formatDate(c.start)}</small></div>
       <div className={paper !== null && paper >= 0 && paper <= 7 && !c.done.includes('paper') ? 'hot' : ''}><b>{paper === null ? '–' : Math.max(0, paper)}</b>{c.done.includes('paper') ? 'Position paper gönderildi' : paper !== null && paper < 0 ? 'Position paper günü geçti' : 'gün, position paper’a'}<small>{formatDate(c.deadline)}</small></div>
       <div><b>{covered}/{questions.length}</b>araştırma sorusu<small>{c.notes.length} not</small></div>
-      <div><b>{data.learned.length}/{lessons.length}</b>ders bitti<small>{pw} kelime position paper</small></div>
+      <div><b>{learned}/{all.length}</b>ders bitti<small>{pw} kelime position paper</small></div>
     </div>
     <a className="next" href={'#' + next[0]}><small>Sıradaki adım</small>{next[1]}</a>
     <div className="cols">

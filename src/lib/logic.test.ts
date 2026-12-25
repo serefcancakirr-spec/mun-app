@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { guides } from '../data/guides'
 import { topics } from '../data/topics'
-import { lessons } from '../data/lessons'
+import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, sortMotions, speechSeconds } from './logic'
 import type { Conference } from './types'
 
@@ -59,6 +59,11 @@ describe('veri', () => {
     expect(rollCount(seats).canOpen).toBe(true); expect(rollCount(seats, 3).canOpen).toBe(false)
     const c = { ...conf, ruleset: 'thimun' as const, resolution: { ...conf.resolution, sponsors: 'France', signatories: 'Chad' } }
     expect(resolutionText(c, 'GA3', 'General Assembly')).toContain('Main submitter: France\nCo-submitters: Chad')
+  })
+  it('usul dersleri seçime göre gelir', () => {
+    expect(new Set(lessons.map(l => l.id)).size).toBe(lessons.length)
+    expect(lessonsFor('hmun').map(l => l.id)).not.toContain('t-lobi'); expect(lessonsFor('thimun')).toHaveLength(10); expect(lessonsFor('hmun')).toHaveLength(10)
+    expect(trackOf(undefined, 'thimun')).toBe('thimun'); expect(trackOf('hmun', 'thimun')).toBe('hmun'); expect(trackOf(undefined)).toBe('hmun')
   })
   it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
 })
