@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { rulesets, type RulesetId } from '../data/rules'
+import { defaultRuleset } from '../data/rules'
 import { canAbstain, emptyChair, motionOrder, parseSeats, passes, rollCount, sortMotions, uid } from '../lib/logic'
 import { useStore } from '../lib/store'
 import type { Chair, Presence } from '../lib/types'
@@ -20,7 +20,7 @@ export function ChairPage() {
   const [m, setM] = useState({ type: 'Moderated caucus', by: '', detail: '' })
   const [votes, setVotes] = useState<Record<string, Vote>>({})
   const [kind, setKind] = useState<'proc' | 'simple' | 'twoThirds'>('simple')
-  const [rules] = useState<RulesetId>(conf?.ruleset ?? 'una')
+  const rules = conf?.ruleset ?? defaultRuleset
   const n = rollCount(ch.seats), here = ch.seats.filter(s => s.status !== 'absent')
   const next = () => { const [who, ...queue] = ch.queue; set({ queue, seats: ch.seats.map(s => (s.name === who ? { ...s, spoken: s.spoken + 1 } : s)) }); setTurn(turn + 1) }
   const count = (v: Vote) => here.filter(s => votes[s.name] === v).length
@@ -41,7 +41,7 @@ export function ChairPage() {
       <Select label="Tür" value={m.type} onChange={type => setM({ ...m, type })} options={motionOrder.map(x => [x, x])} />
       <Select label="Öneren" value={m.by} onChange={by => setM({ ...m, by })} options={[['', 'Seç'], ...here.map(s => [s.name, s.name] as [string, string])]} />
       <Text label="Ayrıntı" placeholder="10 dk, 1 dk konuşma, finansman" value={m.detail} onChange={detail => setM({ ...m, detail })} /><div className="row"><button className="main">Ekle</button></div></form>
-      <section><h2>Oylama sırası</h2><p>HMUN’daki sıraya göre, en bozucu öneri üstte. {rulesets[rules].id !== 'hmun' && 'Senin konferansında sıra farklı olabilir.'}</p>{ch.motions.length ? <ol className="queue">{sortMotions(ch.motions).map(x => <li key={x.id}><div><b>{x.type}</b><small>{[x.by, x.detail].filter(Boolean).join(', ')}</small></div><button onClick={() => set({ motions: ch.motions.filter(y => y.id !== x.id) })}>Düştü</button><button onClick={() => set({ motions: [] })}>Geçti</button></li>)}</ol> : <p>Bekleyen öneri yok.</p>}</section></div>}
+      <section><h2>Oylama sırası</h2><p>HMUN’daki sıraya göre, en bozucu öneri üstte. {rules !== 'hmun' && 'Senin konferansında sıra farklı olabilir.'}</p>{ch.motions.length ? <ol className="queue">{sortMotions(ch.motions).map(x => <li key={x.id}><div><b>{x.type}</b><small>{[x.by, x.detail].filter(Boolean).join(', ')}</small></div><button onClick={() => set({ motions: ch.motions.filter(y => y.id !== x.id) })}>Düştü</button><button onClick={() => set({ motions: [] })}>Geçti</button></li>)}</ol> : <p>Bekleyen öneri yok.</p>}</section></div>}
     {tab === 'vote' && <><div className="grid2"><Select label="Oylama türü" value={kind} onChange={v => { setKind(v as typeof kind); setVotes({}) }} options={[['simple', 'Karar ya da değişiklik, salt çoğunluk'], ['twoThirds', 'Üçte iki gerektiren oylama'], ['proc', 'Usul oylaması, çekimser yok']]} /></div>
       <div className={'result' + (waiting || !here.length ? '' : passes(yes, no, kind === 'twoThirds' ? 'twoThirds' : 'simple') ? ' pass' : ' fail')} role="status"><b>{yes} evet, {no} hayır, {count('abstain')} çekimser</b><span>{!here.length ? 'Önce yoklama al.' : waiting ? `${waiting} oy bekleniyor.` : !n.canVote ? 'Yeter sayı yok, oylama geçersiz.' : passes(yes, no, kind === 'twoThirds' ? 'twoThirds' : 'simple') ? 'Kabul edildi.' : 'Reddedildi.'}</span></div>
       <ul className="seats">{here.map(s => <li key={s.name}><b>{s.name}</b><div className="tabs">{([['yes', 'Evet'], ['no', 'Hayır'], ...(kind !== 'proc' && canAbstain(s.status) ? [['abstain', 'Çekimser']] : [])] as [Vote, string][]).map(([v, t]) => <button key={v} aria-pressed={votes[s.name] === v} onClick={() => setVotes({ ...votes, [s.name]: v })}>{t}</button>)}</div></li>)}</ul>

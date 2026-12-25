@@ -3,7 +3,7 @@ import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { lessons } from '../data/lessons'
 import { questions } from '../data/questions'
-import { rulesets, type RulesetId } from '../data/rules'
+import { defaultRuleset, rulesetOptions, rulesets, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid, words } from '../lib/logic'
 import { useStore } from '../lib/store'
@@ -20,7 +20,7 @@ function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Confe
   const topic = topics.findIndex(t => t.tr === c.topic)
   return <div className="grid2">
     <Text label="Konferansın adı" value={c.name} required onChange={name => set({ name })} />
-    <Select label="Kurallar" value={c.ruleset} onChange={v => set({ ruleset: v as RulesetId })} options={Object.values(rulesets).map(r => [r.id, r.name])} />
+    <Select label="Kurallar" value={c.ruleset} onChange={v => set({ ruleset: v as RulesetId })} options={rulesetOptions(c.ruleset)} />
     <Text label="Başlangıç" type="date" value={c.start} onChange={start => set({ start })} />
     <Text label="Bitiş" type="date" value={c.end} onChange={end => set({ end })} />
     <Text label="Position paper son günü" type="date" value={c.deadline} onChange={deadline => set({ deadline })} />
@@ -35,7 +35,7 @@ function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Confe
 export function NewConference({ onDone }: { onDone?: () => void }) {
   const { update } = useStore()
   const [c, setC] = useState<Omit<Conference, 'id'>>({
-    name: '', start: '', end: '', deadline: '', ruleset: 'una', country: '', committee: 'GA1', topic: topics[0].tr, keywords: topics[0].keywords[0],
+    name: '', start: '', end: '', deadline: '', ruleset: defaultRuleset, country: '', committee: 'GA1', topic: topics[0].tr, keywords: topics[0].keywords[0],
     notes: [], paper: ['', '', '', ''], speech: '', resolution: { title: '', sponsors: '', signatories: '', clauses: [] }, done: [],
   })
   const set = (p: Partial<Conference>) => setC(x => ({ ...x, ...p }))

@@ -7,6 +7,8 @@ export interface Ruleset {
   sourceUrl?: string
   /** Kurallar resmî bir kitaptan mı alındı, yoksa yaygın uygulama mı? */
   official: boolean
+  /** Hazır olmayan kural setleri seçeneklerde görünmez. */
+  hidden?: boolean
   aiBanned: boolean
   noPrewriting: boolean
   speechSeconds: number
@@ -81,7 +83,7 @@ export const rulesets: Record<RulesetId, Ruleset> = {
   ],
   },
   thimun: {
-    id: "thimun", name: "THIMUN tarzı", official: false, aiBanned: false, noPrewriting: false, speechSeconds: 120, unfriendly: "simple",
+    id: "thimun", name: "THIMUN tarzı", hidden: true, official: false, aiBanned: false, noPrewriting: false, speechSeconds: 120, unfriendly: "simple",
     source: "Yaygın uygulama", strict: [], paper: commonPaper,
     rules: [
     {"want":"Duyamıyorum, rahatsızım","say":"Point of personal privilege","how":"Konuşmacıyı yalnızca duyamıyorsan bölebilirsin.","vote":"Oylama yok"},
@@ -96,3 +98,8 @@ export const rulesets: Record<RulesetId, Ruleset> = {
   ],
   },
 }
+
+export const defaultRuleset: RulesetId = "hmun"
+/** Seçim listesi. Kayıtlı konferansın gizli bir seti varsa o da görünür. */
+export const rulesetOptions = (current?: RulesetId): [string, string][] =>
+  Object.values(rulesets).filter(r => !r.hidden || r.id === current).map(r => [r.id, r.name])
