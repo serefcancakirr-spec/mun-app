@@ -6,6 +6,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 |---|---|---|
 | Panel | Delege | Konferans, geri sayım, hazırlık listesi, yedekleme |
 | Öğren | Yeni başlayan | Sekiz kısa ders ve soru |
+| Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
@@ -26,6 +27,7 @@ npm run build    # dist/ klasörüne derleme
 
 ## Bilinmesi gerekenler
 
+- Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite ve sayıları taşır, not içeriği taşımaz.
 - Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN taslağı `src/data/rules.ts` içinde gizlidir, sonra eklenecek.

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
+import { guides } from '../data/guides'
+import { topics } from '../data/topics'
 import { lessons } from '../data/lessons'
 import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, sortMotions, speechSeconds } from './logic'
 import type { Conference } from './types'
@@ -44,5 +46,13 @@ describe('veri', () => {
   it('yedek doğrulaması', () => { expect(parseData(JSON.stringify({ ...emptyData, conferences: [conf] }))).not.toBeNull(); expect(parseData('{}')).toBeNull(); expect(parseData(JSON.stringify({ ...emptyData, conferences: [{}] }))).toBeNull() })
   it('gün sayısı yerel takvime göre', () => { expect(daysUntil('2027-01-28', new Date(2027, 0, 27, 23, 59))).toBe(1); expect(daysUntil('')).toBeNull() })
   it('ülke adları', () => { expect(countries.length).toBeGreaterThan(190); expect(findCountry('ABD').en).toBe('United States'); expect(findCountry('ispanya').code).toBe('ES'); expect(findCountry('Atlantis').code).toBe('') })
+  it('her konunun eksiksiz rehberi var', () => {
+    expect(Object.keys(guides).sort()).toEqual(topics.map(t => t.tr).sort())
+    for (const g of Object.values(guides)) {
+      expect(g.concepts.length).toBeGreaterThan(2); expect(g.debate.length).toBeGreaterThan(1); expect(g.starts.length).toBeGreaterThan(1)
+      expect(g.steps.map(s => s.year)).toEqual(g.steps.map(s => s.year).sort())
+      for (const s of g.steps) if (s.doc) expect(s.doc).toMatch(/^(A|S|UNEP)\/[A-Z0-9]\S+$/)
+    }
+  })
   it('ders cevapları geçerli', () => lessons.forEach(l => expect(l.options[l.answer]).toBeTruthy()))
 })
