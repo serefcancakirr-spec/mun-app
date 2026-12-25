@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
-import { lessonsFor, trackOf } from '../data/lessons'
-import { questions } from '../data/questions'
+import { guides } from '../data/guides'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
-import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid, words } from '../lib/logic'
+import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid } from '../lib/logic'
+import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
 import { useStore } from '../lib/store'
 import type { Conference } from '../lib/types'
@@ -81,38 +81,35 @@ export function Home() {
   const [adding, setAdding] = useState(false)
   const [edit, setEdit] = useState(false)
   const [me, setMe] = useState('')
-  const all = lessonsFor(trackOf(data.track, c?.ruleset)), learned = all.filter(l => data.learned.includes(l.id)).length
-  const lesson = all.find(l => !data.learned.includes(l.id))
   if (adding) return <><h1>Yeni çalışma</h1><NewConference onDone={() => setAdding(false)} /></>
-  if (!c) return <><h1>Nerede takıldın?</h1><p className="lead">Sana uyan cümleyi seç. Sıra yok, not yok, istediğin zaman dönebilirsin.</p>
-    {lesson && <a className="next" href="#ogren"><small>{learned || Object.keys(data.answers ?? {}).length ? 'Kaldığın yerden devam et' : 'Nereden başlayacağını bilmiyorsan'}</small>{lesson.title}</a>}
-    <Help />
-    <details><summary>Ülkem ve konum belli, sayfaları bana göre hazırla</summary><NewConference /></details>
-    <Backup /></>
-
-  const list = checklist, left = daysUntil(c.start), paper = daysUntil(c.deadline)
-  const covered = new Set(c.notes.map(n => n.q)).size, pw = words(c.paper.slice(0, 3).join(' '))
-  const com = committees.find(x => x.id === c.committee)?.short ?? ''
-  const done = c.done.filter(d => list.some(l => l[0] === d)).length
-  const next = learned < 3 && !c.notes.length ? ['ogren', 'Önce ilk dersleri bitir'] : covered < questions.length ? ['arastir', `${questions[questions.findIndex((_, i) => !c.notes.some(n => n.q === i))].title}`] : pw < 150 ? ['yaz', 'Position paper’ını yaz'] : !c.speech.trim() ? ['yaz', 'Açılış konuşmanı yaz'] : ['alistirma', 'Oturum alıştırması çöz']
+  const path = learningPath(data, c), now = today(data, c), at = path.find(s => s.items.some(i => !i.done))?.id
+  const g = c && guides[c.topic], com = committees.find(x => x.id === c?.committee)?.short ?? ''
+  const left = c ? daysUntil(c.start) : null, paper = c ? daysUntil(c.deadline) : null, done = c ? checklist.filter(l => c.done.includes(l[0])).map(l => l[0]) : []
   return <>
-    <section className="placard"><p>{c.name}</p><h1>{c.country}</h1><p>{com}{c.topic && `, ${c.topic}`}</p></section>
-    <div className="facts">
-      {left !== null && <div><b>{Math.max(0, left)}</b>{left <= 0 ? 'Konferans başladı ya da bitti' : 'gün kaldı'}<small>{formatDate(c.start)}</small></div>}
-      {paper !== null && <div className={paper >= 0 && paper <= 7 && !c.done.includes('paper') ? 'hot' : ''}><b>{Math.max(0, paper)}</b>{c.done.includes('paper') ? 'Position paper gönderildi' : paper < 0 ? 'Position paper günü geçti' : 'gün, position paper’a'}<small>{formatDate(c.deadline)}</small></div>}
-      <div><b>{covered}/{questions.length}</b>araştırma sorusu<small>{c.notes.length} not</small></div>
-      <div><b>{learned}/{all.length}</b>ders bitti<small>{pw} kelime position paper</small></div>
-    </div>
-    <a className="next" href={'#' + next[0]}><small>İstersen sıradaki adım</small>{next[1]}</a>
-    <div className="cols">
-      <section><h2>Nerede takıldın?</h2><Help /></section>
-      <section><h2>Hazırlık listesi</h2><p>{done} / {list.length} tamam</p>{list.map(([id, t]) => <label className="check" key={id}><input type="checkbox" id={'c-' + id} checked={c.done.includes(id)} onChange={e => setConf({ done: e.target.checked ? [...c.done, id] : c.done.filter(x => x !== id) })} />{t}</label>)}</section>
-    </div>
-    <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri ve alıştırmadaki doğru ve yanlışlarını taşır. Notların ve yazıların gitmez.</p>
-        <Text label="Adın" value={me} onChange={setMe} />
-        <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done: c.done.filter(d => list.some(l => l[0] === d)) }, com, list.length, makeStudy(data, c.ruleset))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div></details>
-    <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Ülkeyi, konuyu ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>
-    {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id) }))}>Bu çalışmayı sil</button></div></div>}
+    <section className="today"><h1>Bugün ne yapayım?</h1>
+      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</section>
+
+    <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>
+      <ol className="path">{path.map((s, i) => { const n = s.items.filter(x => x.done).length; return <li key={s.id}><details open={s.id === at}><summary><b>{i + 1}</b><span>{s.title}<small className={n === s.items.length ? 'ok' : ''}>{n === s.items.length ? '✓ Tamam' : `${n} / ${s.items.length} yapıldı`}</small></span></summary>
+        <p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul>{s.items.map(x => <li key={x.title}><a href={x.href}>{x.title}</a>{x.done && <small className="ok">✓ Yapıldı</small>}</li>)}</ul></details></li> })}</ol></section>
+
+    <section className="home"><h2>Takıldığım yer</h2><p>Sana uyan cümleye dokun, doğru sayfa açılsın.</p><Help /></section>
+
+    <section className="home"><h2>Ülkem ve konum</h2>
+      {!c ? <><p>Ülkeni ve konunu seçersen aramalar ve yazma sayfaları sana göre hazırlanır. Bilmiyorsan boş bırak, dersler ve rehberler yine çalışır.</p><NewConference /></> : <>
+        <div className="mine"><div className="placard"><p>{c.name}</p><h3>{c.country}</h3><p>{[com, c.topic].filter(Boolean).join(', ')}</p></div>
+          <div>{g ? <><h3>Konu kısaca</h3><p>{g.summary}</p><a href="#konular">Rehberin tamamını oku</a></> : <><h3>Konu kısaca</h3><p>Bu konu için hazır rehber yok. Araştır sayfasındaki ilk soruyla başla.</p><a href="#arastir">Araştırmaya başla</a></>}</div></div>
+        <div className="cols">{g && <div><h3>Temel kelimeler</h3><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></div>}
+          <div><h3>Notlarım</h3>{c.notes.length ? <>{c.notes.slice(-3).reverse().map(n => <div className="note" key={n.id}><b>{n.title}</b><p>{n.claim}</p></div>)}<a href="#arastir">{c.notes.length > 3 ? `${c.notes.length} notun hepsini gör` : 'Not eklemeye devam et'}</a></> : <p>Henüz not yok. <a href="#arastir">İlk notunu al</a>, burada görünsün.</p>}</div></div>
+        <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Ülkeyi, konuyu ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>
+        {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id) }))}>Bu çalışmayı sil</button></div></div>}</>}</section>
+
+    {c && <details><summary>Konferans tarihleri ve hazırlık listesi</summary>
+      <p>{left === null ? 'Konferans tarihi eklenmedi.' : left > 0 ? `Konferansa ${left} gün kaldı (${formatDate(c.start)}).` : 'Konferans başladı ya da bitti.'} {paper !== null && (c.done.includes('paper') ? 'Position paper gönderildi.' : paper >= 0 ? `Position paper’ın son gününe ${paper} gün kaldı (${formatDate(c.deadline)}).` : 'Position paper günü geçti.')}</p>
+      {checklist.map(([id, t]) => <label className="check" key={id}><input type="checkbox" id={'c-' + id} checked={c.done.includes(id)} onChange={e => setConf({ done: e.target.checked ? [...c.done, id] : c.done.filter(x => x !== id) })} />{t}</label>)}</details>}
+    {c && <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri ve alıştırmadaki doğru ve yanlışlarını taşır. Notların ve yazıların gitmez.</p>
+      <Text label="Adın" value={me} onChange={setMe} />
+      <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done }, com, checklist.length, makeStudy(data, c.ruleset))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div></details>}
     <Backup />
   </>
 }

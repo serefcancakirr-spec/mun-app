@@ -17,4 +17,4 @@ export interface Report { notes: number; covered: number; paperWords: number; sp
 /** Seçili usulde biten dersler ve alıştırmadaki son cevaplar */
 export interface Study { track: 'hmun' | 'thimun'; learned: string[]; right: string[]; wrong: string[] }
 export interface Member { id: string; name: string; country: string; committee: string; report?: Report }
-export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; /** Alıştırmadaki son cevap doğru muydu? */ drills?: Record<string, boolean>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }
+export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; /** Okudum denen konu rehberleri */ read?: string[]; /** Alıştırmadaki son cevap doğru muydu? */ drills?: Record<string, boolean>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }

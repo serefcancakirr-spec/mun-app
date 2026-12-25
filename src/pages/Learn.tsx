@@ -14,7 +14,7 @@ export function Learn() {
   const { data, update, conf } = useStore()
   const track = trackOf(data.track, conf?.ruleset), list = lessonsFor(track)
   const isDone = (l: Lesson) => data.learned.includes(l.id)
-  const [id, setId] = useState(() => (list.find(l => !isDone(l)) ?? list[0]).id)
+  const [id, setId] = useState(() => (list.find(l => l.id === location.hash.split('/')[1]) ?? list.find(l => !isDone(l)) ?? list[0]).id)
   const moved = useRef(false)
   const i = Math.max(0, list.findIndex(l => l.id === id)), l = list[i], done = isDone(l)
   const solvedOf = (x: Lesson) => { const a = data.answers?.[x.id]; return Array.isArray(a) ? a : [] }

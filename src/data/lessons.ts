@@ -30,7 +30,7 @@ export const lessons: Lesson[] = [
     words: [['Delegate', 'Bir ülkeyi temsil eden öğrenci.'], ['Committee', 'Aynı konuyu tartışan grup.'], ['Chair ya da dais', 'Oturumu yöneten başkan ve ekibi.'], ['Resolution', 'Komitenin yazıp oyladığı karar metni.']],
     example: { title: 'Bir konferans günü', lines: ['Yoklama alınır, ülken okununca cevap verirsin.', 'Ülkeler sırayla kısa konuşmalar yapar.', 'Ara verilir, benzer düşünen ülkeler bir araya gelir.', 'Gruplar karar taslağını yazar.', 'Taslaklar tartışılır, değiştirilir ve oylanır.'], note: 'Sıra konferansa göre biraz değişir, ama parçalar aynıdır.' },
     mistake: { wrong: 'Konuşurken “Bence bu yanlış” demek.', right: '“Fransa bu öneriyi desteklemiyor, çünkü…” demek. Ülke konuşur, sen değil.' },
-    todo: { text: 'Hangi ülkeyi temsil edeceğini biliyorsan konferansını ekle. Bilmiyorsan merak ettiğin bir ülkeyle dene.', href: '#panel', link: 'Panele git' },
+    todo: { text: 'Panel’deki “Ülkem ve konum” bölümünden bir ülke seç. Hangi ülke olacağını bilmiyorsan merak ettiğin bir ülkeyle dene.', href: '#panel', link: 'Panele git' },
     questions: [
       { q: 'Kendi fikrin ülkeninkiyle çelişiyor. Ne yaparsın?', options: ['Kendi fikrimi savunurum', 'Ülkemin tutumunu savunurum', 'Söz almam'], answer: 1, why: 'Delege ülkesini temsil eder.' },
       { q: 'Başarılı bir komite ne üretir?', options: ['Tek bir kazanan', 'En uzun konuşmayı', 'Çoğunluğun kabul ettiği bir karar'], answer: 2, why: 'Amaç ortak bir çözüm bulmaktır.' },

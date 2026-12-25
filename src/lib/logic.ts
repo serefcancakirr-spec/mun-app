@@ -95,7 +95,7 @@ export const emptyData: Data = { version: 1, conferences: [], active: '', learne
 export function parseData(text: string): Data | null {
   try {
     const d = JSON.parse(text)
-    const ok = d?.version === 1 && Array.isArray(d.team) && Array.isArray(d.learned)
+    const ok = d?.version === 1 && Array.isArray(d.team) && Array.isArray(d.learned) && (d.read === undefined || Array.isArray(d.read))
       && ['seats', 'queue', 'motions'].every(k => Array.isArray(d.chair?.[k]))
       && Array.isArray(d.conferences) && d.conferences.every((c: Conference) => c && typeof c.id === 'string' && ['hmun', 'una', 'thimun'].includes(c.ruleset)
         && ['name', 'country', 'committee', 'keywords', 'speech', 'start', 'end', 'deadline'].every(k => typeof c[k as keyof Conference] === 'string')

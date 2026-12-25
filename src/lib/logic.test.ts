@@ -6,6 +6,7 @@ import { topics } from '../data/topics'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
+import { learningPath, today } from './path'
 import type { Conference } from './types'
 
 const conf: Conference = {
@@ -81,6 +82,13 @@ describe('veri', () => {
     for (const t of ['hmun', 'thimun']) { const l = drills.filter(d => d.track === t); expect(l).toHaveLength(15); expect([0, 1, 2].map(a => l.filter(d => d.answer === a).length)).toEqual([5, 5, 5]) }
     drills.forEach(d => expect(new Set(d.options).size).toBe(3))
     expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
+  })
+  it('Panel önerisi yapılanlara göre değişir', () => {
+    expect(today(emptyData)!.href).toBe('#ogren/nedir')
+    const d = { ...emptyData, learned: ['nedir', 'komite'] }
+    expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
+    expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
+    expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
   })
   it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
 })

@@ -23,14 +23,16 @@ const pages = [
   { id: 'baskan', name: 'Başkan masası', el: ChairPage, conf: false },
   { id: 'takim', name: 'Takım', el: TeamPage, conf: false },
 ]
-const current = () => pages.find(p => p.id === location.hash.slice(1)) ?? pages[0]
+/** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
+const pageOf = (hash: string) => pages.find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
 export function App() {
   const { data, conf, update, notice, dismiss, saved } = useStore()
-  const [page, setPage] = useState(current)
+  const [hash, setHash] = useState(location.hash)
+  const page = pageOf(hash)
   const [menu, setMenu] = useState(false)
   useEffect(() => {
-    const on = () => { setPage(current()); setMenu(false); dismiss(); scrollTo(0, 0) }
+    const on = () => { setHash(location.hash); setMenu(false); dismiss(); scrollTo(0, 0) }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   })
@@ -45,7 +47,7 @@ export function App() {
       {!saved && <p className="warn">Tarayıcı kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
       {page.conf && !conf
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
-        : <Page key={page.conf ? conf?.id : page.id} />}
+        : <Page key={page.conf ? conf?.id : hash} />}
     </main>
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
