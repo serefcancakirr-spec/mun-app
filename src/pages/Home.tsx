@@ -41,7 +41,6 @@ export function NewConference({ onDone }: { onDone?: () => void }) {
   const set = (p: Partial<Conference>) => setC(x => ({ ...x, ...p }))
   return <form className="panel" onSubmit={e => { e.preventDefault(); const id = uid(); update(d => ({ ...d, active: id, conferences: [...d.conferences, { ...c, id, name: c.name.trim(), country: findCountry(c.country).tr }] })); onDone?.() }}>
     <h2>Konferans ekle</h2>
-    <div className="row"><button type="button" onClick={() => set({ name: 'HMUN 2027 Boston', start: '2027-01-28', end: '2027-01-31', deadline: '2027-01-15', ruleset: 'hmun' })}>HMUN 2027 Boston bilgilerini doldur</button></div>
     <Details c={c} set={set} />
     <div className="row"><button className="main">Konferansı ekle</button>{onDone && <button type="button" onClick={onDone}>Vazgeç</button>}</div>
   </form>
