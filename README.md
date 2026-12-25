@@ -5,7 +5,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Bölüm | Kim için | Ne yapar |
 |---|---|---|
 | Panel | Delege | Konferans, geri sayım, hazırlık listesi, yedekleme |
-| Öğren | Yeni başlayan | Sekiz kısa ders ve soru |
+| Öğren | Yeni başlayan | Sekiz ders: örnek, sık yapılan hata, üçer soru |
 | Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |

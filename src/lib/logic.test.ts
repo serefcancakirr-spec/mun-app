@@ -60,5 +60,5 @@ describe('veri', () => {
     const c = { ...conf, ruleset: 'thimun' as const, resolution: { ...conf.resolution, sponsors: 'France', signatories: 'Chad' } }
     expect(resolutionText(c, 'GA3', 'General Assembly')).toContain('Main submitter: France\nCo-submitters: Chad')
   })
-  it('ders cevapları geçerli', () => lessons.forEach(l => expect(l.options[l.answer]).toBeTruthy()))
+  it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
 })
