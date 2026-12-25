@@ -6,6 +6,7 @@ import { questions } from '../data/questions'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid, words } from '../lib/logic'
+import { makeStudy } from '../lib/study'
 import { useStore } from '../lib/store'
 import type { Conference } from '../lib/types'
 import { Area, Copy, Field, Select, Text } from '../ui'
@@ -89,9 +90,9 @@ export function Home() {
     <a className="next" href={'#' + next[0]}><small>Sıradaki adım</small>{next[1]}</a>
     <div className="cols">
       <section><h2>Hazırlık listesi</h2><p>{done} / {list.length} tamam</p>{list.map(([id, t]) => <label className="check" key={id}><input type="checkbox" id={'c-' + id} checked={c.done.includes(id)} onChange={e => setConf({ done: e.target.checked ? [...c.done, id] : c.done.filter(x => x !== id) })} />{t}</label>)}</section>
-      <section><h2>Danışmanına ilerlemeni gönder</h2><p>Kod yalnızca adını, ülkeni, komiteni ve sayıları taşır. Notların ve yazıların gitmez.</p>
+      <section><h2>Danışmanına ilerlemeni gönder</h2><p>Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri ve alıştırmadaki doğru ve yanlışlarını taşır. Notların ve yazıların gitmez.</p>
         <Text label="Adın" value={me} onChange={setMe} />
-        <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done: c.done.filter(d => list.some(l => l[0] === d)) }, com, list.length)}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div>
+        <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done: c.done.filter(d => list.some(l => l[0] === d)) }, com, list.length, makeStudy(data, c.ruleset))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div>
       </section>
     </div>
     <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Konferansı düzenle'}</button><button onClick={() => setAdding(true)}>Başka konferans ekle</button></div>

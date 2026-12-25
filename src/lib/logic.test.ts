@@ -5,6 +5,7 @@ import { guides } from '../data/guides'
 import { topics } from '../data/topics'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
+import { classGaps, makeStudy, studyDetail } from './study'
 import type { Conference } from './types'
 
 const conf: Conference = {
@@ -40,6 +41,15 @@ describe('ilerleme kodu', () => {
     expect(JSON.stringify(m)).not.toContain('gizli')
     const team = mergeMember(mergeMember([], m), { ...m, country: 'Japonya' })
     expect(team).toHaveLength(1); expect(team[0].country).toBe('Japonya')
+  })
+  it('ders ve alıştırma sonucu kodla gider, eski kod da okunur', () => {
+    const d = { ...emptyData, learned: ['nedir', 'akis', 't-lobi'], drills: { h1: true, h2: false, t1: false } }
+    const s = makeStudy(d, 'hmun'); expect(s).toEqual({ track: 'hmun', learned: ['nedir', 'akis'], right: ['h1'], wrong: ['h2'] })
+    const m = decodeProgress(encodeProgress('Ali', conf, 'X', 9, s))!; expect(m.report!.study).toEqual(s)
+    expect(studyDetail(s)).toMatchObject({ lessons: 10, tried: 2, right: 1 })
+    const old = decodeProgress(encodeProgress('Eda', conf, 'X', 9))!; expect(old.report!.study).toBeUndefined()
+    const bad = decodeProgress(encodeProgress('Can', conf, 'X', 9, { ...s, wrong: ['h2', 'yok', 5 as never, '<b>'] }))!; expect(studyDetail(bad.report!.study!).wrong.map(w => w.id)).toEqual(['h2'])
+    const g = classGaps(mergeMember(mergeMember(mergeMember([], m), old), bad)); expect(g.students).toBe(2); expect(g.drills[0].names).toEqual(['Ali', 'Can'])
   })
   it('bozuk kodu reddeder', () => { expect(decodeProgress('MUN1.abc')).toBeNull(); expect(decodeProgress('')).toBeNull() })
 })

@@ -1,6 +1,7 @@
 import type { Track } from './lessons'
 
 export interface Drill { id: string; track: Track; now: string; ask: string; options: string[]; answer: number; why: string }
+export const rightAnswer = (d: Drill) => d.options[d.answer].replace(/([^.!?])$/, '$1.')
 const h = (n: number, now: string, ask: string, options: string[], answer: number, why: string): Drill => ({ id: `h${n}`, track: 'hmun', now, ask, options, answer, why })
 const t = (n: number, now: string, ask: string, options: string[], answer: number, why: string): Drill => ({ id: `t${n}`, track: 'thimun', now, ask, options, answer, why })
 
