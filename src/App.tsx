@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react'
+import { useStore } from './lib/store'
+import { Home, NewConference } from './pages/Home'
+import { Learn } from './pages/Learn'
+import { Research } from './pages/Research'
+import { Reader } from './pages/Reader'
+import { Write } from './pages/Write'
+import { Session } from './pages/Session'
+import { ChairPage } from './pages/Chair'
+import { TeamPage } from './pages/Team'
+
+const pages = [
+  { id: 'panel', name: 'Panel', el: Home, conf: false },
+  { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
+  { id: 'arastir', name: 'Araştır', el: Research, conf: true },
+  { id: 'anla', name: 'Metni anla', el: Reader, conf: false },
+  { id: 'yaz', name: 'Yaz', el: Write, conf: true },
+  { id: 'kurallar', name: 'Kurallar', el: Session, conf: false },
+  { id: 'baskan', name: 'Başkan masası', el: ChairPage, conf: false },
+  { id: 'takim', name: 'Takım', el: TeamPage, conf: false },
+]
+const current = () => pages.find(p => p.id === location.hash.slice(1)) ?? pages[0]
+
+export function App() {
+  const { data, conf, update, notice, dismiss, saved } = useStore()
+  const [page, setPage] = useState(current)
+  const [menu, setMenu] = useState(false)
+  useEffect(() => {
+    const on = () => { setPage(current()); setMenu(false); dismiss(); scrollTo(0, 0) }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  })
+  const Page = page.el
+  return <div className="app">
+    <header className="side">
+      <div className="brand"><a href="#panel">MUN çantası</a><button className="menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? 'Kapat' : 'Menü'}</button></div>
+      <nav id="nav" className={menu ? 'open' : ''}>{pages.map(p => <a key={p.id} href={'#' + p.id} aria-current={p === page ? 'page' : undefined} onClick={() => setMenu(false)}>{p.name}</a>)}</nav>
+      {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+    </header>
+    <main>
+      {!saved && <p className="warn">Tarayıcı kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
+      {page.conf && !conf
+        ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Önce konferansını ekle.</p><NewConference /></>
+        : <Page key={page.conf ? conf?.id : page.id} />}
+    </main>
+    {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
+  </div>
+}

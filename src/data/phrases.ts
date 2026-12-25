@@ -1,0 +1,5 @@
+/** HMUN 2027 biçim rehberindeki kalıplardan seçki. */
+export const pre = ['Affirming', 'Alarmed by', 'Aware of', 'Bearing in mind', 'Believing', 'Convinced', 'Deeply concerned', 'Deeply disturbed', 'Emphasizing', 'Expecting', 'Fully aware', 'Guided by', 'Having considered', 'Having examined', 'Noting further', 'Noting with approval', 'Noting with deep concern', 'Noting with satisfaction', 'Reaffirming', 'Realizing', 'Recalling', 'Recognizing', 'Taking into account', 'Welcoming']
+export const op = ['Accepts', 'Affirms', 'Approves', 'Authorizes', 'Calls for', 'Calls upon', 'Condemns', 'Confirms', 'Considers', 'Demands', 'Deplores', 'Designates', 'Draws attention', 'Emphasizes', 'Encourages', 'Endorses', 'Expresses its appreciation', 'Expresses its hope', 'Further invites', 'Further recommends', 'Further requests', 'Notes', 'Proclaims', 'Reaffirms', 'Recommends', 'Regrets', 'Reminds', 'Requests', 'Resolves', 'Strongly condemns', 'Supports', 'Takes note of', 'Urges', 'Welcomes']
+/** Yalnızca Güvenlik Konseyi kullanır. */
+export const securityCouncilOnly = ['Condemns', 'Demands']

@@ -1,0 +1,90 @@
+import type { Chair, Clause, Conference, Data, Member, Motion, Presence, Report, Seat } from './types'
+
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+export const words = (s: string) => s.trim().match(/\S+/g)?.length ?? 0
+export const speechSeconds = (s: string) => Math.round((words(s) / 130) * 60)
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+/** 'YYYY-AA-GG' tarihine yerel takvimle kaç gün kaldığı. */
+export function daysUntil(date: string, now = new Date()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  if (!m) return null
+  const a = Date.UTC(+m[1], +m[2] - 1, +m[3])
+  return Math.round((a - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)
+}
+export function formatDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString('tr', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+}
+
+/** Çekimserler sayılmaz. */
+export const passes = (yes: number, no: number, rule: 'simple' | 'twoThirds') =>
+  rule === 'simple' ? yes > no : yes > 0 && yes >= 2 * no
+
+export function rollCount(seats: Seat[]) {
+  const here = seats.filter(s => s.status !== 'absent').length
+  return { total: seats.length, here, canOpen: seats.length > 0 && here >= Math.ceil(seats.length / 4), canVote: here > seats.length / 2 }
+}
+export const canAbstain = (p: Presence) => p === 'present'
+
+/** En bozucu öneri önce oylanır (HMUN 2027, madde 36). Eşitlikte uzun süreli olan değil, önce gelen önce kalır. */
+export const motionOrder = ['Adjournment', 'Suspension', 'Extension', 'Unmoderated caucus', 'Moderated caucus', 'Speaking time', 'Introduce resolutions', 'Introduce amendment', 'Voting procedure']
+export const sortMotions = (m: Motion[]) => [...m].sort((a, b) => motionOrder.indexOf(a.type) - motionOrder.indexOf(b.type))
+
+export const parseSeats = (text: string, old: Seat[] = []): Seat[] =>
+  [...new Set(text.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean))]
+    .map(name => old.find(s => s.name === name) ?? { name, status: 'absent', spoken: 0 })
+
+const clean = (s: string) => s.trim().replace(/[.,;\s]+$/, '')
+export function resolutionParts(clauses: Clause[]) {
+  const pre = clauses.filter(c => c.kind === 'pre'), op = clauses.filter(c => c.kind === 'op')
+  return {
+    pre: pre.map(c => ({ phrase: c.phrase, text: clean(c.text), end: ',' })),
+    op: op.map((c, i) => ({ phrase: c.phrase, text: clean(c.text), end: i === op.length - 1 ? '.' : ';' })),
+  }
+}
+export function resolutionText(c: Conference, committee: string, organ: string) {
+  const p = resolutionParts(c.resolution.clauses), r = c.resolution
+  const line = (x: { phrase: string; text: string; end: string }) => [x.phrase, x.text].filter(Boolean).join(' ') + x.end
+  const head = [['Committee', committee], ['Topic', r.title], ['Sponsors', r.sponsors], ['Signatories', r.signatories]].filter(x => x[1])
+  return ['DRAFT RESOLUTION', head.map(x => x.join(': ')).join('\n'), `The ${organ},`, ...p.pre.map(line), ...p.op.map((x, i) => `${i + 1}. ${line(x)}`)].join('\n\n')
+}
+
+export function makeReport(c: Conference, total: number): Report {
+  return { notes: c.notes.length, covered: new Set(c.notes.map(n => n.q)).size, paperWords: words(c.paper.slice(0, 3).join(' ')), speechWords: words(c.speech), done: c.done.length, total, at: new Date().toISOString() }
+}
+const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)))
+const unb64 = (s: string) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)))
+
+/** Öğrencinin danışmanına yolladığı ilerleme kodu. Not ve metin içeriği taşımaz, yalnızca sayılar. */
+export const encodeProgress = (name: string, c: Conference, committee: string, total: number) =>
+  'MUN1.' + b64(JSON.stringify({ name, country: c.country, committee, report: makeReport(c, total) }))
+export function decodeProgress(code: string): Omit<Member, 'id'> | null {
+  try {
+    const m = /MUN1\.([A-Za-z0-9+/=]+)/.exec(code)
+    const v = JSON.parse(unb64(m![1]))
+    const nums = ['notes', 'covered', 'paperWords', 'speechWords', 'done', 'total'] as const
+    if (![v.name, v.country, v.committee, v.report.at].every(x => typeof x === 'string') || !v.name.trim() || isNaN(Date.parse(v.report.at))) return null
+    if (!nums.every(k => Number.isFinite(v.report[k]) && v.report[k] >= 0)) return null
+    const report = Object.fromEntries(nums.map(k => [k, v.report[k]])) as Omit<Report, 'at'>
+    return { name: v.name.trim().slice(0, 80), country: v.country.slice(0, 80), committee: v.committee.slice(0, 80), report: { ...report, at: v.report.at } }
+  } catch { return null }
+}
+export function mergeMember(team: Member[], m: Omit<Member, 'id'>): Member[] {
+  const same = (x: Member) => x.name.toLocaleLowerCase('tr') === m.name.toLocaleLowerCase('tr')
+  return team.some(same) ? team.map(x => (same(x) ? { ...x, ...m } : x)) : [...team, { ...m, id: uid() }]
+}
+
+export const emptyChair: Chair = { seats: [], queue: [], motions: [] }
+export const emptyData: Data = { version: 1, conferences: [], active: '', learned: [], chair: emptyChair, team: [] }
+export function parseData(text: string): Data | null {
+  try {
+    const d = JSON.parse(text)
+    const ok = d?.version === 1 && Array.isArray(d.team) && Array.isArray(d.learned)
+      && ['seats', 'queue', 'motions'].every(k => Array.isArray(d.chair?.[k]))
+      && Array.isArray(d.conferences) && d.conferences.every((c: Conference) => c && typeof c.id === 'string' && ['hmun', 'una', 'thimun'].includes(c.ruleset)
+        && ['name', 'country', 'committee', 'keywords', 'speech', 'start', 'end', 'deadline'].every(k => typeof c[k as keyof Conference] === 'string')
+        && [c.notes, c.paper, c.done, c.resolution?.clauses].every(Array.isArray))
+    return ok ? d : null
+  } catch { return null }
+}

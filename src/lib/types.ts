@@ -1,0 +1,18 @@
+import type { RulesetId } from '../data/rules'
+
+export interface Note { id: string; q: number; title: string; url: string; claim: string }
+export interface Clause { id: string; kind: 'pre' | 'op'; phrase: string; text: string }
+export interface Conference {
+  id: string; name: string; start: string; end: string; deadline: string; ruleset: RulesetId
+  country: string; committee: string; topic: string; keywords: string
+  notes: Note[]; paper: string[]; speech: string
+  resolution: { title: string; sponsors: string; signatories: string; clauses: Clause[] }
+  done: string[]
+}
+export type Presence = 'absent' | 'present' | 'voting'
+export interface Seat { name: string; status: Presence; spoken: number }
+export interface Motion { id: string; type: string; by: string; detail: string }
+export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[] }
+export interface Report { notes: number; covered: number; paperWords: number; speechWords: number; done: number; total: number; at: string }
+export interface Member { id: string; name: string; country: string; committee: string; report?: Report }
+export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; chair: Chair; team: Member[] }

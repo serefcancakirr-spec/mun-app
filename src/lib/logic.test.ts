@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+import { countries, findCountry } from '../data/countries'
+import { lessons } from '../data/lessons'
+import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, sortMotions, speechSeconds } from './logic'
+import type { Conference } from './types'
+
+const conf: Conference = {
+  id: 'a', name: 'Test', start: '2027-01-28', end: '2027-01-31', deadline: '2027-01-15', ruleset: 'hmun', country: 'Türkiye', committee: 'GA3', topic: 'x', keywords: 'k',
+  notes: [{ id: '1', q: 0, title: 't', url: '', claim: 'gizli not' }, { id: '2', q: 0, title: 't', url: '', claim: 'c' }], paper: ['bir iki', '', '', 'kaynak sayılmaz'], speech: 'a b c', done: ['x'],
+  resolution: { title: 'T', sponsors: 'Türkiye', signatories: '', clauses: [
+    { id: '1', kind: 'op', phrase: 'Urges', text: 'one;' }, { id: '2', kind: 'pre', phrase: 'Recalling', text: 'zero.' }, { id: '3', kind: 'op', phrase: 'Requests', text: 'two' }] },
+}
+
+describe('oylama', () => {
+  it('eşitlik geçmez', () => expect(passes(10, 10, 'simple')).toBe(false))
+  it('üçte iki, hayırın iki katıdır', () => { expect(passes(30, 15, 'twoThirds')).toBe(true); expect(passes(29, 15, 'twoThirds')).toBe(false); expect(passes(0, 0, 'twoThirds')).toBe(false) })
+  it('yeter sayı', () => {
+    const seats = parseSeats('A, B\nC;D, A')
+    expect(seats).toHaveLength(4)
+    seats[0].status = 'present'; expect(rollCount(seats)).toMatchObject({ canOpen: true, canVote: false })
+    seats[1].status = 'voting'; expect(rollCount(seats).canVote).toBe(false)
+    seats[2].status = 'voting'; expect(rollCount(seats).canVote).toBe(true)
+  })
+  it('bozucu öneri öne geçer', () => expect(sortMotions([{ id: '1', type: 'Moderated caucus', by: '', detail: '' }, { id: '2', type: 'Extension', by: '', detail: '' }])[0].id).toBe('2'))
+})
+describe('metin', () => {
+  it('130 kelime bir dakikadır', () => expect(speechSeconds('a '.repeat(130))).toBe(60))
+  it('karar noktalaması', () => {
+    const t = resolutionText(conf, 'SOCHUM', 'General Assembly')
+    expect(t).toContain('Recalling zero,'); expect(t).toContain('1. Urges one;'); expect(t.endsWith('2. Requests two.')).toBe(true); expect(t).not.toContain('Signatories')
+  })
+})
+describe('ilerleme kodu', () => {
+  it('Türkçe harflerle gidip gelir, not içeriği taşımaz', () => {
+    const code = encodeProgress('Işıl Çağ', conf, 'SOCHUM', 9), m = decodeProgress('Merhaba hocam ' + code)!
+    expect(m).toMatchObject({ name: 'Işıl Çağ', country: 'Türkiye', report: { notes: 2, covered: 1, paperWords: 2, done: 1 } })
+    expect(JSON.stringify(m)).not.toContain('gizli')
+    const team = mergeMember(mergeMember([], m), { ...m, country: 'Japonya' })
+    expect(team).toHaveLength(1); expect(team[0].country).toBe('Japonya')
+  })
+  it('bozuk kodu reddeder', () => { expect(decodeProgress('MUN1.abc')).toBeNull(); expect(decodeProgress('')).toBeNull() })
+})
+describe('veri', () => {
+  it('yedek doğrulaması', () => { expect(parseData(JSON.stringify({ ...emptyData, conferences: [conf] }))).not.toBeNull(); expect(parseData('{}')).toBeNull(); expect(parseData(JSON.stringify({ ...emptyData, conferences: [{}] }))).toBeNull() })
+  it('gün sayısı yerel takvime göre', () => { expect(daysUntil('2027-01-28', new Date(2027, 0, 27, 23, 59))).toBe(1); expect(daysUntil('')).toBeNull() })
+  it('ülke adları', () => { expect(countries.length).toBeGreaterThan(190); expect(findCountry('ABD').en).toBe('United States'); expect(findCountry('ispanya').code).toBe('ES'); expect(findCountry('Atlantis').code).toBe('') })
+  it('ders cevapları geçerli', () => lessons.forEach(l => expect(l.options[l.answer]).toBeTruthy()))
+})
