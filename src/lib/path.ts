@@ -14,7 +14,7 @@ export function learningPath(d: Data, c?: Conference): Step[] {
   const covered = new Set(c?.notes.map(n => n.q)).size, tried = drills.filter(x => x.track === track && d.drills?.[x.id] !== undefined).length
   return [
     { id: 'tani', title: 'MUN’u tanı', learn: 'MUN’da ne yapıldığını ve komitenin neye karar verebildiğini öğrenirsin.', why: 'Kuralları ve belgeleri anlamak, oyunun ne olduğunu bilince kolaylaşır.', items: [
-      lesson('nedir', 'Her şeyin başı bu. Beş dakikada MUN’un ne olduğunu öğrenirsin.'),
+      lesson('nedir', 'Her şeyin başı bu. MUN’un ne olduğunu ve komitede ne yapacağını öğrenirsin.'),
       lesson('komite', 'Komitenin yetkisini bilirsen önerilerin gerçekçi olur.')] },
     { id: 'konu', title: 'Konunu anla', learn: 'Sorunu, temel kelimeleri ve ülkelerin neyi tartıştığını öğrenirsin.', why: 'Konuyu bilmeden aranan kaynak zor bulunur, zor anlaşılır.', items: [
       { title: c?.topic ? `“${c.topic}” rehberini oku` : 'Bir konu rehberi oku', why: 'Türkçe özetle başlarsan İngilizce kaynakları çok daha rahat okursun.', href: '#konular', done: c?.topic ? !!d.read?.includes(c.topic) : !!d.read?.length }] },

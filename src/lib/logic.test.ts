@@ -3,8 +3,9 @@ import { countries, findCountry } from '../data/countries'
 import { drills } from '../data/drills'
 import { guides } from '../data/guides'
 import { topics } from '../data/topics'
+import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
-import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
+import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
 import type { Conference } from './types'
@@ -89,6 +90,11 @@ describe('veri', () => {
     expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
     expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
     expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
+  })
+  it('her dersin eksiksiz ayrıntısı var', () => {
+    expect(Object.keys(details).sort()).toEqual(lessons.map(l => l.id).sort())
+    for (const l of lessons) { const d = details[l.id]; expect(d.heads, l.id).toHaveLength(l.body.length); expect(d.faq).toHaveLength(3); expect(d.recap).toHaveLength(3); expect(d.steps.items.length).toBeGreaterThan(4); for (const a of [d.steps.items, d.faq.map(f => f[0]), d.heads, (d.phrases ?? []).map(p => p[0])]) expect(new Set(a).size).toBe(a.length) }
+    expect(fold('İTTİFAK Irak')).toBe('ittifak irak')
   })
   it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
 })

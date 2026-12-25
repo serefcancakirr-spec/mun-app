@@ -5,7 +5,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Bölüm | Kim için | Ne yapar |
 |---|---|---|
 | Panel | Delege | Günün önerisi, beş adımlı öğrenme yolu, takılınan yere göre yönlendirme, ülke ve konu |
-| Öğren | Yeni başlayan | Yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi |
+| Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |
 | Alıştırma | Delege | Harvard ve THIMUN için 15’er oturum durumu |
 | Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
