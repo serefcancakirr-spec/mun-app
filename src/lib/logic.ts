@@ -68,7 +68,7 @@ export const encodeProgress = (name: string, c: Conference, committee: string, t
 function readStudy(s: unknown): Study | undefined {
   const x = s as Study | undefined
   if (!x || (x.track !== 'hmun' && x.track !== 'thimun') || ![x.learned, x.right, x.wrong].every(Array.isArray)) return undefined
-  const ids = (a: unknown[]) => a.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,20}$/.test(i)).slice(0, 60)
+  const ids = (a: unknown[]) => a.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,20}$/.test(i)).slice(0, 200)
   return { track: x.track, learned: ids(x.learned), right: ids(x.right), wrong: ids(x.wrong) }
 }
 export function decodeProgress(code: string): Omit<Member, 'id'> | null {

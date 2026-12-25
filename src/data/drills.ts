@@ -1,11 +1,21 @@
+import { others } from './drillNotes'
+import { more } from './moreDrills'
 import type { Track } from './lessons'
 
-export interface Drill { id: string; track: Track; now: string; ask: string; options: string[]; answer: number; why: string }
-export const rightAnswer = (d: Drill) => d.options[d.answer].replace(/([^.!?])$/, '$1.')
-const h = (n: number, now: string, ask: string, options: string[], answer: number, why: string): Drill => ({ id: `h${n}`, track: 'hmun', now, ask, options, answer, why })
-const t = (n: number, now: string, ask: string, options: string[], answer: number, why: string): Drill => ({ id: `t${n}`, track: 'thimun', now, ask, options, answer, why })
+export type SetId = 'durum' | 'cumle' | 'ikna' | 'madde' | 'kaynak' | 'yetki'
+export interface Drill {
+  id: string; set: SetId
+  /** Yalnızca tek bir usulde geçerliyse */
+  track?: Track
+  now: string; ask: string; options: string[]; answer: number; why: string
+  /** Diğer seçenekler neden uymuyor? */
+  others: string
+}
+export const rightAnswer = (d: Drill) => d.options[d.answer].replace(/([^.!?;])$/, '$1.')
+const session = (track: Track) => (n: number, now: string, ask: string, options: string[], answer: number, why: string): Drill => { const id = (track === 'hmun' ? 'h' : 't') + n; return { id, set: 'durum', track, now, ask, options, answer, why, others: others[id] } }
+const h = session('hmun'), t = session('thimun')
 
-export const drills: Drill[] = [
+const sessionDrills: Drill[] = [
   h(1, 'Brezilya delegesi konuşuyor, ama mikrofonu kapalı. Tek kelime duymuyorsun.', 'Ne dersin?', ['Point of order', 'Point of personal privilege', 'Beklerim, konuşmacı bölünmez'], 1, 'Konuşmacıyı bölebileceğin tek durum onu duyamamandır.'),
   h(2, 'Bir motion oylandı ve reddedildi, ama Moderator kabul edilmiş gibi devam ediyor. Şu an konuşan yok.', 'Ne dersin?', ['Point of order', 'Right of reply', 'Motion to suspend the meeting'], 0, 'Point of order usul hatasını bildirir. Moderator hemen karar verir.'),
   h(3, 'Moderator “We are now in voting procedure” dedi. Şimdi ne yapabileceğini bilmiyorsun. Kürsü boş.', 'Nasıl sorarsın?', ['Point of information', 'Motion for a moderated caucus', 'Point of parliamentary inquiry'], 2, 'Kurallar hakkındaki sorular için parliamentary inquiry kullanılır.'),
@@ -21,6 +31,16 @@ export const drills: Drill[] = [
   h(13, 'Yoklamada “present and voting” dedin. Şimdi karar oylanıyor ve kararsızsın.', 'Ne yapabilirsin?', ['Çekimser kalırım', 'Evet ya da hayır derim', 'Yoklamadaki cevabımı değiştiririm'], 1, '“Present and voting” diyen delege çekimser kalamaz ve bundan geri dönemez.'),
   h(14, 'Tartışma kapandı. Kararı seviyorsun, ama 4. maddeye karşısın ve onun ayrı oylanmasını istiyorsun.', 'Ne dersin?', ['Motion to divide the question', 'Motion to introduce an amendment', 'Motion to reorder resolutions'], 0, 'Bu öneri karar maddelerinin ayrı oylanmasını sağlar. Tartışma kapandıktan sonra verilir.'),
   h(15, 'Bütün taslaklar tanıtıldı ve tartışıldı. Söylenecek yeni bir şey kalmadı.', 'Ne dersin?', ['Motion to suspend the meeting', 'Motion to extend the caucus', 'Motion to enter voting procedure'], 2, 'Kabul edilirse tartışma kapanır ve kararlar oylanır.'),
+  h(16, 'Bir dakikalık konuşmalar çok kısa kalıyor, kimse çözümünü anlatamıyor.', 'Ne önerirsin?', ['Point of order', 'Motion to change the speaking time', 'Bir şey demem, süremi aşarım'], 1, 'Liste bir dakikayla açılır, ama komite bu süreyi değiştirebilir. Yeni süreyi de söylemelisin.'),
+  h(17, '40 üyeli komitede 18 ülke salonda.', 'Şimdi ne yapılabilir?', ['Tartışma açılır, ama karar oylanamaz', 'Hem tartışılır hem oylanır', 'Hiçbir şey yapılamaz'], 0, 'Tartışma için üyelerin dörtte biri, yani 10 ülke yeter. Oylama için yarıdan fazlası gerekir.'),
+  h(18, 'Unmoderated caucus isteyeceksin. Moderator sana söz verdi.', 'Neyi mutlaka söylemelisin?', ['Konuyu ve konuşma süresini', 'Kimlerle görüşeceğini', 'Yalnızca süreyi'], 2, 'Örneğin: “Motion for a fifteen-minute unmoderated caucus.” Başka bilgi gerekmez.'),
+  h(19, 'Taslağınız hazır ve sponsorlarınız tamam. Director metni henüz onaylamadı.', 'Ne yaparsın?', ['Motion to introduce the resolutions derim', 'Önce Director’ın onayını alırım', 'Metni kürsüden okurum'], 1, 'Taslak, Director onayladıktan sonra tanıtılabilir. Onu beklerken imza toplamayı sürdürebilirsin.'),
+  h(20, 'Unfriendly amendment oylandı: 19 evet, 10 hayır.', 'Sonuç ne?', ['Değişiklik düşer', 'Değişiklik eklenir', 'Yeniden oylanır'], 0, 'Üçte iki için evet, hayırın en az iki katı olmalı. 10 hayıra karşı 20 evet gerekirdi.'),
+  h(21, 'Tartışma kapandı, üç karar oylanacak. Seninki en sonda ve onun önce oylanmasını istiyorsun.', 'Ne dersin?', ['Motion to divide the question', 'Motion to introduce an amendment', 'Motion to reorder resolutions'], 2, 'Tartışma kapandıktan sonra verilir. İstediğin sırayı da söylersin, salt çoğunluk yeter.'),
+  h(22, 'Moderated caucus’ta konuşuyorsun. Sözün bitti, 15 saniyen var.', 'Ne yaparsın?', ['Süremi sorulara bırakırım', 'Teşekkür edip yerime otururum', 'Süremi müttefikime bırakırım'], 1, 'Moderated caucus’ta yield yoktur. Moderator sıradaki delegeye söz verir.'),
+  h(23, 'Öğle yemeği saati geldi. Komite öğleden sonra devam edecek.', 'Ne dersin?', ['Motion to suspend the meeting', 'Motion to adjourn the meeting', 'Motion for an unmoderated caucus'], 0, 'Suspend, bir sonraki oturuma kadar ara verir.'),
+  h(24, 'Right of reply istedin, Moderator reddetti. Sen haklı olduğunu düşünüyorsun.', 'Ne yapabilirsin?', ['Karara itiraz ederim', 'Point of order ile kararı bozdururum', 'Kararı kabul eder, cevabımı sonraki konuşmamda veririm'], 2, 'Bu karara itiraz edilemez. Sakin kalıp bir sonraki konuşmanda konuya dönmek seni daha güçlü gösterir.'),
+  h(25, 'Bir değişiklik önerildi. Sen o değişikliğin içindeki bir sayıyı değiştirmek istiyorsun.', 'Ne yapabilirsin?', ['Değişikliğe değişiklik öneririm', 'Öneren ülkeyle konuşurum, çünkü değişikliğe değişiklik yapılamaz', 'Point of parliamentary inquiry ile sayıyı değiştiririm'], 1, 'Harvard usulünde değişikliğin kendisi değiştirilemez. Bu yüzden öneren ülkeyle önceden konuşmak önemlidir.'),
 
   t(1, 'Konuşmacının sesi arka sıralara gelmiyor.', 'Ne yaparsın?', ['Point of personal privilege derim, konuşmacıyı bölebilirim', 'Konuşma bitince point of order derim', 'Yanımdakine sorarım'], 0, 'Konuşmacı yalnızca duyulmadığında bölünebilir.'),
   t(2, 'Konuşmacı sorulara açık olduğunu söyledi ve başkan sana söz verdi.', 'Hangisi uygun?', ['Your plan will never work.', 'We agree with everything you said.', 'Could the delegate explain who will pay for clause 2?'], 2, 'Point of information kısa ve soru biçiminde olmalıdır.'),
@@ -37,4 +57,18 @@ export const drills: Drill[] = [
   t(13, 'Soruna yarım cevap aldın ve bir soru daha sormak istiyorsun.', 'Ne yaparsın?', ['Başkandan follow-up isterim', 'Konuşmacıya yerimden cevap veririm', 'Point of order derim'], 0, 'İkinci soruya başkan karar verir, konuşmacının da kabul etmesi gerekir. Karşılıklı konuşma yapılmaz.'),
   t(14, 'Closed debate’in ne demek olduğunu bilmiyorsun ve kuralı öğrenmek istiyorsun.', 'Hangisini kullanırsın?', ['Point of information to the speaker', 'Point of order', 'Point of parliamentary inquiry'], 2, 'Kurallar hakkındaki sorular başkana sorulur. Lahey’de bu notla yapılır.'),
   t(15, 'Oylama sonucu: 21 evet, 21 hayır, 9 çekimser.', 'Karar geçti mi?', ['Evet, çekimserler evet sayılır', 'Hayır', 'Başkan karar verir'], 1, 'Eşitlikte karar düşer. Çekimserler hiçbir tarafa sayılmaz.'),
+  t(16, '60 delegasyonlu komitede 18 delegasyon salonda.', 'Tartışma açılabilir mi?', ['Evet', 'Hayır, 20 delegasyon gerekir', 'Hayır, 31 delegasyon gerekir'], 1, 'THIMUN’da tartışma için üyelerin üçte biri gerekir. 60’ın üçte biri 20’dir.'),
+  t(17, 'Kararın tartışmaya açılıyor ve main submitter sensin. Başkan seni kürsüye çağırdı.', 'İlk ne yaparsın?', ['Kararın ana maddelerini okurum', 'Sorulara geçerim', 'Oylama isterim'], 0, 'Main submitter önce karar maddelerini okur. Başkan süreyi belirler, sonra ilk konuşmayı yaparsın.'),
+  t(18, 'Kararın hem 2. hem 5. maddesini değiştirmek istiyorsun.', 'Nasıl yaparsın?', ['İkisini tek bir değişiklikte yazarım', 'Yeni bir karar yazarım', 'İki ayrı değişiklik gönderirim'], 2, 'Bir amendment tek bir maddeyle ilgili olmalıdır.'),
+  t(19, 'Second degree amendment tartışılıyor. Sen onu da değiştirmek istiyorsun.', 'Bu mümkün mü?', ['Hayır, üçüncü derece yoktur', 'Evet, başkan izin verirse', 'Evet, friendly amendment olarak'], 0, 'Değişiklik en çok iki derecedir. İstemediğin öneriye karşı konuşup hayır oyu verebilirsin.'),
+  t(20, 'Bir değişikliğin lehte süresindesiniz. Previous question önerildi, desteklendi ve kimse itiraz etmedi.', 'Şimdi ne olur?', ['Değişiklik hemen oylanır', 'Aleyhte süreye geçilir', 'Öneri düşer'], 1, 'Lehte sürede kabul edilen previous question o süreyi bitirir. Karşı çıkanlar da konuşur, sonra oylanır.'),
+  t(21, 'Sonuç 30 evet, 29 hayır. Senin tarafındaki bir oyun sayılmadığını gördün.', 'Ne istersin?', ['Point of information', 'Kürsüde söz', 'Request for a recount'], 2, 'Sonuç yakınsa ve başkan sayımda hata olduğunu düşünürse oylar yeniden sayılır.'),
+  t(22, 'Başkan yeniden sayım yapıyor. Bu arada fikrin değişti.', 'Ne yaparsın?', ['Yeni fikrime göre oy veririm', 'Aynı oyu veririm', 'Oy vermem'], 1, 'Yeniden sayımda herkes ilk seferdeki oyunu verir.'),
+  t(23, 'Harvard usulüne alışık bir arkadaşın unmoderated caucus önermek istiyor.', 'Ona ne söylersin?', ['THIMUN’da caucus yok', 'Süresini de söylemeli', 'Bir destekçi bulmalı'], 0, 'Görüşme ve metin yazma işi baştaki lobbying süresinde yapılır.'),
+  t(24, 'Kararın 4. maddesinde yalnızca bir yazım hatası var.', 'Ne yaparsın?', ['Amendment gönderirim', 'Karara hayır derim', 'Başkanlığa notla bildiririm'], 2, 'Yazım hatalarını başkan kendisi düzeltir, oylama gerekmez.'),
+  t(25, 'Salon çok sıcak ve şu an bir delege konuşuyor.', 'Ne yaparsın?', ['Konuşmacıyı bölüp söylerim', 'Başkanlığa not gönderirim', 'Point of order derim'], 1, 'Duyamamak dışındaki rahatsızlıklar başkanlığa notla iletilir.'),
 ]
+
+export const drills: Drill[] = [...sessionDrills, ...more]
+/** Ortak alıştırmalar ve seçilen usulün durumları */
+export const drillsFor = (t: Track) => drills.filter(d => !d.track || d.track === t)

@@ -1,5 +1,5 @@
 import { lessonsFor, trackOf } from '../data/lessons'
-import { drills } from '../data/drills'
+import { drillsFor } from '../data/drills'
 import { questions } from '../data/questions'
 import { daysUntil, words } from './logic'
 import type { Conference, Data } from './types'
@@ -11,7 +11,7 @@ export interface Step { id: string; title: string; learn: string; why: string; i
 export function learningPath(d: Data, c?: Conference): Step[] {
   const track = trackOf(d.track, c?.ruleset), all = lessonsFor(track)
   const lesson = (id: string, why: string): Item => ({ title: `“${all.find(l => l.id === id)!.title}” dersini oku`, why, href: `#ogren/${id}`, done: d.learned.includes(id) })
-  const covered = new Set(c?.notes.map(n => n.q)).size, tried = drills.filter(x => x.track === track && d.drills?.[x.id] !== undefined).length
+  const covered = new Set(c?.notes.map(n => n.q)).size, tried = drillsFor(track).filter(x => x.set === 'durum' && d.drills?.[x.id] !== undefined).length
   return [
     { id: 'tani', title: 'MUN’u tanı', learn: 'MUN’da ne yapıldığını ve komitenin neye karar verebildiğini öğrenirsin.', why: 'Kuralları ve belgeleri anlamak, oyunun ne olduğunu bilince kolaylaşır.', items: [
       lesson('nedir', 'Her şeyin başı bu. MUN’un ne olduğunu ve komitede ne yapacağını öğrenirsin.'),
@@ -30,7 +30,7 @@ export function learningPath(d: Data, c?: Conference): Step[] {
     { id: 'oturum', title: 'Oturuma hazırlan', learn: 'Ne zaman ne söyleyeceğini öğrenir ve pratik yaparsın.', why: 'Kalıpları önceden duymuş olursan söz almak kolaylaşır.', items: [
       lesson('oylama', 'Nasıl destek toplanır, bir karar nasıl geçer, öğrenirsin.'),
       ...all.filter(l => l.ruleset).map(l => lesson(l.id, l.goal)),
-      { title: 'Beş oturum durumu üzerinde pratik yap', why: 'Oturumda karşına çıkacak anları önceden görürsün.', href: '#alistirma', done: tried >= 5 }] },
+      { title: 'Beş oturum durumu üzerinde pratik yap', why: 'Oturumda karşına çıkacak anları önceden görürsün.', href: '#alistirma/durum', done: tried >= 5 }] },
   ]
 }
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
-import { drills } from '../data/drills'
+import { makeVotes } from './votes'
+import { orders, sets, talks, topicsOf } from '../data/practice'
+import { drills, drillsFor } from '../data/drills'
 import { guides } from '../data/guides'
 import { topics } from '../data/topics'
 import { details } from '../data/details'
@@ -79,10 +81,25 @@ describe('veri', () => {
     expect(trackOf(undefined, 'thimun')).toBe('thimun'); expect(trackOf('hmun', 'thimun')).toBe('hmun'); expect(trackOf(undefined)).toBe('hmun')
   })
   it('alıştırmalar geçerli', () => {
-    expect(new Set(drills.map(d => d.id)).size).toBe(30)
-    for (const t of ['hmun', 'thimun']) { const l = drills.filter(d => d.track === t); expect(l).toHaveLength(15); expect([0, 1, 2].map(a => l.filter(d => d.answer === a).length)).toEqual([5, 5, 5]) }
-    drills.forEach(d => expect(new Set(d.options).size).toBe(3))
+    expect(new Set(drills.map(d => d.id)).size).toBe(drills.length)
+    for (const t of ['hmun', 'thimun'] as const) {
+      const l = drillsFor(t).filter(d => d.set === 'durum'); expect(l).toHaveLength(25)
+      expect(topicsOf[t].flatMap(x => x[1]).sort((a, b) => a - b)).toEqual(Array.from({ length: 25 }, (_, n) => n + 1))
+    }
+    for (const d of drills) { expect(new Set(d.options).size, d.id).toBe(3); expect(d.options[d.answer], d.id).toBeTruthy(); expect(d.others, d.id).toBeTruthy(); expect(d.id).toMatch(/^[a-z][0-9]+$/) }
+    for (const s of sets) for (const l of s.lessons) expect(lessons.some(x => x.id === l)).toBe(true)
+    for (const l of lessons) expect(sets.some(s => s.lessons.includes(l.id)), l.id).toBe(true)
+    expect(new Set([...orders, ...talks, ...drills].map(x => x.id)).size).toBe(orders.length + talks.length + drills.length)
+    orders.forEach(o => expect(new Set(o.items).size).toBe(o.items.length))
     expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
+  })
+  it('oy hesabı doğru üretilir', () => {
+    let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647
+    for (const t of ['hmun', 'thimun'] as const) for (const q of makeVotes(t, 500, rnd)) {
+      expect(new Set(q.options).size, q.now).toBe(q.options.length)
+      const m = /(\d+) evet, (\d+) hayır/.exec(q.now)
+      if (m) { const [yes, no] = [+m[1], +m[2]]; expect(q.answer, q.now).toBe((q.now.includes('Üçte iki') ? yes >= 2 * no : yes > no) ? 0 : 1) } else q.options.forEach(o => expect(+o).toBeGreaterThanOrEqual(0))
+    }
   })
   it('Panel önerisi yapılanlara göre değişir', () => {
     expect(today(emptyData)!.href).toBe('#ogren/nedir')
