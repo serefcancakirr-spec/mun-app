@@ -3,17 +3,17 @@ import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { lessons } from '../data/lessons'
 import { questions } from '../data/questions'
-import { defaultRuleset, rulesetOptions, rulesets, type RulesetId } from '../data/rules'
+import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid, words } from '../lib/logic'
 import { useStore } from '../lib/store'
 import type { Conference } from '../lib/types'
 import { Area, Copy, Field, Select, Text } from '../ui'
 
-const checklist = (c: Conference): [string, string][] => [
+const checklist: [string, string][] = [
   ['guide', 'Background guide’ı okudum'], ['rules', 'Kural kitabını okudum'], ['allies', 'Müttefik ve rakip ülkeleri listeledim'],
   ['paper', 'Position paper’ı gönderdim'], ['speech', 'Açılış konuşmamı süre tutarak prova ettim'], ['solutions', 'İki somut çözüm önerim hazır'],
-  ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim hazır'], ...(rulesets[c.ruleset].aiBanned ? [['noai', 'Metinlerimde yapay zekâ kullanmadım'] as [string, string]] : []),
+  ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim hazır'],
 ]
 
 function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Conference>) => void }) {
@@ -72,7 +72,7 @@ export function Home() {
     <NewConference onDone={c ? () => setAdding(false) : undefined} />
     {!c && <><p>Hiç MUN’a gitmediysen önce <a href="#ogren">sekiz kısa derse</a> bak. Komite yönetiyorsan <a href="#baskan">Başkan masası</a>, öğrencilerini izliyorsan <a href="#takim">Takım</a> bölümü konferans eklemeden de çalışır.</p><Backup /></>}</>
 
-  const list = checklist(c), left = daysUntil(c.start), paper = daysUntil(c.deadline)
+  const list = checklist, left = daysUntil(c.start), paper = daysUntil(c.deadline)
   const covered = new Set(c.notes.map(n => n.q)).size, pw = words(c.paper.slice(0, 3).join(' '))
   const com = committees.find(x => x.id === c.committee)?.short ?? ''
   const done = c.done.filter(d => list.some(l => l[0] === d)).length

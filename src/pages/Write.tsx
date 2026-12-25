@@ -27,7 +27,6 @@ function Resolution({ c }: { c: Conference }) {
     <button onClick={() => set({ clauses: [...r.clauses, { id: uid(), kind, phrase: list[0], text: '' }] })}>Madde ekle</button></>
   const p = resolutionParts(r.clauses)
   return <div className="cols"><section>
-    {rulesets[c.ruleset].noPrewriting && <p className="warn">Bu bölüm biçim alıştırması içindir. {rulesets[c.ruleset].name} önceden yazılmış belge kabul etmez.</p>}
     <Text label="Kararın konusu (İngilizce)" value={r.title} onChange={title => set({ title })} />
     <Text label="Sponsorlar" hint="Kararı yazan ülkeler" value={r.sponsors} onChange={sponsors => set({ sponsors })} />
     <Text label="İmzacılar" hint="Tartışılmasını isteyen ülkeler. Desteklemek zorunda değiller." value={r.signatories} onChange={signatories => set({ signatories })} />
@@ -48,7 +47,6 @@ export function Write() {
   const setPaper = (i: number, v: string) => setConf({ paper: c.paper.map((x, n) => (n === i ? v : x)) })
   const count = words(c.paper.slice(0, 3).join(' '))
   return <><h1>Yaz</h1>
-    {rs.aiBanned && <p className="warn"><b>{rs.name} yapay zekâyı yasaklıyor.</b> Hazırlık dahil bütün metinleri kendin yaz. Cezası diskalifiye olabilir.</p>}
     <Tabs value={tab} onChange={setTab} options={[['paper', 'Position paper'], ['speech', 'Konuşma'], ['res', 'Karar']]} />
     {tab === 'paper' && <div className="cols"><section>{rs.paper.map((p, i) => <Area key={p.title} label={p.title} hint={p.hint} value={c.paper[i] ?? ''} onChange={v => setPaper(i, v)} />)}<Area label="Kaynaklar" rows={4} value={c.paper[3] ?? ''} onChange={v => setPaper(3, v)} />
       <p>{count} kelime. Tek satır aralıklı bir sayfa yaklaşık 500 kelimedir.</p><div className="row"><Copy main text={`Committee: ${com?.short}\nTopic: ${c.keywords}\nCountry: ${en}\n\n${c.paper.slice(0, 3).join('\n\n')}\n\nReferences\n${c.paper[3]}`}>Position paper’ı kopyala</Copy></div></section>

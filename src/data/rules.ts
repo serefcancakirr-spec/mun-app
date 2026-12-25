@@ -9,11 +9,8 @@ export interface Ruleset {
   official: boolean
   /** Hazır olmayan kural setleri seçeneklerde görünmez. */
   hidden?: boolean
-  aiBanned: boolean
-  noPrewriting: boolean
   speechSeconds: number
   unfriendly: "simple" | "twoThirds"
-  strict: { title: string; text: string }[]
   paper: { title: string; hint: string }[]
   rules: Rule[]
 }
@@ -26,25 +23,15 @@ const commonPaper = [
 
 export const rulesets: Record<RulesetId, Ruleset> = {
   hmun: {
-    id: "hmun", name: "Harvard MUN (HMUN)", official: true, aiBanned: true, noPrewriting: true, speechSeconds: 60, unfriendly: "twoThirds",
+    id: "hmun", name: "Harvard usulü", official: true, speechSeconds: 60, unfriendly: "twoThirds",
     source: "HMUN 2027 Guide to Delegate Preparation",
     sourceUrl: "https://www.harvardmun.org/s/HMUN-2027-Guide-to-Delegate-Preparation-bspz.pdf",
-    strict: [
-      { title: "Yapay zekâ yok", text: "Hazırlıkta da konferansta da yasak. Cezası diskalifiye olabilir." },
-      { title: "Hazır belge yok", text: "Working paper, karar ve direktifler komitede yazılır." },
-      { title: "Cihaz yok", text: "Resmî tartışmada ve moderated caucus’ta elektronik cihaz kullanılamaz. Notlarını kâğıda bas." },
-      { title: "Kaynaksız alıntı yok", text: "Başkasının sözünü ve fikrini kaynağıyla ver." },
-    ],
-    paper: [
-      { title: "A. Background of the Topic", hint: "Ülkene göre sorunun ana unsurları ve kök nedenleri neler?" },
-      { title: "B. Position Taken by Your Delegation", hint: "Ulusal çıkarların ve politikaların ne? Hangi adımları istiyorsun?" },
-      { title: "C. Proposed Solutions", hint: "Ne yapılmalı? Önerilerine en büyük itiraz nereden gelir?" },
-    ],
+    paper: commonPaper,
     rules: [
     {"want":"Duyamıyorum, rahatsızım","say":"Point of personal privilege","how":"Konuşmacıyı bölebilen tek point budur. Bölmeyi yalnızca konuşmayı duyamıyorsan yap.","vote":"Oylama yok"},
     {"want":"Usul yanlış uygulandı","say":"Point of order","how":"Moderator hemen karar verir. Konuşmacıyı asla bölemez.","vote":"Oylama yok"},
     {"want":"Kuralı anlamadım, soracağım","say":"Point of parliamentary inquiry","how":"Kürsü boşken yapılır, konuşmacıyı bölemez. İçerik sorusu için dais’e ayrıca git.","vote":"Oylama yok"},
-    {"want":"Konuşmacıya soru sormak istiyorum","say":"Point of information yok","how":"HMUN bunu tanımaz. Konuşmacı süresini sorulara bırakırsa Moderator seni seçebilir.","vote":"Kullanılmaz"},
+    {"want":"Konuşmacıya soru sormak istiyorum","say":"Point of information yok","how":"Harvard usulünde bu yok. Konuşmacı süresini sorulara bırakırsa Moderator seni seçebilir.","vote":"Kullanılmaz"},
     {"want":"Alt konuyu sırayla tartışalım","say":"Motion for a moderated caucus","how":"Konuyu, konuşma süresini ve toplam süreyi söyle.","vote":"Salt çoğunluk"},
     {"want":"Serbestçe konuşalım, blok kuralım","say":"Motion for an unmoderated caucus","how":"Yalnızca süreyi söyle. Amaç belirtmen gerekmez.","vote":"Salt çoğunluk"},
     {"want":"Caucus’un süresi yetmedi","say":"Motion to extend the caucus","how":"Ek süre, ilk sürenin yarısını geçemez.","vote":"Salt çoğunluk"},
@@ -62,8 +49,8 @@ export const rulesets: Record<RulesetId, Ruleset> = {
   ],
   },
   una: {
-    id: "una", name: "UNA-USA tarzı", official: false, aiBanned: false, noPrewriting: false, speechSeconds: 90, unfriendly: "simple",
-    source: "Yaygın uygulama", strict: [], paper: commonPaper,
+    id: "una", name: "UNA-USA tarzı", official: false, speechSeconds: 90, unfriendly: "simple",
+    source: "Yaygın uygulama", paper: commonPaper,
     rules: [
     {"want":"Duyamıyorum, rahatsızım","say":"Point of personal privilege","how":"Rahatsızlığı bildirir. Duyamıyorsan konuşmacıyı bölebilirsin.","vote":"Oylama yok"},
     {"want":"Usul yanlış uygulandı","say":"Point of order","how":"Kural ihlalini başkana bildirir. Konuşmacıyı bölme izni konferansa göre değişir.","vote":"Oylama yok"},
@@ -83,8 +70,8 @@ export const rulesets: Record<RulesetId, Ruleset> = {
   ],
   },
   thimun: {
-    id: "thimun", name: "THIMUN tarzı", hidden: true, official: false, aiBanned: false, noPrewriting: false, speechSeconds: 120, unfriendly: "simple",
-    source: "Yaygın uygulama", strict: [], paper: commonPaper,
+    id: "thimun", name: "THIMUN tarzı", hidden: true, official: false, speechSeconds: 120, unfriendly: "simple",
+    source: "Yaygın uygulama", paper: commonPaper,
     rules: [
     {"want":"Duyamıyorum, rahatsızım","say":"Point of personal privilege","how":"Konuşmacıyı yalnızca duyamıyorsan bölebilirsin.","vote":"Oylama yok"},
     {"want":"Usul yanlış uygulandı","say":"Point of order","how":"Başkanın usul hatasını bildirir. Konuşmacıyı bölmez.","vote":"Oylama yok"},

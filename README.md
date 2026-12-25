@@ -9,7 +9,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
-| Kurallar | Delege | Harvard (HMUN) usulü, ayrıca UNA-USA |
+| Kurallar | Delege | Harvard usulü, ayrıca UNA-USA |
 | Başkan masası | Chair | Yoklama, konuşmacı listesi, öneriler, oylama |
 | Takım | Danışman | Öğrencilerin ilerleme kodlarını toplama |
 
@@ -28,6 +28,5 @@ npm run build    # dist/ klasörüne derleme
 
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite ve sayıları taşır, not içeriği taşımaz.
-- HMUN kuralları *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN taslağı `src/data/rules.ts` içinde gizlidir, sonra eklenecek.
-- HMUN hazırlıkta da yapay zekâyı yasaklar. Uygulamanın içinde yapay zekâ özelliği yoktur.
+- Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN taslağı `src/data/rules.ts` içinde gizlidir, sonra eklenecek.
 - Bu proje Harvard MUN, UNA-USA ya da THIMUN ile bağlantılı değildir.
