@@ -25,9 +25,9 @@ export function Learn() {
     const mine = [...new Set([...(Array.isArray(d.answers?.[l.id]) ? d.answers[l.id] : []), n])]
     return { ...d, answers: { ...d.answers, [l.id]: mine }, learned: mine.length === l.questions.length && !d.learned.includes(l.id) ? [...d.learned, l.id] : d.learned }
   })
-  const status = (x: Lesson) => isDone(x) ? <small className="ok">✓ Tamamlandı</small> : <small>{solvedOf(x).length ? `${solvedOf(x).length} / ${x.questions.length} soru çözüldü` : `${x.questions.length} soru`}</small>
+  const status = (x: Lesson) => isDone(x) ? <small className="ok">✓ Tamamlandı</small> : <small>{solvedOf(x).length ? `${solvedOf(x).length} / ${x.questions.length} soru çözüldü` : ''}</small>
   const group = (items: Lesson[]) => <ol className="lessons">{items.map(x => <li key={x.id}><button aria-current={x.id === l.id ? 'step' : undefined} onClick={() => go(x.id)}>{x.title}{status(x)}</button></li>)}</ol>
-  return <><h1>Sıfırdan MUN</h1><p className="lead">Hiç MUN’a katılmadıysan buradan başla. {list.filter(isDone).length} / {list.length} ders tamamlandı.</p>
+  return <><h1>Sıfırdan MUN</h1><p className="lead">Hiç MUN’a katılmadıysan ilk dersten başla. Merak ettiğin derse doğrudan da geçebilirsin.</p>
     <div className="learn">
       <div><h3>Temel dersler</h3>{group(list.filter(x => !x.ruleset))}
         <h3>Usul dersleri</h3><Tabs value={track} onChange={t => { update(d => ({ ...d, track: t })); if (l.ruleset) setId(lessonsFor(t).find(x => x.ruleset)!.id) }} options={tracks} />{group(list.filter(x => x.ruleset))}</div>
@@ -35,9 +35,9 @@ export function Learn() {
         <h3>Yeni kelimeler</h3><dl className="list">{l.words.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         <div className="example"><h3>{l.example.title}</h3><ul lang={l.example.en ? 'en' : undefined}>{l.example.lines.map(x => <li key={x}>{x}</li>)}</ul><p>{l.example.note}</p></div>
         <h3>Sık yapılan hata</h3><dl className="list"><div><dt>Böyle yapma</dt><dd>{l.mistake.wrong}</dd></div><div><dt>Böyle yap</dt><dd>{l.mistake.right}</dd></div></dl>
-        <h3>Kendini dene</h3><p>{done ? 'Bu dersi tamamladın.' : 'Üç soruyu da doğru cevaplayınca ders tamamlanır. Yanlış cevapta yeniden deneyebilirsin.'}</p>
+        <h3>Kendini dene</h3><p>{done ? 'Bu dersi tamamladın.' : 'Sorular öğrendiğini pekiştirmek için. Yanlış cevapta yeniden deneyebilir ya da soruları atlayabilirsin.'}</p>
         {l.questions.map((q, n) => <Quiz key={q.q} n={n + 1} q={q} solved={solvedOf(l).includes(n)} onRight={() => solve(n)} />)}
-        {!done && left.length < l.questions.length && <p><b>Dersin bitmesi için kalan soru: {left.map(n => n + 1).join(' ve ')}</b></p>}
-        {done && <div className="panel"><h3>Şimdi uygula</h3><p>{l.todo.text}</p><div className="row"><a href={l.todo.href}>{l.todo.link}</a>{i < list.length - 1 && <button className="main" onClick={() => go(list[i + 1].id)}>Sonraki ders</button>}{i === list.length - 1 && <a href="#alistirma">Oturum alıştırmasına geç</a>}</div></div>}
+        {!done && left.length < l.questions.length && <p><b>Kalan soru: {left.map(n => n + 1).join(' ve ')}</b></p>}
+        <div className="panel"><h3>Şimdi uygula</h3><p>{l.todo.text}</p><div className="row"><a href={l.todo.href}>{l.todo.link}</a>{i < list.length - 1 && <button className="main" onClick={() => go(list[i + 1].id)}>Sonraki ders</button>}{i === list.length - 1 && <a href="#alistirma">Oturum alıştırmasına geç</a>}</div></div>
       </article></div></>
 }

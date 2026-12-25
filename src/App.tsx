@@ -44,7 +44,7 @@ export function App() {
     <main>
       {!saved && <p className="warn">Tarayıcı kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
       {page.conf && !conf
-        ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Önce konferansını ekle.</p><NewConference /></>
+        ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : page.id} />}
     </main>
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}

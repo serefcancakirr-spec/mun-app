@@ -15,7 +15,7 @@ function StudyDetails({ s }: { s: Study }) {
   const d = studyDetail(s)
   return <details><summary>Ders ve alıştırma ayrıntısı</summary><p>{tracks.find(t => t[0] === s.track)![1]}</p>
     <h4>Bitmeyen dersler</h4>{d.open.length ? <p>{d.open.map(l => l.title).join(', ')}</p> : <p>Bütün dersleri bitirdi.</p>}
-    <h4>Son denemede yanlış yaptığı durumlar</h4>{d.wrong.length ? <ul>{d.wrong.map(w => <li key={w.id}>{w.now} <b>Doğrusu:</b> {rightAnswer(w)}</li>)}</ul> : <p>{d.tried ? 'Yanlışı yok.' : 'Alıştırma çözmedi.'}</p>}</details>
+    <h4>Zorlandığı durumlar</h4>{d.wrong.length ? <ul>{d.wrong.map(w => <li key={w.id}>{w.now} <b>Doğrusu:</b> {rightAnswer(w)}</li>)}</ul> : <p>{d.tried ? 'Zorlandığı durum yok.' : 'Alıştırma çözmedi.'}</p>}</details>
 }
 
 export function TeamPage() {
@@ -32,11 +32,11 @@ export function TeamPage() {
     if (!found.length) return say('Geçerli kod bulunamadı. Öğrenciden kodu yeniden kopyalamasını iste.')
     update(d => ({ ...d, team: found.reduce(mergeMember, d.team) })); setCode(''); say(`${found.length} öğrencinin ilerlemesi alındı.`)
   }
-  return <><h1>Takım</h1><p className="lead">{team.length ? `${team.length} öğrenci, ${behind.length} tanesinin eksiği var.` : 'Danışmanlar için: kim hangi ülkede, kim nerede kaldı?'}</p>
-    <div className="cols"><section className="panel"><h2>İlerleme kodlarını al</h2><p>Öğrenci kodunu Panel’den kopyalayıp sana gönderir. Birkaç kodu birlikte yapıştırabilirsin.</p><Area label="Kodlar" rows={4} value={code} onChange={setCode} /><div className="row"><button className="main" disabled={!code.trim()} onClick={importAll}>İçeri al</button></div></section>
+  return <><h1>Takım</h1><p className="lead">{team.length ? `${team.length} öğrenci. ${behind.length ? `${behind.length} tanesine araştırma ya da yazmada destek gerekebilir.` : ''}` : 'Danışmanlar için: kim hangi ülkede, kime nerede destek gerekiyor?'}</p>
+    <div className="cols"><section className="panel"><h2>İlerleme kodlarını al</h2><p>Destek isteyen öğrenci kodunu Panel’den kopyalayıp sana gönderir. Birkaç kodu birlikte yapıştırabilirsin.</p><Area label="Kodlar" rows={4} value={code} onChange={setCode} /><div className="row"><button className="main" disabled={!code.trim()} onClick={importAll}>İçeri al</button></div></section>
       <form className="panel" onSubmit={e => { e.preventDefault(); if (team.some(t => t.name.toLocaleLowerCase('tr') === m.name.trim().toLocaleLowerCase('tr'))) return say('Bu adla bir öğrenci zaten var.'); update(d => ({ ...d, team: [...d.team, { ...m, name: m.name.trim(), id: uid() }] })); setM({ ...blank, committee: m.committee }) }}><h2>Öğrenci ekle</h2><Text label="Adı" required value={m.name} onChange={name => setM({ ...m, name })} /><Text label="Ülkesi" value={m.country} onChange={country => setM({ ...m, country })} /><Select label="Komitesi" value={m.committee} onChange={committee => setM({ ...m, committee })} options={committees.map(c => [c.short, c.name])} /><div className="row"><button className="main" disabled={!m.name.trim()}>Ekle</button></div></form></div>
     {gaps.students > 0 && <section><h2>Derste neye odaklanmalı?</h2><p>{gaps.students} öğrencinin ders ve alıştırma sonucuna göre.</p><div className="cols">
-      <div><h3>En çok yanlış yapılan durumlar</h3>{gaps.drills.length ? <dl className="list">{gaps.drills.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.now}</dt><dd><b>Doğrusu:</b> {rightAnswer(x)} {x.why}</dd><dd>{names.length} öğrenci: {who(names)}</dd></div>)}</dl> : <p>Yanlış yok ya da henüz alıştırma çözülmedi.</p>}</div>
+      <div><h3>En çok zorlanılan durumlar</h3>{gaps.drills.length ? <dl className="list">{gaps.drills.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.now}</dt><dd><b>Doğrusu:</b> {rightAnswer(x)} {x.why}</dd><dd>{names.length} öğrenci: {who(names)}</dd></div>)}</dl> : <p>Yanlış yok ya da henüz alıştırma çözülmedi.</p>}</div>
       <div><h3>En çok eksik kalan dersler</h3>{gaps.lessons.length ? <dl className="list">{gaps.lessons.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.title}</dt><dd>{names.length} öğrenci bitirmedi: {who(names)}</dd></div>)}</dl> : <p>Herkes bütün dersleri bitirdi.</p>}</div></div></section>}
     {team.length > 0 && <h2>Öğrenciler</h2>}
     {team.map(t => <div className="member" key={t.id}><div><h3>{t.name}</h3><small>{[t.country, t.committee].filter(Boolean).join(', ')}</small></div>
