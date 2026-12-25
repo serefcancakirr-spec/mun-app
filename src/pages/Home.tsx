@@ -20,7 +20,7 @@ function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Confe
   const topic = topics.findIndex(t => t.tr === c.topic)
   return <div className="grid2">
     <Text label="Konferansın adı" value={c.name} required onChange={name => set({ name })} />
-    <Select label="Kurallar" value={c.ruleset} onChange={v => set({ ruleset: v as RulesetId })} options={rulesetOptions(c.ruleset)} />
+    <Select label="Kurallar" value={c.ruleset} onChange={v => set({ ruleset: v as RulesetId })} options={rulesetOptions} />
     <Text label="Başlangıç" type="date" value={c.start} onChange={start => set({ start })} />
     <Text label="Bitiş" type="date" value={c.end} onChange={end => set({ end })} />
     <Text label="Position paper son günü" type="date" value={c.deadline} onChange={deadline => set({ deadline })} />

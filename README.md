@@ -30,5 +30,5 @@ npm run build    # dist/ klasörüne derleme
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite ve sayıları taşır, not içeriği taşımaz.
-- Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN taslağı `src/data/rules.ts` içinde gizlidir, sonra eklenecek.
+- Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN usulü *THIMUN The Hague Student Officer Manual 2026* ile THIMUN Vakfı’nın *General Rules of Procedure* kitapçığına dayanır.
 - Bu proje Harvard MUN, UNA-USA ya da THIMUN ile bağlantılı değildir.

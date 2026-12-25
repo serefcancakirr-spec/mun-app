@@ -54,5 +54,11 @@ describe('veri', () => {
       for (const s of g.steps) if (s.doc) expect(s.doc).toMatch(/^(A|S|UNEP)\/[A-Z0-9]\S+$/)
     }
   })
+  it('THIMUN: üçte birle açılır, kararda submitter adları kullanılır', () => {
+    const seats = parseSeats('A,B,C,D'); seats[0].status = 'present'
+    expect(rollCount(seats).canOpen).toBe(true); expect(rollCount(seats, 3).canOpen).toBe(false)
+    const c = { ...conf, ruleset: 'thimun' as const, resolution: { ...conf.resolution, sponsors: 'France', signatories: 'Chad' } }
+    expect(resolutionText(c, 'GA3', 'General Assembly')).toContain('Main submitter: France\nCo-submitters: Chad')
+  })
   it('ders cevapları geçerli', () => lessons.forEach(l => expect(l.options[l.answer]).toBeTruthy()))
 })

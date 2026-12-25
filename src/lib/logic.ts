@@ -21,9 +21,9 @@ export function formatDate(date: string): string {
 export const passes = (yes: number, no: number, rule: 'simple' | 'twoThirds') =>
   rule === 'simple' ? yes > no : yes > 0 && yes >= 2 * no
 
-export function rollCount(seats: Seat[]) {
+export function rollCount(seats: Seat[], opensAt = 4) {
   const here = seats.filter(s => s.status !== 'absent').length
-  return { total: seats.length, here, canOpen: seats.length > 0 && here >= Math.ceil(seats.length / 4), canVote: here > seats.length / 2 }
+  return { total: seats.length, here, canOpen: seats.length > 0 && here >= Math.ceil(seats.length / opensAt), canVote: here > seats.length / 2 }
 }
 export const canAbstain = (p: Presence) => p === 'present'
 
@@ -34,6 +34,9 @@ export const sortMotions = (m: Motion[]) => [...m].sort((a, b) => motionOrder.in
 export const parseSeats = (text: string, old: Seat[] = []): Seat[] =>
   [...new Set(text.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean))]
     .map(name => old.find(s => s.name === name) ?? { name, status: 'absent', spoken: 0 })
+
+/** THIMUN'da kararı main submitter sunar, diğer ülkeler co-submitter olur. */
+export const submitterNames = (r: Conference['ruleset']) => (r === 'thimun' ? ['Main submitter', 'Co-submitters'] : ['Sponsors', 'Signatories'])
 
 const clean = (s: string) => s.trim().replace(/[.,;\s]+$/, '')
 export function resolutionParts(clauses: Clause[]) {
@@ -46,7 +49,7 @@ export function resolutionParts(clauses: Clause[]) {
 export function resolutionText(c: Conference, committee: string, organ: string) {
   const p = resolutionParts(c.resolution.clauses), r = c.resolution
   const line = (x: { phrase: string; text: string; end: string }) => [x.phrase, x.text].filter(Boolean).join(' ') + x.end
-  const head = [['Committee', committee], ['Topic', r.title], ['Sponsors', r.sponsors], ['Signatories', r.signatories]].filter(x => x[1])
+  const head = [['Committee', committee], ['Topic', r.title], [submitterNames(c.ruleset)[0], r.sponsors], [submitterNames(c.ruleset)[1], r.signatories]].filter(x => x[1])
   return ['DRAFT RESOLUTION', head.map(x => x.join(': ')).join('\n'), `The ${organ},`, ...p.pre.map(line), ...p.op.map((x, i) => `${i + 1}. ${line(x)}`)].join('\n\n')
 }
 

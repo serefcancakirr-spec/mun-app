@@ -4,7 +4,7 @@ import { findCountry } from '../data/countries'
 import { op, pre, securityCouncilOnly } from '../data/phrases'
 import { questions } from '../data/questions'
 import { rulesets } from '../data/rules'
-import { resolutionParts, resolutionText, speechSeconds, uid, words } from '../lib/logic'
+import { resolutionParts, resolutionText, submitterNames, speechSeconds, uid, words } from '../lib/logic'
 import { useStore } from '../lib/store'
 import type { Clause, Conference } from '../lib/types'
 import { Area, Copy, Tabs, Text, Timer } from '../ui'
@@ -25,15 +25,15 @@ function Resolution({ c }: { c: Conference }) {
     <textarea aria-label="Madde metni" rows={3} value={x.text} onChange={e => change(x.id, { text: e.target.value })} />
     <div className="row"><button onClick={() => move(x.id, -1)}>Yukarı</button><button onClick={() => move(x.id, 1)}>Aşağı</button><button onClick={() => remove('Madde silindi.', d => ({ ...d, conferences: d.conferences.map(y => (y.id === c.id ? { ...y, resolution: { ...y.resolution, clauses: y.resolution.clauses.filter(z => z.id !== x.id) } } : y)) }))}>Sil</button></div></div>)}
     <button onClick={() => set({ clauses: [...r.clauses, { id: uid(), kind, phrase: list[0], text: '' }] })}>Madde ekle</button></>
-  const p = resolutionParts(r.clauses)
+  const p = resolutionParts(r.clauses), thimun = c.ruleset === 'thimun', [first, second] = submitterNames(c.ruleset)
   return <div className="cols"><section>
     <Text label="Kararın konusu (İngilizce)" value={r.title} onChange={title => set({ title })} />
-    <Text label="Sponsorlar" hint="Kararı yazan ülkeler" value={r.sponsors} onChange={sponsors => set({ sponsors })} />
-    <Text label="İmzacılar" hint="Tartışılmasını isteyen ülkeler. Desteklemek zorunda değiller." value={r.signatories} onChange={signatories => set({ signatories })} />
+    <Text label={thimun ? 'Main submitter' : 'Sponsorlar'} hint={thimun ? 'Kararı sunan ve ilk konuşan delegasyon' : 'Kararı yazan ülkeler'} value={r.sponsors} onChange={sponsors => set({ sponsors })} />
+    <Text label={thimun ? 'Co-submitters' : 'İmzacılar'} hint={thimun ? 'Kararı birlikte sunan delegasyonlar. Lahey 2026’da en az 20.' : 'Tartışılmasını isteyen ülkeler. Desteklemek zorunda değiller.'} value={r.signatories} onChange={signatories => set({ signatories })} />
     {group('pre', 'Giriş maddeleri: neden?', pre)}
     {group('op', 'Karar maddeleri: ne yapılacak?', op.filter(x => c.committee === 'SC' || !securityCouncilOnly.includes(x)))}</section>
     <section><h2>Önizleme</h2><div className="paper" lang="en"><p className="center"><b>DRAFT RESOLUTION</b></p>
-      <p><b>Committee:</b> {com.short}<br /><b>Topic:</b> {r.title}<br /><b>Sponsors:</b> {r.sponsors}<br /><b>Signatories:</b> {r.signatories}</p><p>The {com.organ},</p>
+      <p><b>Committee:</b> {com.short}<br /><b>Topic:</b> {r.title}<br /><b>{first}:</b> {r.sponsors}<br /><b>{second}:</b> {r.signatories}</p><p>The {com.organ},</p>
       {p.pre.map((x, i) => <p key={i}><i>{x.phrase}</i> {x.text}{x.end}</p>)}<ol>{p.op.map((x, i) => <li key={i}><u>{x.phrase}</u> {x.text}{x.end}</li>)}</ol></div>
       {!r.clauses.length && <p>Soldan madde ekledikçe noktalama ve numaralar kendiliğinden düzenlenir.</p>}
       <div className="row"><Copy text={resolutionText(c, com.short, com.organ)}>Metni kopyala</Copy></div></section></div>
@@ -54,6 +54,6 @@ export function Write() {
     {tab === 'speech' && <div className="cols"><section><Area label="Konuşman (İngilizce)" rows={13} value={c.speech} onChange={speech => setConf({ speech })} />
       <p>{words(c.speech)} kelime, yaklaşık {speechSeconds(c.speech)} saniye. Süren {rs.speechSeconds} saniye.{speechSeconds(c.speech) > rs.speechSeconds && <b> Biraz kısalt.</b>}</p>
       <h3>Sıra</h3><ol><li>Dikkat çek: bir sayı, olay ya da soru.</li><li>Ülkenin tutumunu söyle.</li><li>En çok iki somut çözüm öner.</li><li>Kimlerle çalışmak istediğini söyle.</li></ol></section>
-      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><h3>Kürsü kalıpları</h3><ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{en} yields the remainder of its time to the Chair.</li></ul></section></div>}
+      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><h3>Kürsü kalıpları</h3><ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{c.ruleset === 'thimun' ? `${en} yields the floor to the Chair.` : `${en} yields the remainder of its time to the Chair.`}</li></ul></section></div>}
     {tab === 'res' && <Resolution c={c} />}</>
 }

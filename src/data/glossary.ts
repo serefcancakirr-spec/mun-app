@@ -51,4 +51,11 @@ export const glossary: Term[] = [
   {"en":"non-refoulement","tr":"geri göndermeme","note":"Kişiyi zulüm göreceği yere geri yollama yasağı."},
   {"en":"abstention","tr":"çekimser oy","note":"Ne evet ne hayır. Çoğu zaman siyasi bir mesaj taşır."},
   {"en":"veto","tr":"veto","note":"Güvenlik Konseyi’nin beş daimî üyesinin karar engelleme gücü."},
+  {"en":"main submitter","tr":"kararı sunan delegasyon","note":"THIMUN’da kararı okuyan ve ilk konuşan delegasyon."},
+  {"en":"co-submitter","tr":"kararı birlikte sunan delegasyon","note":"THIMUN’da kararın tartışılması için belli sayıda co-submitter gerekir."},
+  {"en":"lobbying","tr":"kulis","note":"THIMUN’da resmî tartışmadan önce taslakların konuşulduğu süre."},
+  {"en":"merging","tr":"taslakları birleştirme","note":"Benzer taslakların tek kararda toplanması."},
+  {"en":"open debate","tr":"açık tartışma","note":"THIMUN’da lehte ve aleyhte konuşmaların aynı sürede yapılması."},
+  {"en":"closed debate","tr":"süreleri ayrılmış tartışma","note":"THIMUN’da önce lehte, sonra aleyhte konuşulması. Değişikliklerde kullanılır."},
+  {"en":"previous question","tr":"tartışmayı kapatma önerisi","note":"Kabul edilirse bekleyen karar ya da değişiklik oylanır."},
 ]

@@ -12,7 +12,7 @@ export interface Conference {
 export type Presence = 'absent' | 'present' | 'voting'
 export interface Seat { name: string; status: Presence; spoken: number }
 export interface Motion { id: string; type: string; by: string; detail: string }
-export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[] }
+export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[]; /** Seçilmezse konferansın kuralları geçerlidir. */ ruleset?: RulesetId }
 export interface Report { notes: number; covered: number; paperWords: number; speechWords: number; done: number; total: number; at: string }
 export interface Member { id: string; name: string; country: string; committee: string; report?: Report }
 export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; chair: Chair; team: Member[] }
