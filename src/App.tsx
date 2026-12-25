@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from './lib/store'
 import { Home, NewConference } from './pages/Home'
 import { Learn } from './pages/Learn'
+import { Practice } from './pages/Practice'
 import { Topics } from './pages/Topics'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
@@ -13,6 +14,7 @@ import { TeamPage } from './pages/Team'
 const pages = [
   { id: 'panel', name: 'Panel', el: Home, conf: false },
   { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
+  { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
   { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
   { id: 'arastir', name: 'Araştır', el: Research, conf: true },
   { id: 'anla', name: 'Metni anla', el: Reader, conf: false },

@@ -77,7 +77,7 @@ export function Home() {
   const com = committees.find(x => x.id === c.committee)?.short ?? ''
   const done = c.done.filter(d => list.some(l => l[0] === d)).length
   const all = lessonsFor(trackOf(data.track, c.ruleset)), learned = all.filter(l => data.learned.includes(l.id)).length
-  const next = learned < 3 && !c.notes.length ? ['ogren', 'Önce ilk dersleri bitir'] : covered < questions.length ? ['arastir', `${questions[questions.findIndex((_, i) => !c.notes.some(n => n.q === i))].title}`] : pw < 150 ? ['yaz', 'Position paper’ını yaz'] : !c.speech.trim() ? ['yaz', 'Açılış konuşmanı yaz'] : ['kurallar', 'Kuralları tekrar et']
+  const next = learned < 3 && !c.notes.length ? ['ogren', 'Önce ilk dersleri bitir'] : covered < questions.length ? ['arastir', `${questions[questions.findIndex((_, i) => !c.notes.some(n => n.q === i))].title}`] : pw < 150 ? ['yaz', 'Position paper’ını yaz'] : !c.speech.trim() ? ['yaz', 'Açılış konuşmanı yaz'] : ['alistirma', 'Oturum alıştırması çöz']
   return <>
     <section className="placard"><p>{c.name}</p><h1>{c.country}</h1><p>{com}{c.topic && `, ${c.topic}`}</p></section>
     <div className="facts">

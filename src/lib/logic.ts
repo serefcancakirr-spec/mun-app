@@ -78,6 +78,12 @@ export function mergeMember(team: Member[], m: Omit<Member, 'id'>): Member[] {
   return team.some(same) ? team.map(x => (same(x) ? { ...x, ...m } : x)) : [...team, { ...m, id: uid() }]
 }
 
+export function shuffle<T>(list: T[], random = Math.random): T[] {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  return a
+}
+
 export const emptyChair: Chair = { seats: [], queue: [], motions: [] }
 export const emptyData: Data = { version: 1, conferences: [], active: '', learned: [], chair: emptyChair, team: [] }
 export function parseData(text: string): Data | null {

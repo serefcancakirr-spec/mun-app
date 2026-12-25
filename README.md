@@ -6,6 +6,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 |---|---|---|
 | Panel | Delege | Konferans, geri sayım, hazırlık listesi, yedekleme |
 | Öğren | Yeni başlayan | Yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi |
+| Alıştırma | Delege | Harvard ve THIMUN için 15’er oturum durumu |
 | Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |

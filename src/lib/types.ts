@@ -15,4 +15,4 @@ export interface Motion { id: string; type: string; by: string; detail: string }
 export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[]; /** Seçilmezse konferansın kuralları geçerlidir. */ ruleset?: RulesetId }
 export interface Report { notes: number; covered: number; paperWords: number; speechWords: number; done: number; total: number; at: string }
 export interface Member { id: string; name: string; country: string; committee: string; report?: Report }
-export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }
+export interface Data { version: 1; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; /** Alıştırmadaki son cevap doğru muydu? */ drills?: Record<string, boolean>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }

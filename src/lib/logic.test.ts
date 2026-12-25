@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
+import { drills } from '../data/drills'
 import { guides } from '../data/guides'
 import { topics } from '../data/topics'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
-import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, sortMotions, speechSeconds } from './logic'
+import { daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
 import type { Conference } from './types'
 
 const conf: Conference = {
@@ -64,6 +65,12 @@ describe('veri', () => {
     expect(new Set(lessons.map(l => l.id)).size).toBe(lessons.length)
     expect(lessonsFor('hmun').map(l => l.id)).not.toContain('t-lobi'); expect(lessonsFor('thimun')).toHaveLength(10); expect(lessonsFor('hmun')).toHaveLength(10)
     expect(trackOf(undefined, 'thimun')).toBe('thimun'); expect(trackOf('hmun', 'thimun')).toBe('hmun'); expect(trackOf(undefined)).toBe('hmun')
+  })
+  it('alıştırmalar geçerli', () => {
+    expect(new Set(drills.map(d => d.id)).size).toBe(30)
+    for (const t of ['hmun', 'thimun']) { const l = drills.filter(d => d.track === t); expect(l).toHaveLength(15); expect([0, 1, 2].map(a => l.filter(d => d.answer === a).length)).toEqual([5, 5, 5]) }
+    drills.forEach(d => expect(new Set(d.options).size).toBe(3))
+    expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
   })
   it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
 })

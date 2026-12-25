@@ -38,6 +38,6 @@ export function Learn() {
         <h3>Kendini dene</h3><p>{done ? 'Bu dersi tamamladın.' : 'Üç soruyu da doğru cevaplayınca ders tamamlanır. Yanlış cevapta yeniden deneyebilirsin.'}</p>
         {l.questions.map((q, n) => <Quiz key={q.q} n={n + 1} q={q} solved={solvedOf(l).includes(n)} onRight={() => solve(n)} />)}
         {!done && left.length < l.questions.length && <p><b>Dersin bitmesi için kalan soru: {left.map(n => n + 1).join(' ve ')}</b></p>}
-        {done && <div className="panel"><h3>Şimdi uygula</h3><p>{l.todo.text}</p><div className="row"><a href={l.todo.href}>{l.todo.link}</a>{i < list.length - 1 && <button className="main" onClick={() => go(list[i + 1].id)}>Sonraki ders</button>}</div></div>}
+        {done && <div className="panel"><h3>Şimdi uygula</h3><p>{l.todo.text}</p><div className="row"><a href={l.todo.href}>{l.todo.link}</a>{i < list.length - 1 && <button className="main" onClick={() => go(list[i + 1].id)}>Sonraki ders</button>}{i === list.length - 1 && <a href="#alistirma">Oturum alıştırmasına geç</a>}</div></div>}
       </article></div></>
 }
