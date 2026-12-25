@@ -3,6 +3,7 @@ import { useStore } from './lib/store'
 import { Home, NewConference } from './pages/Home'
 import { Learn } from './pages/Learn'
 import { Practice } from './pages/Practice'
+import { Game } from './pages/Game'
 import { Topics } from './pages/Topics'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
@@ -15,6 +16,7 @@ const pages = [
   { id: 'panel', name: 'Panel', el: Home, conf: false },
   { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
   { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
+  { id: 'oyun', name: 'Komite oyunu', el: Game, conf: false },
   { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
   { id: 'arastir', name: 'Araştır', el: Research, conf: true },
   { id: 'anla', name: 'Metni anla', el: Reader, conf: false },

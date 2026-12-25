@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
+import * as game from './game'
+import { axes, countries as gameCountries, roles, type Draft } from '../data/game'
 import { makeVotes } from './votes'
 import { orders, sets, talks, topicsOf } from '../data/practice'
 import { drills, drillsFor } from '../data/drills'
@@ -92,6 +94,33 @@ describe('veri', () => {
     expect(new Set([...orders, ...talks, ...drills].map(x => x.id)).size).toBe(orders.length + talks.length + drills.length)
     orders.forEach(o => expect(new Set(o.items).size).toBe(o.items.length))
     expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
+  })
+  it('oyun: üç ülke de iyi oynanınca kazanabilir, kötü oynanınca kaybeder', () => {
+    let drafts: Record<string, string>[] = [{}]
+    for (const a of axes) drafts = drafts.flatMap(d => a.options.map(o => ({ ...d, [a.id]: o.id })))
+    for (const track of ['hmun', 'thimun'] as const) for (const role of roles) {
+      const play = (good: boolean) => {
+        let r = game.newRun(role.id, track, () => 0)
+        for (let s = game.stageOf(r); s !== 'oylama'; s = game.stageOf(r)) {
+          expect(game.validRun(JSON.parse(JSON.stringify(r)))).toBe(true)
+          if (s === 'acilis' || s === 'onay' || s === 'kapanis') r = game.pickScene(r, good ? 0 : 2)
+          else if (s === 'haber') r = game.pickNews(r, good ? 0 : 2)
+          else if (s === 'konusma') r = game.speak(r, good ? { rep: 3, after: '' } : { rep: -4, after: '' }, 'oncelik')
+          else if (s === 'gorusme1' || s === 'gorusme2') while (r.talks) r = game.talk(r, gameCountries.find(c => !r.known[c.id])!.id, good ? 'dinle' : 'baski')
+          else if (s === 'taslak') r = game.write(r, drafts.filter(d => role.goals.every(([a, o]) => d[a] === o)).sort((x, y) => (good ? 1 : -1) * (game.tally(r, y as Draft).yes - game.tally(r, x as Draft).yes))[0] as Draft)
+          else if (r.amend) { expect(r.draft![r.amend.axis]).not.toBe(r.amend.to); r = game.answerAmend(r, !good ? 'red' : [...role.goals, role.red].some(g => g[0] === r.amend!.axis) ? 'ara' : 'kabul') }
+          r = game.next(r)
+        }
+        return r
+      }
+      expect(game.endingOf(play(true)), role.id + track).toBe('usta'); expect(game.tally(play(false), play(false).draft!).passed).toBe(false)
+    }
+    expect(game.validRun({ role: 'Yok' })).toBe(false); expect(game.validRun(undefined)).toBe(false)
+  })
+  it('oyunda tutulmayan söz oy kaybettirir', () => {
+    const c = gameCountries[0], base = { ...game.newRun('Dağova', 'hmun', () => 0), promises: { [c.id]: c.like } }, d = { para: 'karma', veri: 'uzman', denetim: 'bolge', oncelik: 'ciftci' } as Draft
+    expect(game.opinion(base, c, d).score).toBeGreaterThan(game.opinion({ ...base, promises: {} }, c, d).score)
+    expect(game.opinion(base, c, { ...d, oncelik: 'doga' }).score).toBeLessThan(game.opinion({ ...base, promises: {} }, c, { ...d, oncelik: 'doga' }).score)
   })
   it('oy hesabı doğru üretilir', () => {
     let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647
