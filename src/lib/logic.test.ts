@@ -34,6 +34,7 @@ import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
+import { firstSentence, pace, sentences } from './speech'
 import { makePlan } from './plan'
 import { dayKey } from './daily'
 import type { Conference } from './types'
@@ -132,7 +133,7 @@ describe('veri', () => {
   it('rozetler: boş veride yok, emekle gelir', () => {
     expect(newBadges(emptyData)).toEqual([]); expect(new Set(badges.map(b => b.id)).size).toBe(badges.length)
     expect(newBadges({ ...emptyData, learned: ['nedir'] }).map(b => b.id)).toEqual(['ilk-ders']); expect(newBadges({ ...emptyData, learned: ['nedir'], badges: ['ilk-ders'] })).toEqual([])
-    const full = { ...emptyData, learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
+    const full = { ...emptyData, rehearsals: ['ilk', 'otur', 'ayak', 'salon'].map(level => ({ level })), learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
       conferences: [{ ...conf, notes: Array.from({ length: 6 }, (_, q) => ({ ...conf.notes[0], q })), paper: ['a '.repeat(150), '', '', ''], speech: 'a '.repeat(60), resolution: { ...conf.resolution, clauses: Array(4).fill(conf.resolution.clauses[0]) } }] }
     expect(newBadges(full as never)).toHaveLength(badges.length)
   })
@@ -258,6 +259,12 @@ describe('veri', () => {
     expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
     expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
     expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
+  })
+  it('prova: metin cümlelere ayrılır, hız yalnızca yeterli denemede hesaplanır', () => {
+    expect(sentences('At the end of 2025, 117.8 million fled. Why? We act now.')).toEqual(['At the end of 2025, 117.8 million fled.', 'Why?', 'We act now.'])
+    expect(firstSentence('')).toBe(''); expect(firstSentence('One. Two.')).toBe('One.')
+    const t = 'a '.repeat(130).trim()
+    expect(pace(t, 60)).toEqual({ wpm: 130, pace: 'rahat' }); expect(pace(t, 40)!.pace).toBe('hizli'); expect(pace(t, 90)!.pace).toBe('yavas'); expect(pace(t, 5)).toBeNull(); expect(pace('Present.', 30)).toBeNull()
   })
   it('plan kalan güne göre değişir ve teslim gününü geçmez', () => {
     const now = new Date(2027, 0, 1), at = (n: number) => dayKey(new Date(2027, 0, 1 + n)), c = (n: number, dl = '') => ({ ...conf, start: at(n), end: '', deadline: dl, done: [], notes: [], paper: ['', '', '', ''], speech: '' })

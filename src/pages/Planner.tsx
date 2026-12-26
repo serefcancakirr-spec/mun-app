@@ -30,7 +30,7 @@ export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
   const tick = (t: Task) => { const flip = (l: string[]) => (l.includes(t.tick!) ? l.filter(x => x !== t.tick) : [...l, t.tick!]); if (conf) setConf({ done: flip(conf.done) }); else update(d => ({ ...d, ticks: flip(d.ticks ?? []) })) }
 
   if (p.phase === 'gun') return <><section className="today"><h1>Konferans günü</h1><h2>Bugün sıra sende</h2><p>Ne diyeceğini unutursan Kurallar sayfasında yapmak istediğini bul, cümleyi oku.</p><a href="#kurallar">Ne diyeceğimi göster</a></section>
-    <ul className="hub"><li><a href="#yaz"><b>Konuşmam ve yazılarım</b><span>Kürsüye çıkmadan bir kez daha oku</span></a></li><li><a href="#arastir"><b>Notlarım</b><span>Kaynakların ve bulduğun bilgiler</span></a></li><li><a href="#ceviri"><b>Hazır cümleler</b><span>Tanışma, müzakere ve oylama için</span></a></li></ul></>
+    <ul className="hub"><li><a href="#rehber/ilkgun"><b>Günün akışı</b><span>Şimdi ne olacak, ne yapmalıyım?</span></a></li><li><a href="#yaz"><b>Konuşmam ve yazılarım</b><span>Kürsüye çıkmadan bir kez daha oku</span></a></li><li><a href="#arastir"><b>Notlarım</b><span>Kaynakların ve bulduğun bilgiler</span></a></li><li><a href="#ceviri"><b>Hazır cümleler</b><span>Tanışma, müzakere ve oylama için</span></a></li></ul></>
   if (p.phase === 'sonra') return <><section className="today"><h1>Konferansın bitti</h1><h2>Eline sağlık</h2><p>Nerede zorlandığını bir yere yaz. Bir sonraki hazırlığın oradan başlasın.</p><a href="#alistirma">Alıştırma yap</a></section>
     {conf ? <div className="row"><button className="main" onClick={onNew}>Yeni konferans ekle</button></div> : <DateAsk />}</>
 

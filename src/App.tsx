@@ -14,6 +14,7 @@ import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
 import { Translate } from './pages/Translate'
 import { Write } from './pages/Write'
+import { Rehearse } from './pages/Rehearse'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
 import { TeamPage } from './pages/Team'
@@ -30,6 +31,7 @@ const pages = [
   { id: 'ceviri', tab: 'hazirlan', name: 'Çeviri', about: 'MUN sözlüğü, hazır cümleler ve metin çevirisi', el: Translate, conf: false },
   { id: 'kurallar', tab: 'oturum', name: 'Kurallar', about: 'Yapmak istediğini bul, İngilizcesini söyle', el: Session, conf: false },
   { id: 'alistirma', tab: 'oturum', name: 'Alıştırma', about: 'Oturumda yaşanacak anları önceden dene', el: Practice, conf: false },
+  { id: 'prova', tab: 'oturum', name: 'Kürsü provası', about: 'Konuşmanı sesini kaydederek dene, heyecanını yen', el: Rehearse, conf: false },
   { id: 'oyun', tab: 'oturum', name: 'Oyunlar', about: 'On dakikalık komite oyunu ve üç kriz', el: Game, conf: false },
   { id: 'baskan', tab: 'daha', name: 'Başkan masası', about: 'Başkanlar için yoklama, konuşmacılar ve oylama', el: ChairPage, conf: false },
   { id: 'takim', tab: 'daha', name: 'Takım', about: 'Danışmanlar için: kime nerede destek gerekiyor?', el: TeamPage, conf: false },

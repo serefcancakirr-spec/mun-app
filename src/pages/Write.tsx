@@ -57,6 +57,6 @@ export function Write() {
     {tab === 'speech' && <div className="cols"><section><Area label="Konuşman (İngilizce)" rows={13} value={c.speech} onChange={speech => setConf({ speech })} />
       <p>{words(c.speech)} kelime, yaklaşık {speechSeconds(c.speech)} saniye. Süren {rs.speechSeconds} saniye.{speechSeconds(c.speech) > rs.speechSeconds && <b> Biraz kısalt.</b>}</p>
       <h3>Sıra</h3><ol><li>Dikkat çek: bir sayı, olay ya da soru.</li><li>Ülkenin tutumunu söyle.</li><li>En çok iki somut çözüm öner.</li><li>Kimlerle çalışmak istediğini söyle.</li></ol></section>
-      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><h3>Kürsü kalıpları</h3><ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{c.ruleset === 'thimun' ? `${en} yields the floor to the Chair.` : `${en} yields the remainder of its time to the Chair.`}</li></ul></section></div>}
+      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><p><a href="#prova">Sesini kaydederek prova yap</a></p><h3>Kürsü kalıpları</h3><ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{c.ruleset === 'thimun' ? `${en} yields the floor to the Chair.` : `${en} yields the remainder of its time to the Chair.`}</li></ul></section></div>}
     {tab === 'res' && <Resolution c={c} />}</>
 }

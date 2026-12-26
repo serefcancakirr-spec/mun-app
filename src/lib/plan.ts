@@ -27,9 +27,9 @@ function tasksFor(d: Data, c: Conference | undefined, left: number, deadline: nu
     list.push(manual('kural', 'rules', 'Konferansının kural kitabına bak', 'Her konferansta küçük farklar olur. Buradaki kurallarla karşılaştır.', '#kurallar'))
   }
   const last = [
-    manual('prova', 'speech', 'Açılış konuşmanı süre tutarak prova et', 'Sesli okuduğun konuşma kürsüde daha kolay gelir.', '#rehber/acilis'),
+    manual('prova', 'speech', 'Açılış konuşmanı süre tutarak prova et', 'Sesli okuduğun konuşma kürsüde daha kolay gelir.', '#prova'),
     manual('kart', 'print', 'Notlarını ve cep kartını yazdır', 'Kâğıt elinin altında olursa kürsüde ekranda arama yapmazsın.', '#kurallar'),
-    manual('kiyafet', 'dress', 'Kıyafetini hazırla', 'Sabah telaşı olmasın. Neyin uygun olduğu rehberde yazıyor.', '#rehber/davranis')]
+    manual('kiyafet', 'dress', 'Kıyafetini ve çantanı hazırla', 'Sabah telaşı olmasın. Çanta listesi ve günün akışı rehberde.', '#rehber/ilkgun')]
   return { list, last, paper }
 }
 

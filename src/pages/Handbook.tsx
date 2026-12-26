@@ -7,6 +7,7 @@ import { words } from '../lib/logic'
 import { motion, motionKinds, type MotionKind } from '../lib/motion'
 import { useStore } from '../lib/store'
 import { Analyser, ChairCases, GuidePage, QtbaNotes, QtbaSample } from './GuideTools'
+import { Bag, DayFlow, Hours } from './FirstDay'
 import { Dossier, SearchTool, SymbolTool } from './ResearchTools'
 import { ClauseBuilder, Resolutions } from './ResolutionTools'
 import { Copy, Select, Tabs, Text, Timer } from '../ui'
@@ -43,7 +44,7 @@ function MotionTool() {
     <div role="status"><p className="say" lang="en">{m.say}</p><ul>{m.tips.map(t => <li key={t}>{t}</li>)}</ul></div>
     <div className="row"><Copy text={m.say}>Cümleyi kopyala</Copy></div></div>
 }
-const tools = { papers: Papers, speeches: Speeches, motion: MotionTool, resolutions: Resolutions, clause: ClauseBuilder, dossier: Dossier, symbols: SymbolTool, search: SearchTool, guide: GuidePage, qtbaSample: QtbaSample, analyser: Analyser, qtba: QtbaNotes, chairCases: ChairCases }
+const tools = { papers: Papers, speeches: Speeches, motion: MotionTool, resolutions: Resolutions, clause: ClauseBuilder, dossier: Dossier, symbols: SymbolTool, search: SearchTool, guide: GuidePage, qtbaSample: QtbaSample, analyser: Analyser, qtba: QtbaNotes, chairCases: ChairCases, day: DayFlow, hours: Hours, bag: Bag }
 
 function View({ b }: { b: Block }) {
   switch (b.k) {
@@ -71,7 +72,7 @@ function BookPage({ b }: { b: Book }) {
       <section><h2>Dayandığı kaynaklar</h2><ul>{b.sources.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{t}</a></li>)}</ul><p>Kurallar bu metinlerden Türkçe özetlendi. Yöntem ve öneriler bu site için yazıldı. Konferansının kendi belgesi farklı diyorsa o geçerlidir.</p></section>
       {after && <div className="row turn"><span /><a href={`#rehber/${after.id}`}>Sonraki: {after.title}</a></div>}</article></div>
 }
-const groups: [string, string[]][] = [['Study guide', ['guide', 'qtba']], ['Araştırma ve yazma', ['arastirma', 'paper', 'kendin', 'karar']], ['Kurallar ve davranış', ['usul', 'davranis']], ['Kürsüde', ['acilis', 'motion', 'gsl', 'baskanlik']]]
+const groups: [string, string[]][] = [['Konferans günü', ['ilkgun', 'davranis']], ['Study guide', ['guide', 'qtba']], ['Araştırma ve yazma', ['arastirma', 'paper', 'kendin', 'karar']], ['Kürsüde ve oturumda', ['usul', 'acilis', 'motion', 'gsl', 'baskanlik']]]
 
 export function Handbook() {
   const b = handbooks.find(x => x.id === location.hash.split('/')[1])

@@ -8,7 +8,7 @@ export type Block =
   | { k: 'versus'; rows: [string, string, string][] }
   | { k: 'faq'; items: [string, string][] }
   | { k: 'tool'; id: ToolId }
-export type ToolId = 'papers' | 'speeches' | 'motion' | 'resolutions' | 'clause' | 'dossier' | 'symbols' | 'search' | 'guide' | 'qtbaSample' | 'analyser' | 'qtba' | 'chairCases'
+export type ToolId = 'papers' | 'speeches' | 'motion' | 'resolutions' | 'clause' | 'dossier' | 'symbols' | 'search' | 'guide' | 'qtbaSample' | 'analyser' | 'qtba' | 'chairCases' | 'day' | 'hours' | 'bag'
 export interface Section { h: string; track?: Track; blocks: Block[] }
 export interface Handbook { id: string; title: string; about: string; lead: string; sections: Section[]; next: [string, string][]; sources: [string, string][] }
 
@@ -29,6 +29,8 @@ const un: [string, string] = ['BM kütüphanesinin belge kodları rehberi', 'htt
 const b7: [string, string] = ['THIMUN Booklet 7, Draft Resolutions', 'https://foundation.thimun.org/wp-content/uploads/2023/08/Booklet-7-Draft-Resolutions.pdf']
 const ts: [string, string] = ['THIMUN Sample Resolution', 'https://foundation.thimun.org/wp-content/uploads/2024/02/Updated-Sample-Resolution.pdf']
 const b6: [string, string] = ['THIMUN Booklet 6, Opening Speeches', 'https://foundation.thimun.org/wp-content/uploads/2023/08/Booklet-6-Opening-Speeches.pdf']
+
+const sc: [string, string] = ['HMUN 2027 programı', 'https://www.harvardmun.org/s/HMUN-2027-Schedule.pdf']
 
 export const handbooks: Handbook[] = [
   {
@@ -230,6 +232,27 @@ export const handbooks: Handbook[] = [
     next: [['#kurallar', 'Bütün kuralları ara'], ['#rehber/motion', 'Motion ayrıntılarına geç'], ['#alistirma/durum', 'Oturum durumlarında pratik yap']], sources: [hm, tg, tr],
   },
   {
+    id: 'ilkgun', title: 'İlk konferans günüm', about: 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar', lead: 'Ne olacağını önceden bilirsen gün çok daha kolay geçer.',
+    sections: [
+      { h: 'Gün nasıl geçer?', blocks: [p('Bir adıma dokun, ne olacağını ve ne yapacağını gör. Sıra ve saatler konferansa göre değişir, kendi programına bak.'), tool('day')] },
+      { h: 'Gerçek bir örnek', blocks: [tool('hours'), p('Okul konferanslarında kayıt, tören ve ilk oturum çoğunlukla aynı gün, sabahtan akşama yayılır.')] },
+      { h: 'Çantam', blocks: [p('İşaretlediklerin bu cihazda saklanır.'), tool('bag')] },
+      { h: 'Bugün için üç küçük hedef', blocks: [steps('Bir kez söz al. Kısa olması yeter.', 'İki yeni delegeyle tanış, ülkelerini ve ne istediklerini öğren.', 'Bir metne tek bir cümle ya da fikir ekle.'), p('Bunları yaptıysan ilk günün iyi geçti demektir. Ödül düşünmene gerek yok.')] },
+      { h: 'Korktuğun anlar', blocks: [faq(
+        ['Herkes benden deneyimli görünüyor.', 'Kendinden emin görünenlerin bir kısmı da ilk kez geliyor. Yanındakine “Is this your first conference too?” diye sor, çoğu zaman rahatlarsın.'],
+        ['Konuşurken donarsam?', 'Kâğıdına bak, bir nefes al ve son cümleni yeniden oku. Devam edemezsen “Thank you, Chair” deyip yerine geç. Bir sonraki konuşmada kimse bunu hatırlamaz.'],
+        ['Ne konuşulduğunu anlamıyorum.', 'Yanındakine “What are we voting on?” diye sor ya da başkana not gönder. Kuralla ilgiliyse “Point of parliamentary inquiry” diyebilirsin.'],
+        ['İngilizcem yetmezse?', 'Kısa cümle kur. Aynı üç dört kalıbı kullanmak serbesttir. Kelime aklına gelmezse basit hâliyle anlat.'],
+        ['Yanlış bir şey söylersem?', 'Başkan düzeltir, oturum sürer. Söylediğini “Allow me to correct that” diyerek kendin de düzeltebilirsin.'],
+        ['Caucus’ta yalnız kaldım.', 'Bir grubun yanında dur ve not al. İki dakika sonra “Could you tell me your main idea?” diye sor. Soru sormak, fikir söylemekten kolay bir giriştir.'],
+        ['Hiç söz alamadım.', 'Yarın ilk işin listeye yazılmak olsun. Bugün bir delegeye not göndermek de katılmaktır.'],
+        ['Çok bunaldım.', 'Dışarı çıkıp hava almanda sorun yok. Danışmanına ya da bir görevliye söyle. Her delegenin zor bir anı olur.'],
+      )] },
+      { h: 'Bütün gün işine yarayacak cümleler', blocks: [dl([['Could you repeat that, please?', 'Duymadım ya da anlamadım.'], ['Which clause are we discussing?', 'Hangi maddedeyiz?'], ['Kenya agrees, and would like to add one point.', 'Katılıp fikrini eklemek için.'], ['Could I read your draft?', 'Bir metni görmek için.'], ['Let me check with my delegation.', 'Hemen cevap vermek istemediğinde.'], ['It was nice working with you.', 'Günü kapatırken.']], 'dt')] },
+    ],
+    next: [['#prova', 'Kürsü provası yap'], ['#kurallar', 'Cep kartını aç ve yazdır'], ['#rehber/davranis', 'Kıyafet ve davranış rehberi']], sources: [sc, hm, tg, b6],
+  },
+  {
     id: 'davranis', title: 'Code of conduct', about: 'Diplomat gibi davranmak: dil, kıyafet, saygı ve güvenlik', lead: 'Konferans boyunca hem ülkeni hem okulunu temsil edersin.',
     sections: [
       { h: 'Temel ilke', blocks: [p('Karakterinde kal: Ülkenin görüşünü savun. Karakterinde kalmak, karşındakinin görüşüne saygı göstermeyi de içerir. Ülkeler anlaşamayabilir, delegeler birbirine nazik davranır.')] },
@@ -263,7 +286,7 @@ export const handbooks: Handbook[] = [
       { h: 'Hangi konferansta nasıl?', blocks: [{ k: 'versus', rows: [['Ne zaman?', 'Konuşmacı listesindeki ilk konuşman açılış konuşman olur.', 'Seçilen delegasyonlar, kararlar tartışılmadan önce konuşur.'], ['Süre', 'Bir dakika. Komite değiştirebilir.', 'Genellikle en çok bir dakika.'], ['Bitiriş', 'Yields its time to questions, a delegate or the Chair.', 'Teşekkür edip sözü başkana bırakırsın.']] }] },
       { h: 'Sık sorulanlar', blocks: [faq(['Süre dolarsa ne olur?', 'Başkan seni uyarır. Cümleni bitir ve teşekkür et. Son cümleni kısa tutarsan rahat edersin.'], ['Benden önceki aynı şeyi söylerse?', 'Bunu kullan: “Kenya agrees with the delegate of France and would like to add one point.” Harvard rehberi de önceki konuşmalara değinmeyi önerir.'], ['Metnin tamamını yazmalı mıyım?', 'İlk konuşman için yaz, rahatlatır. Harvard rehberi sonraki konuşmalarda tam metin yerine ana noktaları not almayı önerir.'])] },
     ],
-    next: [['#yaz', 'Konuşmanı yaz ve prova et'], ['#alistirma/konus', 'Sesli konuşma alıştırması'], ['#rehber/gsl', 'GSL ayrıntılarına geç']], sources: [hm, b6, tg],
+    next: [['#yaz', 'Konuşmanı yaz'], ['#prova', 'Sesini kaydederek prova yap'], ['#alistirma/konus', 'Sesli konuşma alıştırması'], ['#rehber/gsl', 'GSL ayrıntılarına geç']], sources: [hm, b6, tg],
   },
   {
     id: 'motion', title: 'Motion ayrıntıları', about: 'Cümleni kuran araç, iyi öneri örnekleri ve zamanlama', lead: 'Doğru anda doğru öneriyi vermek, komiteyi yönetmektir.',
@@ -322,4 +345,4 @@ export const handbooks: Handbook[] = [
   },
 ]
 /** Derslerin sonunda önerilen rehberler */
-export const forLesson: Record<string, string[]> = { arastirma: ['guide', 'qtba', 'arastirma', 'kendin'], paper: ['qtba', 'paper', 'kendin'], konusma: ['acilis'], karar: ['karar', 'kendin'], oylama: ['usul'], akis: ['gsl', 'usul'], 'h-caucus': ['motion'], 'h-karar': ['karar', 'usul', 'motion'], 't-lobi': ['karar', 'davranis'], 't-tartisma': ['gsl', 'usul'], 't-oylama': ['karar', 'motion'], nedir: ['davranis'], komite: ['usul'] }
+export const forLesson: Record<string, string[]> = { arastirma: ['guide', 'qtba', 'arastirma', 'kendin'], paper: ['qtba', 'paper', 'kendin'], konusma: ['acilis', 'ilkgun'], karar: ['karar', 'kendin'], oylama: ['usul'], akis: ['gsl', 'usul'], 'h-caucus': ['motion'], 'h-karar': ['karar', 'usul', 'motion'], 't-lobi': ['karar', 'davranis'], 't-tartisma': ['gsl', 'usul'], 't-oylama': ['karar', 'motion'], nedir: ['davranis'], komite: ['usul'] }

@@ -6,12 +6,13 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 |---|---|---|
 | Karşılama | Yeni başlayan | Üç kısa soru: deneyim, konferans tarihi, ülke ve konu |
 | Bugün | Delege | Konferansa kalan güne bölünmüş plan, bugünün adımları, takılınan yere göre yönlendirme, ülke ve konu. Tarih yoksa beş adımlı öğrenme yolu |
-| Günün görevi | Delege | Her gün üç soru ve bir cümle, 20 rozet |
+| Günün görevi | Delege | Her gün üç soru ve bir cümle, 21 rozet |
 | Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |
 | Alıştırma | Delege | Dokuz alıştırma: oturum durumları, sıralama, oy hesabı, cümle seçme, sesli konuşma, müzakere, kaynak, yetki ve karar maddesi |
+| Kürsü provası | Yeni başlayan | Dört basamaklı konuşma provası, cihazda kalan ses kaydı, süre ve hız, tek maddelik öneri |
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |
 | Kriz anı | Delege | Süreli üç hayalî kriz. Haberler, directive yazma ve üç göstergeyi ayakta tutma |
-| Yazma ve usul | Delege | Study guide çalışma, QTBA cevaplama ve cevap defteri, araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion, GSL ve başkanlık rehberleri |
+| Yazma ve usul | Delege | İlk konferans günü (akış ve çanta listesi), study guide çalışma, QTBA cevaplama ve cevap defteri, araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion, GSL ve başkanlık rehberleri |
 | Konu rehberi | Delege | 17 konu: nedenler, terimler, taraflar, gerçek örnek, öneriler, zor sorular ve komiteye göre bakış |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
@@ -41,6 +42,7 @@ Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, a
 - Plan `src/lib/plan.ts` içinde hesaplanır. 2 gün ve daha az, 7 gün ve daha az, daha uzun süre için ayrı adım listesi vardır. Position paper son günü yazılmışsa yazma adımları o günü geçmez. Bugünün listesi gün içinde sabit kalır, kalan adımlar ertesi gün yeniden bölünür.
 
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
+- Prova kayıtları yalnızca sayfa açıkken bellekte durur, kaydedilmez ve gönderilmez. Cihazda yalnızca süre, kelime sayısı ve basamak saklanır.
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite, sayılar, biten dersler ve alıştırma sonuçlarını taşır, not içeriği taşımaz.
 - Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN usulü *THIMUN The Hague Student Officer Manual 2026* ile THIMUN Vakfı’nın *General Rules of Procedure* kitapçığına dayanır.

@@ -21,7 +21,7 @@ import { Area, Copy, Field, Select, Text } from '../ui'
 const checklist: [string, string][] = [
   ['guide', 'Study guide’ı okudum'], ['rules', 'Kural kitabını okudum'], ['allies', 'Müttefik ve rakip ülkeleri listeledim'],
   ['paper', 'Position paper’ı gönderdim'], ['speech', 'Açılış konuşmamı süre tutarak prova ettim'], ['solutions', 'İki somut çözüm önerim hazır'],
-  ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim hazır'],
+  ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim ve çantam hazır'],
 ]
 
 /** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
@@ -31,6 +31,8 @@ const help: [string, string, string][] = [
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
   ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
   ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
+  ['prova', 'Kürsüye çıkmaktan çekiniyorum', 'Basamak basamak prova, ses kaydı ve sakinleşme yolları'],
+  ['rehber/ilkgun', 'İlk gün ne olacağını bilmiyorum', 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar'],
   ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
   ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
   ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
@@ -44,7 +46,7 @@ const help: [string, string, string][] = [
   ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
 ]
 const helpList = (list: typeof help) => <ul className="links help">{list.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
-const Help = () => <>{helpList(help.slice(0, 5))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(5))}</details></>
+const Help = () => <>{helpList(help.slice(0, 7))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(7))}</details></>
 
 export const CountryField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => <Field label="Ülke">{id => <><input id={id} list="countries" required value={value} autoComplete="off" onChange={e => onChange(e.target.value)} /><datalist id="countries">{countries.map(x => <option key={x.code} value={getLang() === 'en' ? x.en : x.tr}>{getLang() === 'en' ? x.tr : x.en}</option>)}</datalist></>}</Field>
 
