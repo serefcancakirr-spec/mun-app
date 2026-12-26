@@ -25,7 +25,7 @@ const Row = ({ m, full }: { m: Mun; full?: boolean }) => {
     {full && apply !== null && <p>{apply >= 0 ? `Son başvuru: ${formatDate(m.apply!)}` : 'Başvuru günü geçti.'}</p>}
     {full && m.level && <p>{levels[m.level]}</p>}
     {full && <p>{m.ruleset === 'thimun' ? 'THIMUN usulü' : m.ruleset ? 'Harvard usulü' : 'Usulünü sitesinden kontrol et.'}</p>}
-    {full && <p><a href={m.url} target="_blank" rel="noopener noreferrer">Konferansın sitesi</a></p>}</div>
+    {full && <p><a href={m.url} target="_blank" rel="noopener noreferrer">{/^https:\/\/(www\.)?instagram\.com\//.test(m.url) ? 'Instagram duyurusu' : 'Konferansın sitesi'}</a></p>}</div>
     <div><When m={m} /><a className="go" href={inviteHash({ start: m.start, end: m.end, ruleset: m.ruleset ?? defaultRuleset, name: m.name })} aria-label={`${m.name}: buna katılıyorum`}>Buna katılıyorum</a></div></li>
 }
 
@@ -51,5 +51,5 @@ export function Upcoming() {
     {(country || city || q) && <div className="row"><button onClick={() => { set(''); setQ('') }}>Bütün konferansları göster</button></div>}
     <p>{`Tarihlere ${formatDate(checked)} günü bakıldı.`} Tarihler değişebilir. Başvurmadan önce konferansın kendi sayfasına bak.</p>
     <section className="home"><h2>Daha çok konferans</h2><p>Bu siteler Türkiye’deki konferansları listeler. Aradığını orada bulursan tarihini buraya kendin girebilirsin.</p><ul className="links">{more.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener noreferrer" translate="no">{n}</a></li>)}</ul></section>
-    <p>Konferansın listede yok mu? <a href="#baslangic">Tarihini kendin gir</a></p></>
+    <section className="home"><h2>Konferansın listede yok mu?</h2><p>Bize öner, herkes görsün. Beklemeden plan yapmak istersen tarihini kendin gir.</p><div className="row"><a className="main" href="#oner">Konferans öner</a><a href="#baslangic">Tarihini kendin gir</a></div></section></>
 }

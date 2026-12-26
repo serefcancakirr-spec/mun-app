@@ -3,7 +3,7 @@ import type { RulesetId } from '../data/rules'
 import type { Data } from './types'
 import { daysUntil } from './logic'
 
-/** Bilgiler yalnızca konferansın kendi sitesinden alınır, url o sayfadır. Gavelling, mymun ve Munpoint listelerini kopyalamayı yasaklıyor.
+/** Bilgiler yalnızca konferansın kendi sitesinden ya da kullanıcının gönderdiği Instagram duyurusundan alınır, url o sayfadır. Gavelling, mymun ve Munpoint listelerini kopyalamayı yasaklıyor.
     ruleset ve level yalnızca site yazıyorsa doldurulur. */
 export interface Mun { name: string; start: string; end: string; country: string; city: string; cityEn?: string; url: string; ruleset?: RulesetId; level?: 'orta' | 'lise' | 'karma'; /** Başvurunun son günü */ apply?: string }
 export const checked = data.checked

@@ -34,6 +34,7 @@ import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { catchUp } from '../data/catchup'
 import { inviteHash, readInvite } from './invite'
+import { fullLink } from '../pages/Suggest'
 import { allMuns, near, places, upcoming } from './upcoming'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
@@ -287,6 +288,10 @@ describe('veri', () => {
     expect(places(allMuns, 'country')[0][0]).toBe('Türkiye'); expect(near(allMuns, { country: 'Türkiye', city: 'Ankara' }).length).toBeGreaterThan(1); expect(near(allMuns, undefined)).toHaveLength(allMuns.length); for (const x of allMuns) expect(findCountry(x.country).code, x.country).toBeTruthy()
     expect(parseData(JSON.stringify({ ...emptyData, near: { country: 'Türkiye', city: '' } }))).not.toBeNull(); expect(parseData(JSON.stringify({ ...emptyData, near: 1 }))).toBeNull()
     expect(upcoming(new Date(2027, 0, 3, 22), [m('c', '2027-02-01', '2027-02-02'), m('a', '2027-01-01', '2027-01-02'), m('b', '2027-01-02', '2027-01-03')]).map(x => x.name)).toEqual(['b', 'c'])
+  })
+  it('önerilen bağlantı tam adrese çevrilir', () => {
+    expect(fullLink('@ornek.mun')).toBe('https://www.instagram.com/ornek.mun/'); expect(fullLink(' ornekmun.org ')).toBe('https://ornekmun.org/'); expect(fullLink('https://www.instagram.com/p/AbC/')).toBe('https://www.instagram.com/p/AbC/')
+    for (const x of ['', 'ornek', 'javascript:alert(1)', 'örnek mun', 'ftp://x.org', '@']) expect(fullLink(x), x).toBe('')
   })
   it('davet bağlantısı gidip gelir, bozuk olan açılmaz', () => {
     const i = { start: '2026-12-25', end: '2026-12-27', ruleset: 'hmun' as const, name: 'Örnek MUN / 26' }
