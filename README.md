@@ -8,6 +8,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |
 | Alıştırma | Delege | Dokuz alıştırma: oturum durumları, sıralama, oy hesabı, cümle seçme, sesli konuşma, müzakere, kaynak, yetki ve karar maddesi |
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |
+| Kriz anı | Delege | Süreli üç hayalî kriz. Haberler, directive yazma ve üç göstergeyi ayakta tutma |
 | Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |

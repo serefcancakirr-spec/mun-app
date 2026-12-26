@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import * as game from './game'
+import * as kriz from './crisis'
+import { crises } from '../data/crisis'
 import { axes, countries as gameCountries, roles, type Draft } from '../data/game'
 import { makeVotes } from './votes'
 import { orders, sets, talks, topicsOf } from '../data/practice'
@@ -94,6 +96,15 @@ describe('veri', () => {
     expect(new Set([...orders, ...talks, ...drills].map(x => x.id)).size).toBe(orders.length + talks.length + drills.length)
     orders.forEach(o => expect(new Set(o.items).size).toBe(o.items.length))
     expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
+  })
+  it('krizler: iyi kararlar kurtarır, süreyi kaçırmak kurulu dağıtır', () => {
+    for (const c of crises) {
+      const flags = c.steps.flatMap(s => 'events' in s ? s.events.flatMap(e => e.options.flatMap(o => o.flag ?? [])) : [])
+      for (const s of c.steps) if ('events' in s) { expect(s.events.filter(e => !e.if)).toHaveLength(1); for (const e of s.events) { expect(e.options).toHaveLength(3); if (e.if) expect(flags).toContain(e.if) } }
+        else s.directive.parts.forEach(p => expect(p.options.map(o => o.points).sort()).toEqual([0, 1, 2]))
+      const run = (good: boolean) => { let p = kriz.startPlay(); while (!kriz.finished(c, p)) { const s = c.steps[p.at]; if ('directive' in s) p = kriz.order(p, s.directive, good ? s.directive.parts.map(x => x.options.findIndex(o => o.points === 2)) : null, 5); else { const e = kriz.eventFor(s.events, p.flags); p = kriz.decide(p, e, good ? e.options[0] : null, 5) } } return p }
+      expect(['tam', 'denge']).toContain(kriz.crisisEnding(run(true))); expect(run(true).log).toHaveLength(8); expect(kriz.crisisEnding(run(false))).toBe('coktu')
+    }
   })
   it('oyun: üç ülke de iyi oynanınca kazanabilir, kötü oynanınca kaybeder', () => {
     let drafts: Record<string, string>[] = [{}]

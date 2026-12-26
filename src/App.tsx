@@ -16,7 +16,7 @@ const pages = [
   { id: 'panel', name: 'Panel', el: Home, conf: false },
   { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
   { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
-  { id: 'oyun', name: 'Komite oyunu', el: Game, conf: false },
+  { id: 'oyun', name: 'Oyunlar', el: Game, conf: false },
   { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
   { id: 'arastir', name: 'Araştır', el: Research, conf: true },
   { id: 'anla', name: 'Metni anla', el: Reader, conf: false },

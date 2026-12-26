@@ -4,6 +4,7 @@ import { lessons, trackOf, tracks, type Track } from '../data/lessons'
 import { answerAmend, betterClause, endingOf, mandate, newRun, next, opinion, pickNews, pickScene, replies, roleOf, speak, stageOf, stages, talk, tally, validRun, write, type Run, type Stage, type Vote } from '../lib/game'
 import { shuffle } from '../lib/logic'
 import { useStore } from '../lib/store'
+import { CrisisGame } from './CrisisGame'
 import { Copy, Tabs } from '../ui'
 
 const names: Record<Stage, string> = { acilis: 'Açılış', konusma: 'Konuşman', gorusme1: 'İlk görüşmeler', haber: 'Son dakika', taslak: 'Karar taslağı', onay: 'Onay', gorusme2: 'Son görüşmeler', degisiklik: 'Değişiklik önerisi', kapanis: 'Kapanış', oylama: 'Oylama' }
@@ -34,6 +35,7 @@ function Start() {
   const track = trackOf(data.track, conf?.ruleset)
   return <><h1>Komite oyunu</h1><p className="lead">Bir ülkeyi seç, müttefik bul, kararını yaz ve oylamadan geçir. Bir oyun yaklaşık 10 dakika sürer.</p>
     <section className="today"><p>Konu</p><h2>Arven Nehri kimin?</h2><p>On bir ülke aynı nehri kullanıyor. Kuraklık ve seller artıyor. Komite bugün ortak bir nehir fonu kurmak zorunda, ama herkes başka bir şey istiyor.</p></section>
+    <section className="panel"><h2>Daha hızlı bir şey ister misin?</h2><p>Kriz anında haberler peş peşe gelir, sen saniyeler içinde karar verirsin.</p><p><a href="#oyun/kriz">Kriz anını aç</a></p></section>
     <section className="home"><h2>Hangi usulle?</h2><Tabs<Track> value={track} onChange={t => update(d => ({ ...d, track: t }))} options={tracks} /></section>
     <section className="home"><h2>Ülkeni seç</h2><div className="roles">{roles.map(r => <div className="panel" key={r.id}><h3>{r.id}</h3><p>{r.about}</p><p>{r.why}</p><p><b>İstediklerin:</b> {r.goals.map(short).join(', ')}</p><p><b>Kırmızı çizgin:</b> {short(r.red)}</p><div className="row"><button className="main" onClick={() => set(newRun(r.id, track))}>{r.id} ile oyna</button></div></div>)}</div></section>
     <section className="home cols"><div><h2>Nasıl kazanılır?</h2><ol className="how"><li>Ülkelerin ne istediğini konuşarak öğren.</li><li>Her delegeye hâline uygun davran. Çekingen, aceleci ve temkinli delegeler farklı cevap ister.</li><li>Tutabileceğin sözleri ver. Tutmadığın söz oy kaybettirir.</li><li>Kararını hem kendi isteklerini hem çoğunluğu düşünerek yaz.</li><li>Evet oyları hayırdan fazla olursa karar geçer.</li></ol></div>
@@ -135,6 +137,9 @@ function Play({ r, set, finish, quit }: { quit: () => void; r: Run; set: (r: Run
 }
 
 export function Game() {
+  return location.hash.split('/')[1] === 'kriz' ? <CrisisGame /> : <Committee />
+}
+function Committee() {
   const { run, set, finish, quit } = useGame()
   return !run ? <Start /> : run.end in endings ? <Result r={run} set={set} /> : <Play r={run} set={set} finish={finish} quit={quit} />
 }

@@ -26,6 +26,7 @@ const help: [string, string, string][] = [
   ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
   ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
   ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
+  ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
   ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
 ]
 const Help = () => <ul className="links help">{help.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
