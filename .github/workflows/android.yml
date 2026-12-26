@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/**', 'capacitor.config.json', 'package-lock.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'capacitor.config.json', 'package-lock.json', 'scripts/android-smoke.*', '.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
@@ -21,5 +21,17 @@ jobs:
       - run: npm run android
       - run: ./gradlew assembleDebug
         working-directory: android
+      - name: KVM iznini aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Sanal telefonda aç
+        uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash scripts/android-smoke.sh }
       - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: deneme-sonucu, path: "ekran.png\ngunluk.txt", retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: mun-cantasi-deneme, path: android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }

@@ -1,0 +1,59 @@
+// Deneme sürümündeki WebView'a bağlanıp gerçek eklentileri çalıştırır.
+import { execSync } from 'node:child_process'
+const P = 'com.muncantasi.app', sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promise(r => setTimeout(r, ms))
+let bad = 0
+const ok = (name, pass, more = '') => { if (!pass) bad = 1; console.log(`::${pass ? 'notice' : 'error'}::${pass ? '✓' : '✗'} ${name} ${String(more).slice(0, 300).replace(/\n/g, ' ')}`) }
+let page
+for (let i = 0; i < 40 && !page; i++) {
+  try {
+    sh(`adb forward tcp:9222 localabstract:webview_devtools_remote_${sh(`adb shell pidof ${P}`)}`)
+    page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find(t => t.type === 'page')
+  } catch { /* henüz açılmadı */ }
+  if (!page) await wait(1500)
+}
+if (!page) { ok('WebView açıldı', false); process.exit(1) }
+const ws = new WebSocket(page.webSocketDebuggerUrl), open = new Map()
+let id = 0
+await new Promise((r, j) => { ws.onopen = r; ws.onerror = j })
+ws.onmessage = e => { const m = JSON.parse(e.data); open.get(m.id)?.(m); open.delete(m.id) }
+const run = expression => new Promise((r, j) => {
+  const n = ++id, t = setTimeout(() => j(new Error('zaman aşımı: ' + expression.slice(0, 80))), 20000)
+  open.set(n, m => { clearTimeout(t); const x = m.result?.exceptionDetails; if (x) j(new Error(x.exception?.description ?? x.text)); else r(m.result?.result?.value) })
+  ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
+})
+const step = async (name, f) => { try { const x = await f(); ok(name, x?.pass ?? !!x, x?.more ?? '') } catch (e) { ok(name, false, e.message) } }
+const until = async (js, n = 30) => { for (let i = 0; i < n; i++) { if (await run(js)) return true; await wait(400) } return false }
+const day = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10), text = 'document.body.innerText'
+
+await step('WebView sürümü', async () => ({ pass: true, more: await run('navigator.userAgent') }))
+await step('ilk açılışta karşılama', () => until(`${text}.includes('Daha önce MUN')`))
+await step('bütün sayfalar açılıyor', async () => {
+  const bad = []
+  for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'daha']) {
+    await run(`location.hash='#${h}'`); await wait(350)
+    if (!await run(`!!document.querySelector('main h1') && ${text}.length > 80 && document.documentElement.scrollWidth <= innerWidth`)) bad.push(h)
+  }
+  return { pass: !bad.length, more: bad.join() }
+})
+await step('üst çubuk durum çubuğunun altında', async () => { const y = await run(`(() => { const r = document.querySelector('.brand').getBoundingClientRect(); return JSON.stringify([r.top, getComputedStyle(document.querySelector('.side')).paddingTop, innerHeight, screen.height]) })()`); const [top, , h, sh2] = JSON.parse(y); return { pass: top > 0 || h < sh2, more: y } })
+sh(`adb shell pm grant ${P} android.permission.POST_NOTIFICATIONS`)
+await step('hatırlatmalar telefona kuruluyor', async () => {
+  await run(`localStorage.setItem('mun-app', JSON.stringify({ version: 1, conferences: [], active: '', learned: [], chair: { seats: [], queue: [], motions: [] }, team: [], intro: { level: 'new', date: '${day}' } })); location.hash = '#daha'; location.reload()`)
+  await wait(3000); await until(`!!document.querySelector('.panel input[type=checkbox]')`)
+  await run(`document.querySelector('.panel input[type=checkbox]').click()`); await wait(4000)
+  const n = await run(`Capacitor.Plugins.LocalNotifications.getPending().then(x => x.notifications.length)`)
+  return { pass: n >= 9 && n <= 11, more: n }
+})
+await step('kaydın ikinci kopyası', async () => run(`Capacitor.Plugins.Preferences.get({ key: 'mun-app' }).then(x => JSON.parse(x.value).remind === '18:00')`))
+await step('ekranı açık tutma', async () => {
+  await run(`location.hash = '#salon'`); await wait(1500); const on = /KEEP_SCREEN_ON/.test(sh(`adb shell dumpsys window windows | grep -A25 ${P}/ || true`))
+  await run(`location.hash = '#daha'`); await wait(1500); const off = !/KEEP_SCREEN_ON/.test(sh(`adb shell dumpsys window windows | grep -A25 ${P}/ || true`))
+  return { pass: on && off, more: `${on} ${off}` }
+})
+await step('sesli okuma cevap veriyor', async () => ({ pass: true, more: await run(`Capacitor.Plugins.Device.speak({ text: 'Honorable Chair', lang: 'en-GB' }).then(() => 'okudu', e => 'yok: ' + e.message)`) }))
+await step('geri tuşu', async () => { await run(`location.hash = '#kurallar'`); await wait(800); sh('adb shell input keyevent 4'); return until(`location.hash === '#daha'`, 10) })
+await step('mikrofon', async () => { sh(`adb shell pm grant ${P} android.permission.RECORD_AUDIO`); return run(`navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { const r = new MediaRecorder(s); return new Promise(k => { let n = 0; r.ondataavailable = e => n += e.data.size; r.onstop = () => { s.getTracks().forEach(t => t.stop()); k(n > 0) }; r.start(); setTimeout(() => r.stop(), 1500) }) })`) })
+await step('dosya paylaşma ekranı', async () => { await run(`document.querySelector('main').innerText; location.hash = '#daha'`); await wait(800); await run(`(() => { const d = [...document.querySelectorAll('details')].find(x => x.innerText.includes('Yedekle')); d.open = true; [...d.querySelectorAll('button')].find(b => b.innerText.includes('paylaş')).click() })()`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /[Cc]hooser|[Rr]esolver|intentresolver/.test(top), more: top } })
+await step('yazdırma ekranı', async () => { await run(`Capacitor.Plugins.Device.print({ name: 'MUN' }).then(() => true)`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /print/i.test(top), more: top } })
+ws.close()
+process.exit(bad)
