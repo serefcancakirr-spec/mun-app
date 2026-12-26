@@ -56,11 +56,15 @@ export async function clearShared() {
 /** Kaydın ikinci kopyası. Telefon tarayıcı alanını temizlerse uygulama buradan geri yükler. */
 const kept = ['mun-app', 'mun-app-dil']
 let wait: ReturnType<typeof setTimeout> | undefined
+/** Sayfa yenilenirken telefonun cevabı kaybolabilir. Asıl kayıt yerindeyse kısa beklenir, değilse kopyaya daha çok süre tanınır. */
 export async function restoreCopy() {
-  if (!isNative()) return
+  if (!isNative() || kept.every(k => localStorage.getItem(k) !== null)) return
+  await Promise.race([readCopy(), new Promise(r => setTimeout(r, localStorage.getItem(kept[0]) === null ? 5000 : 1200))])
+}
+async function readCopy() {
   try {
     const { Preferences } = await import('@capacitor/preferences')
-    for (const key of kept) if (localStorage.getItem(key) === null) { const { value } = await Preferences.get({ key }); if (value !== null) localStorage.setItem(key, value) }
+    for (const key of kept) if (localStorage.getItem(key) === null) { const { value } = await Preferences.get({ key }); if (value !== null && localStorage.getItem(key) === null) localStorage.setItem(key, value) }
   } catch { /* kopya okunamazsa uygulama yine açılır */ }
 }
 export function saveCopy() {

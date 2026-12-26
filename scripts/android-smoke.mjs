@@ -44,7 +44,8 @@ await step('üst çubuk durum çubuğunun altında', async () => { const y = awa
 sh(`adb shell pm grant ${P} android.permission.POST_NOTIFICATIONS`)
 await step('hatırlatmalar telefona kuruluyor', async () => {
   await run(`localStorage.setItem('mun-app', JSON.stringify({ version: 1, conferences: [], active: '', learned: [], chair: { seats: [], queue: [], motions: [] }, team: [], intro: { level: 'new', date: '${day}' } })); location.hash = '#daha'; location.reload()`)
-  await wait(3000); await until(`!!document.querySelector('.panel input[type=checkbox]')`)
+  await wait(3000)
+  if (!await until(`!!document.querySelector('.panel input[type=checkbox]')`)) throw new Error('sayfa açılmadı: ' + await run(`location.href + ' ' + document.readyState + ' ' + document.getElementById('root')?.innerHTML.slice(0, 160)`))
   await run(`document.querySelector('.panel input[type=checkbox]').click()`); await wait(4000)
   const n = await run(`Capacitor.Plugins.LocalNotifications.getPending().then(x => x.notifications.length)`)
   return { pass: n >= 9 && n <= 11, more: n }
