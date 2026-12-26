@@ -34,6 +34,8 @@ import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
+import { needs, needsFor } from '../data/room'
+import { canAbstain, majority, stances } from './room'
 import { firstSentence, pace, sentences } from './speech'
 import { makePlan } from './plan'
 import { dayKey } from './daily'
@@ -259,6 +261,21 @@ describe('veri', () => {
     expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
     expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
     expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
+  })
+  it('oturum modu: her usulde temel ihtiyaçlar var, bağlı kurallar bulunur', () => {
+    expect(new Set(needs.map(n => n.id)).size).toBe(needs.length)
+    for (const r of ['hmun', 'una', 'thimun'] as const) {
+      const l = needsFor(r); expect(new Set(l.map(n => n.t)).size, r).toBe(l.length)
+      for (const w of ['Söz almak istiyorum', 'Ne olduğunu anlamadım', 'Oylama başladı', 'Konuşurken takıldım']) expect(l.some(n => n.t === w), r + w).toBe(true)
+      for (const n of l) { if (n.rule) expect(ruleDetails[r][n.rule], r + n.rule).toBeTruthy(); if (!n.tool) expect(n.lines.length).toBeGreaterThan(0); expect(new Set(n.lines.map(x => x[1])).size).toBe(n.lines.length) }
+    }
+    expect(needsFor('thimun').some(n => n.tool === 'motion')).toBe(false)
+  })
+  it('oturum modu: çekimser hakkı, çoğunluk ve son tutum', () => {
+    expect(canAbstain('usul', 'hmun', 'present')).toBe(false); expect(canAbstain('karar', 'hmun', 'present')).toBe(true); expect(canAbstain('karar', 'hmun', 'voting')).toBe(false); expect(canAbstain('karar', 'hmun', '')).toBeNull(); expect(canAbstain('degisiklik', 'thimun', 'voting')).toBe(true)
+    expect(majority('degisiklik', 'hmun')).toBe('twoThirds'); expect(majority('degisiklik', 'thimun')).toBe('simple'); expect(majority('karar', 'hmun')).toBe('simple')
+    const n = (country: string, stance: 'evet' | 'hayir' | '') => ({ id: country + stance, conf: '', at: '', country, stance, text: '' })
+    expect([...stances([n('Çin', 'evet'), n('Fransa', 'hayir'), n('Çin', 'hayir'), n('Çin', ''), n('', 'evet')])]).toEqual([['Çin', 'hayir'], ['Fransa', 'hayir']])
   })
   it('prova: metin cümlelere ayrılır, hız yalnızca yeterli denemede hesaplanır', () => {
     expect(sentences('At the end of 2025, 117.8 million fled. Why? We act now.')).toEqual(['At the end of 2025, 117.8 million fled.', 'Why?', 'We act now.'])

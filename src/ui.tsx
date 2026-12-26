@@ -21,7 +21,7 @@ export function Copy({ text, children, main }: { text: string; children: ReactNo
   return <button type="button" className={main ? 'main' : ''} onClick={() => navigator.clipboard.writeText(text).then(() => say('Kopyalandı.'), () => say('Tarayıcı kopyalamaya izin vermedi.'))}>{children}</button>
 }
 
-export function Timer({ seconds, children }: { seconds: number; children?: ReactNode }) {
+export function Timer({ seconds, children, buzz }: { seconds: number; children?: ReactNode; /** Son on saniyede ve süre dolunca telefonu titretir */ buzz?: boolean }) {
   const [left, setLeft] = useState(seconds * 1000)
   const [run, setRun] = useState(false)
   const end = useRef(0)
@@ -32,6 +32,7 @@ export function Timer({ seconds, children }: { seconds: number; children?: React
     return () => clearInterval(t)
   }, [run])
   const s = Math.ceil(left / 1000)
+  useEffect(() => { if (buzz && (s === 0 || (run && s === 10))) navigator.vibrate?.(s ? 200 : [300, 150, 300]) }, [buzz, run, s])
   const toggle = () => {
     if (run) { setLeft(Math.max(0, end.current - Date.now())); setRun(false); return }
     const l = left > 0 ? left : seconds * 1000

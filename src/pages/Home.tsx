@@ -29,7 +29,7 @@ const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
   ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
-  ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
+  ['salon', 'Oturumda ne diyeceğimi bilmiyorum', 'İhtiyacına dokun, cümle büyük harflerle çıksın'],
   ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
   ['prova', 'Kürsüye çıkmaktan çekiniyorum', 'Basamak basamak prova, ses kaydı ve sakinleşme yolları'],
   ['rehber/ilkgun', 'İlk gün ne olacağını bilmiyorum', 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar'],
@@ -135,7 +135,7 @@ export function Home() {
         <div className="cols">{g && <div><h3>Temel kelimeler</h3><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></div>}
           <div><h3>Notlarım</h3>{c.notes.length ? <>{c.notes.slice(-3).reverse().map(n => <div className="note" key={n.id}><b>{n.title}</b><p>{n.claim}</p></div>)}<a href="#arastir">{c.notes.length > 3 ? `${c.notes.length} notun hepsini gör` : 'Not eklemeye devam et'}</a></> : <p>Henüz not yok. <a href="#arastir">İlk notunu al</a>, burada görünsün.</p>}</div></div>
         <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Ülkeyi, konuyu ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>
-        {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id) }))}>Bu çalışmayı sil</button></div></div>}</>}</section>
+        {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id), room: d.room?.filter(n => n.conf !== c.id) }))}>Bu çalışmayı sil</button></div></div>}</>}</section>
 
     {c && <details><summary>Konferans tarihleri ve hazırlık listesi</summary>
       <p>{left === null ? 'Konferans tarihi eklenmedi.' : left > 0 ? `Konferansa ${left} gün kaldı (${formatDate(c.start)}).` : 'Konferans başladı ya da bitti.'} {paper !== null && (c.done.includes('paper') ? 'Position paper gönderildi.' : paper >= 0 ? `Position paper’ın son gününe ${paper} gün kaldı (${formatDate(c.deadline)}).` : 'Position paper günü geçti.')}</p>

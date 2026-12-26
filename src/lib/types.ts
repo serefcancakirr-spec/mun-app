@@ -1,4 +1,5 @@
 import type { Run } from './game'
+import type { Roll, RoomNote } from './room'
 import type { Rehearsal } from './speech'
 import type { RulesetId } from '../data/rules'
 
@@ -30,4 +31,4 @@ export interface Member { id: string; name: string; country: string; committee: 
 export interface Intro { level: 'new' | 'some'; date: string }
 /** Bugünün adımları gün içinde değişmesin diye saklanır. */
 export interface DayPlan { day: string; sig: string; keys: string[] }
-export interface Data { version: 1; intro?: Intro; /** Son 60 kürsü provası */ rehearsals?: Rehearsal[]; plan?: DayPlan; /** Ülke seçilmeden elle işaretlenen adımlar */ ticks?: string[]; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; /** Günün görevi yapılan günler, 'YYYY-AA-GG' */ days?: string[]; /** Kazanılan rozetler */ badges?: string[]; /** Kriz başına görülen sonlar */ crises?: Record<string, string[]>; /** Komite oyunu: süren oyun, görülen sonlar */ game?: { run?: Run; ends: string[]; plays: number }; /** Okudum denen konu rehberleri */ read?: string[]; /** Alıştırmadaki son cevap doğru muydu? */ drills?: Record<string, boolean>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }
+export interface Data { version: 1; intro?: Intro; /** Son 60 kürsü provası */ rehearsals?: Rehearsal[]; /** Oturum modunda alınan notlar */ room?: RoomNote[]; /** Son yoklamadaki cevap */ roll?: Roll; plan?: DayPlan; /** Ülke seçilmeden elle işaretlenen adımlar */ ticks?: string[]; conferences: Conference[]; active: string; learned: string[]; /** Ders başına doğru cevaplanan sorular */ answers?: Record<string, number[]>; /** Günün görevi yapılan günler, 'YYYY-AA-GG' */ days?: string[]; /** Kazanılan rozetler */ badges?: string[]; /** Kriz başına görülen sonlar */ crises?: Record<string, string[]>; /** Komite oyunu: süren oyun, görülen sonlar */ game?: { run?: Run; ends: string[]; plays: number }; /** Okudum denen konu rehberleri */ read?: string[]; /** Alıştırmadaki son cevap doğru muydu? */ drills?: Record<string, boolean>; track?: 'hmun' | 'thimun'; chair: Chair; team: Member[] }

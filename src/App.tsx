@@ -15,6 +15,7 @@ import { Reader } from './pages/Reader'
 import { Translate } from './pages/Translate'
 import { Write } from './pages/Write'
 import { Rehearse } from './pages/Rehearse'
+import { Room } from './pages/Room'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
 import { TeamPage } from './pages/Team'
@@ -29,6 +30,7 @@ const pages = [
   { id: 'yaz', tab: 'hazirlan', name: 'Yaz', about: 'Position paper’ını, konuşmanı ve kararını yaz', el: Write, conf: true },
   { id: 'anla', tab: 'hazirlan', name: 'Metni anla', about: 'BM metnini yapıştır, kalıpların Türkçesini gör', el: Reader, conf: false },
   { id: 'ceviri', tab: 'hazirlan', name: 'Çeviri', about: 'MUN sözlüğü, hazır cümleler ve metin çevirisi', el: Translate, conf: false },
+  { id: 'salon', tab: 'oturum', name: 'Oturum modu', about: 'Komitedeyken aç: ne diyeceğin, süre, hızlı not ve oylama', el: Room, conf: false },
   { id: 'kurallar', tab: 'oturum', name: 'Kurallar', about: 'Yapmak istediğini bul, İngilizcesini söyle', el: Session, conf: false },
   { id: 'alistirma', tab: 'oturum', name: 'Alıştırma', about: 'Oturumda yaşanacak anları önceden dene', el: Practice, conf: false },
   { id: 'prova', tab: 'oturum', name: 'Kürsü provası', about: 'Konuşmanı sesini kaydederek dene, heyecanını yen', el: Rehearse, conf: false },
@@ -85,7 +87,7 @@ export function App() {
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
-    <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.name}</a>)}</nav>
+    {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.name}</a>)}</nav>}
     <BadgeWatch />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
