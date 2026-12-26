@@ -6,6 +6,9 @@ import { motion, motionKinds } from './motion'
 import { classBadges, memberBadges } from './study'
 import { forLesson, handbooks } from '../data/handbook'
 import { paperSamples, speechSamples } from '../data/samples'
+import { addSub, buildClause, reviewResolution, subCount, thimunCouncilOnly } from './review'
+import { resolutionSamples } from '../data/resolutions'
+import { securityCouncilOnly } from '../data/phrases'
 import * as game from './game'
 import * as kriz from './crisis'
 import { crises } from '../data/crisis'
@@ -138,6 +141,31 @@ describe('veri', () => {
     expect(motion('mod', x).say).toBe('Kenya motions for a 10-minute moderated caucus with a 45-second speaking time on funding.'); expect(motion('mod', x).tips.join(' ')).toMatch(/13 ülke.*bölünmüyor/)
     expect(motion('mod', { ...x, each: 60 }).tips.join(' ')).not.toMatch(/bölünmüyor/); expect(motion('extend', { ...x, total: 5 }).say).toContain('2 minutes and 30 seconds'); expect(motion('extend', x).say).toContain('5 minutes.')
     for (const [k] of motionKinds) expect(motion(k, x).say).toMatch(/^Kenya motions .*\.$/)
+  })
+  it('örnek kararlar kendi kurallarına uyar', () => {
+    for (const s of resolutionSamples) {
+      const sc = s.organ.includes('Security Council'), all = [...s.pre, ...s.op].map(x => x.phrase)
+      if (!sc) for (const x of s.op) expect([...securityCouncilOnly, ...thimunCouncilOnly], s.id).not.toContain(x.phrase)
+      if (s.style === 'thimun') expect(new Set(all).size).toBe(all.length)
+      s.op.forEach((x, i) => { expect(x.subs?.length, x.text).not.toBe(1); expect(x.text.at(-1), x.text).toBe(x.subs ? ':' : i === s.op.length - 1 ? '.' : ';') })
+      s.pre.forEach(x => expect(x.text).not.toMatch(/[.,;]$/))
+    }
+  })
+  it('madde kurucu', () => {
+    const x = { verb: 'Requests', who: 'UNICEF', what: 'to train 500 teachers.', how: 'through summer courses', money: 'voluntary contributions', when: 'two years' }
+    expect(buildClause(x)).toEqual({ phrase: 'Requests', text: 'UNICEF to train 500 teachers through summer courses within two years, financed by voluntary contributions', missing: [] })
+    expect(buildClause({ ...x, verb: 'Recommends that', who: 'states', when: '2030', how: '', money: '' })).toMatchObject({ phrase: 'Recommends', text: 'that states train 500 teachers by 2030', missing: ['Nasıl yapacak?', 'Parası nereden gelecek?'] })
+    expect(buildClause({ ...x, when: 'within 48 hours' }).text).toContain('within 48 hours'); expect(buildClause({ ...x, when: 'by the end of 2028' }).text).toContain('by the end of 2028')
+  })
+  it('karar kontrolü ve alt maddeler', () => {
+    const cl = (kind: 'pre' | 'op', phrase: string, text: string) => ({ id: phrase + text, kind, phrase, text }), mk = (clauses: ReturnType<typeof cl>[], ruleset = 'hmun') => reviewResolution({ ...conf, ruleset: ruleset as 'hmun', committee: 'GA3', resolution: { title: 'x', sponsors: '', signatories: '', clauses } }).map(a => `${a.at ?? ''} ${a.text}`).join('\n')
+    const one = addSub('UNHCR to help host towns;'); expect(one).toBe('UNHCR to help host towns:\na) '); expect(addSub(one + 'build schools')).toBe('UNHCR to help host towns:\na) build schools\nb) '); expect(subCount(one)).toBe(1)
+    const subs = [cl('op', 'Requests', 'UNHCR to:\na) build\nb) train;')], out = (ruleset: string) => resolutionText({ ...conf, ruleset: ruleset as 'hmun', resolution: { title: 'x', sponsors: '', signatories: '', clauses: subs } }, 'X', 'General Assembly')
+    expect(out('hmun')).toContain('UNHCR to:\n   a) build;\n   b) train.'); expect(out('thimun')).toContain('UNHCR to:\n   a) build\n   b) train.')
+    const good = [cl('pre', 'Recalling', 'its resolution 73/151'), cl('op', 'Requests', 'UNHCR to help host towns through voluntary contributions'), cl('op', 'Encourages', 'Member States to report every year on new schools')]
+    expect(mk(good)).toBe(''); expect(mk(good, 'thimun')).toBe(''); expect(mk([])).toBe('')
+    expect(mk([cl('op', 'Demands', one + 'x')])).toMatch(/Giriş maddesi yok[^]*Tek alt madde[^]*Güvenlik Konseyi/)
+    expect(mk([...good, cl('op', 'Requests', 'we want more schools in our towns')], 'thimun')).toMatch(/Karar maddesi 3 “I”[^]*tekrar edilmez/)
   })
   it('krizler: iyi kararlar kurtarır, süreyi kaçırmak kurulu dağıtır', () => {
     for (const c of crises) {

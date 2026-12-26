@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { committees } from '../data/committees'
 import { findCountry } from '../data/countries'
-import { op, pre, securityCouncilOnly } from '../data/phrases'
+import { op, pre } from '../data/phrases'
 import { questions } from '../data/questions'
 import { rulesets } from '../data/rules'
 import { resolutionParts, resolutionText, submitterNames, speechSeconds, uid, words } from '../lib/logic'
+import { addSub, councilOnly } from '../lib/review'
 import { useStore } from '../lib/store'
 import type { Clause, Conference } from '../lib/types'
+import { Review } from './ResolutionTools'
 import { Area, Copy, Tabs, Text, Timer } from '../ui'
 
 function Resolution({ c }: { c: Conference }) {
@@ -20,23 +22,23 @@ function Resolution({ c }: { c: Conference }) {
     ;[same[i], same[i + by]] = [same[i + by], same[i]]
     set({ clauses: [...r.clauses.filter(x => x.kind !== kind), ...same] })
   }
-  const group = (kind: Clause['kind'], title: string, list: string[]) => <><h3>{title}</h3>{r.clauses.filter(x => x.kind === kind).map(x => <div className="clause" key={x.id}>
+  const group = (kind: Clause['kind'], title: string, list: string[]) => <><h3 className="bg">{title}</h3>{r.clauses.filter(x => x.kind === kind).map(x => <div className="clause" key={x.id}>
     <select aria-label="Kalıp" value={x.phrase} onChange={e => change(x.id, { phrase: e.target.value })}>{[...new Set([x.phrase, ...list])].map(p => <option key={p}>{p}</option>)}</select>
-    <textarea aria-label="Madde metni" rows={3} value={x.text} onChange={e => change(x.id, { text: e.target.value })} />
-    <div className="row"><button onClick={() => move(x.id, -1)}>Yukarı</button><button onClick={() => move(x.id, 1)}>Aşağı</button><button onClick={() => remove('Madde silindi.', d => ({ ...d, conferences: d.conferences.map(y => (y.id === c.id ? { ...y, resolution: { ...y.resolution, clauses: y.resolution.clauses.filter(z => z.id !== x.id) } } : y)) }))}>Sil</button></div></div>)}
+    <textarea aria-label="Madde metni" rows={Math.max(3, x.text.split('\n').length + 2)} value={x.text} onChange={e => change(x.id, { text: e.target.value })} />
+    <div className="row">{kind === 'op' && <button onClick={() => change(x.id, { text: addSub(x.text) })}>Alt madde ekle</button>}<button onClick={() => move(x.id, -1)}>Yukarı</button><button onClick={() => move(x.id, 1)}>Aşağı</button><button onClick={() => remove('Madde silindi.', d => ({ ...d, conferences: d.conferences.map(y => (y.id === c.id ? { ...y, resolution: { ...y.resolution, clauses: y.resolution.clauses.filter(z => z.id !== x.id) } } : y)) }))}>Sil</button></div></div>)}
     <button onClick={() => set({ clauses: [...r.clauses, { id: uid(), kind, phrase: list[0], text: '' }] })}>Madde ekle</button></>
-  const p = resolutionParts(r.clauses), thimun = c.ruleset === 'thimun', [first, second] = submitterNames(c.ruleset)
+  const p = resolutionParts(r.clauses, c.ruleset), thimun = c.ruleset === 'thimun', [first, second] = submitterNames(c.ruleset)
   return <div className="cols"><section>
     <Text label="Kararın konusu (İngilizce)" value={r.title} onChange={title => set({ title })} />
     <Text label={thimun ? 'Main submitter' : 'Sponsorlar'} hint={thimun ? 'Kararı sunan ve ilk konuşan delegasyon' : 'Kararı yazan ülkeler'} value={r.sponsors} onChange={sponsors => set({ sponsors })} />
     <Text label={thimun ? 'Co-submitters' : 'İmzacılar'} hint={thimun ? 'Kararı birlikte sunan delegasyonlar. Lahey 2026’da en az 20.' : 'Tartışılmasını isteyen ülkeler. Desteklemek zorunda değiller.'} value={r.signatories} onChange={signatories => set({ signatories })} />
     {group('pre', 'Giriş maddeleri: neden?', pre)}
-    {group('op', 'Karar maddeleri: ne yapılacak?', op.filter(x => c.committee === 'SC' || !securityCouncilOnly.includes(x)))}</section>
+    {group('op', 'Karar maddeleri: ne yapılacak?', op.filter(x => c.committee === 'SC' || !councilOnly(c.ruleset).includes(x)))}</section>
     <section><h2>Önizleme</h2><div className="paper" lang="en"><p className="center"><b>DRAFT RESOLUTION</b></p>
       <p><b>Committee:</b> {com.short}<br /><b>Topic:</b> {r.title}<br /><b>{first}:</b> {r.sponsors}<br /><b>{second}:</b> {r.signatories}</p><p>The {com.organ},</p>
       {p.pre.map((x, i) => <p key={i}><i>{x.phrase}</i> {x.text}{x.end}</p>)}<ol>{p.op.map((x, i) => <li key={i}><u>{x.phrase}</u> {x.text}{x.end}</li>)}</ol></div>
       {!r.clauses.length && <p>Soldan madde ekledikçe noktalama ve numaralar kendiliğinden düzenlenir.</p>}
-      <div className="row"><Copy text={resolutionText(c, com.short, com.organ)}>Metni kopyala</Copy></div></section></div>
+      <div className="row"><Copy text={resolutionText(c, com.short, com.organ)}>Metni kopyala</Copy></div><Review c={c} /></section></div>
 }
 
 export function Write() {
@@ -48,7 +50,7 @@ export function Write() {
   const count = words(c.paper.slice(0, 3).join(' '))
   return <><h1>Yaz</h1>
     <Tabs value={tab} onChange={setTab} options={[['paper', 'Position paper'], ['speech', 'Konuşma'], ['res', 'Karar']]} />
-    <p>{tab === 'paper' ? <><a href="#rehber/paper">Örnek yazılara bak</a> ya da <a href="#rehber/kendin">kendi cümlelerinle yazmayı öğren</a>.</> : tab === 'speech' ? <><a href="#rehber/acilis">Üç örnek konuşmayı incele</a>.</> : <><a href="#ogren/karar">Karar yazma dersini aç</a>.</>}</p>
+    <p>{tab === 'paper' ? <><a href="#rehber/paper">Örnek yazılara bak</a> ya da <a href="#rehber/kendin">kendi cümlelerinle yazmayı öğren</a>.</> : tab === 'speech' ? <><a href="#rehber/acilis">Üç örnek konuşmayı incele</a>.</> : <><a href="#rehber/karar">Örnek kararlara ve madde kurma aracına bak</a>.</>}</p>
     {tab === 'paper' && <div className="cols"><section>{rs.paper.map((p, i) => <Area key={p.title} label={p.title} hint={p.hint} value={c.paper[i] ?? ''} onChange={v => setPaper(i, v)} />)}<Area label="Kaynaklar" rows={4} value={c.paper[3] ?? ''} onChange={v => setPaper(3, v)} />
       <p>{count} kelime. Tek satır aralıklı bir sayfa yaklaşık 500 kelimedir.</p><div className="row"><Copy main text={`Committee: ${com?.short}\nTopic: ${c.keywords}\nCountry: ${en}\n\n${c.paper.slice(0, 3).join('\n\n')}\n\nReferences\n${c.paper[3]}`}>Position paper’ı kopyala</Copy></div></section>
       <section><h2>Notların</h2>{c.notes.length ? [...c.notes].sort((a, b) => a.q - b.q).map(n => <div className="note" key={n.id}><small>{questions[n.q]?.short}</small><h3>{n.title}</h3><p>{n.claim}</p></div>) : <p>Henüz not yok. <a href="#arastir">Araştırmaya</a> başlarsan notların burada, yazdığın yerin yanında durur.</p>}</section></div>}

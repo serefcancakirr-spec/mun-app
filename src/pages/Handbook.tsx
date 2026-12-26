@@ -6,6 +6,7 @@ import { paperSamples, speechSamples } from '../data/samples'
 import { words } from '../lib/logic'
 import { motion, motionKinds, type MotionKind } from '../lib/motion'
 import { useStore } from '../lib/store'
+import { ClauseBuilder, Resolutions } from './ResolutionTools'
 import { Copy, Select, Tabs, Text, Timer } from '../ui'
 
 const Made = () => <p className="made"><b>Bu örnekler yapay zekâ yardımıyla hazırlandı.</b> Yapıyı ve fikri incele, cümleleri yazına alma. Yapay zekâ kabul etmeyen konferanslarda kopyalanan cümle sana sorun çıkarır.</p>
@@ -40,7 +41,7 @@ function MotionTool() {
     <div role="status"><p className="say" lang="en">{m.say}</p><ul>{m.tips.map(t => <li key={t}>{t}</li>)}</ul></div>
     <div className="row"><Copy text={m.say}>Cümleyi kopyala</Copy></div></div>
 }
-const tools = { papers: Papers, speeches: Speeches, motion: MotionTool }
+const tools = { papers: Papers, speeches: Speeches, motion: MotionTool, resolutions: Resolutions, clause: ClauseBuilder }
 
 function View({ b }: { b: Block }) {
   switch (b.k) {
@@ -68,7 +69,7 @@ function BookPage({ b }: { b: Book }) {
       <section><h2>Dayandığı kaynaklar</h2><ul>{b.sources.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{t}</a></li>)}</ul><p>Kurallar bu metinlerden Türkçe özetlendi. Yöntem ve öneriler bu site için yazıldı. Konferansının kendi belgesi farklı diyorsa o geçerlidir.</p></section>
       {after && <div className="row turn"><span /><a href={`#rehber/${after.id}`}>Sonraki: {after.title}</a></div>}</article></div>
 }
-const groups: [string, string[]][] = [['Yazmadan önce', ['paper', 'kendin']], ['Kurallar ve davranış', ['usul', 'davranis']], ['Kürsüde', ['acilis', 'motion', 'gsl']]]
+const groups: [string, string[]][] = [['Araştırma ve yazma', ['paper', 'kendin', 'karar']], ['Kurallar ve davranış', ['usul', 'davranis']], ['Kürsüde', ['acilis', 'motion', 'gsl']]]
 
 export function Handbook() {
   const b = handbooks.find(x => x.id === location.hash.split('/')[1])

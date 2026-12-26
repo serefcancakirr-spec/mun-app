@@ -28,6 +28,7 @@ const help: [string, string, string][] = [
   ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
   ['rehber/paper', 'İyi bir position paper görmek istiyorum', 'Üç örnek yazı, paragraf paragraf açıklama'],
   ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
+  ['rehber/karar', 'Karar maddesi yazamıyorum', 'Üç örnek karar ve maddeyi soru sorarak kuran araç'],
   ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
   ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
   ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],

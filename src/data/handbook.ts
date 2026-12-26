@@ -7,12 +7,13 @@ export type Block =
   | { k: 'compare'; items: { bad: string; good: string; why: string; en?: boolean }[] }
   | { k: 'versus'; rows: [string, string, string][] }
   | { k: 'faq'; items: [string, string][] }
-  | { k: 'tool'; id: 'papers' | 'speeches' | 'motion' }
+  | { k: 'tool'; id: ToolId }
+export type ToolId = 'papers' | 'speeches' | 'motion' | 'resolutions' | 'clause'
 export interface Section { h: string; track?: Track; blocks: Block[] }
 export interface Handbook { id: string; title: string; about: string; lead: string; sections: Section[]; next: [string, string][]; sources: [string, string][] }
 
 const p = (...items: string[]): Block => ({ k: 'p', items }), list = (...items: string[]): Block => ({ k: 'list', items }), steps = (...items: string[]): Block => ({ k: 'steps', items }), check = (...items: string[]): Block => ({ k: 'check', items })
-const dl = (items: [string, string][], en?: 'dt' | 'dd'): Block => ({ k: 'dl', items, en }), faq = (...items: [string, string][]): Block => ({ k: 'faq', items }), tool = (id: 'papers' | 'speeches' | 'motion'): Block => ({ k: 'tool', id })
+const dl = (items: [string, string][], en?: 'dt' | 'dd'): Block => ({ k: 'dl', items, en }), faq = (...items: [string, string][]): Block => ({ k: 'faq', items }), tool = (id: ToolId): Block => ({ k: 'tool', id })
 const cmp = (items: [string, string, string][], en = true): Block => ({ k: 'compare', items: items.map(([bad, good, why]) => ({ bad, good, why, en })) })
 
 const hm: [string, string] = ['HMUN 2027 Guide to Delegate Preparation', 'https://www.harvardmun.org/s/HMUN-2027-Guide-to-Delegate-Preparation-bspz.pdf']
@@ -21,6 +22,8 @@ const terms: [string, string] = ['HMUN 2027 Terms and Conditions', 'https://www.
 const tg: [string, string] = ['THIMUN Delegate Guide, Aralık 2026', 'https://thehague.thimun.org/wp-content/uploads/2026/12/Delegate-Guide-v1.pdf']
 const tr: [string, string] = ['THIMUN Rules of Procedure Summary, Aralık 2026', 'https://thehague.thimun.org/wp-content/uploads/2026/12/Rules-of-Procedure-Simple-v1.pdf']
 const tc: [string, string] = ['THIMUN Code of Conduct', 'https://thehague.thimun.org/code-of-conduct/']
+const b7: [string, string] = ['THIMUN Booklet 7, Draft Resolutions', 'https://foundation.thimun.org/wp-content/uploads/2023/08/Booklet-7-Draft-Resolutions.pdf']
+const ts: [string, string] = ['THIMUN Sample Resolution', 'https://foundation.thimun.org/wp-content/uploads/2024/02/Updated-Sample-Resolution.pdf']
 const b6: [string, string] = ['THIMUN Booklet 6, Opening Speeches', 'https://foundation.thimun.org/wp-content/uploads/2023/08/Booklet-6-Opening-Speeches.pdf']
 
 export const handbooks: Handbook[] = [
@@ -68,6 +71,45 @@ export const handbooks: Handbook[] = [
       { h: 'Bu yazı gerçekten senin mi?', blocks: [check('Her cümleyi Türkçe açıklayabilirim.', 'Her sayının nereden geldiğini gösterebilirim.', 'Çözümümü kâğıda bakmadan anlatabilirim.', 'Bilmediğim bir kelime kullanmadım.', 'Kaynaklarımın hepsini kendim açtım.')] },
     ],
     next: [['#arastir', 'Ülken için kaynak ara'], ['#rehber/paper', 'Örnek yazıları incele']], sources: [hm, hpp],
+  },
+  {
+    id: 'karar', title: 'Karar yazmak', about: 'Üç tam örnek, madde kurma aracı, amendment ve savunma', lead: 'Bir fikri, komitenin oy vereceği metne dönüştür.',
+    sections: [
+      { h: 'Karar nedir?', blocks: [p('Karar, komitenin ortak metnidir ve baştan sona tek bir cümledir. Öznesi komitedir: “The General Assembly”. Giriş maddeleri nedenini, karar maddeleri ne yapılacağını söyler. Bu yüzden aralarda nokta yoktur, tek nokta en sondadır.'),
+        dl([['Başlık', 'Komite, konu ve metni destekleyen ülkeler.'], ['Preambulatory clauses', 'Giriş maddeleri. Sorunu, eski kararları ve ilkeleri anlatır. Virgülle biter, numarası yoktur.'], ['Operative clauses', 'Karar maddeleri. Ne yapılacağını söyler. Numaralıdır, noktalı virgülle biter.']], 'dt')] },
+      { h: 'Metnin yolculuğu', track: 'hmun', blocks: [steps('Unmoderated caucus’ta grubunla fikirlerini topla.', 'Working paper yaz. Biçimi serbesttir, fikirler okunaklı olsun yeter.', 'Director’ın belirlediği sayıda sponsor ve signatory bul.', 'Geri bildirim al, benzer metinlerle birleş.', 'Metni karar biçimine sok ve Director onayına ver.', 'Authors’ panel kararı tanıtır ve soruları cevaplar.', 'Amendment’lar görüşülür, sonra karar oylanır.'), p('Harvard usulünde bu yazma işi oturumda yapılır. Evde örnek yazarak çalışabilirsin, ama hazır metni komiteye verme.')] },
+      { h: 'Metnin yolculuğu', track: 'thimun', blocks: [steps('Konferanstan önce kendi taslağını yaz. THIMUN kitapçığı normalde bir sayfayı geçmemesini önerir.', 'Lobbying’de taslağını anlat, benzer taslaklarla birleştir.', 'Grup main submitter’ı seçer, co-submitter toplanır.', 'Student Officer’lar biçime ve içeriğe bakar.', 'Approval Panel metni onaylar.', 'Main submitter kararı okur ve savunur.', 'Karar tartışılır, değiştirilir ve oylanır.')] },
+      { h: 'Üç örnek karar', blocks: [tool('resolutions')] },
+      { h: 'Yazmaya sondan başla', blocks: [p('Önce karar maddelerini yaz, sonra girişi. THIMUN kitapçığı da bunu önerir. Ne istediğini bilince nedenini yazmak kolaylaşır.'), steps('Türkçe üç iş yaz: “Şu yapılsın.”', 'Her biri için sor: Bunu komitem isteyebilir mi?', 'Her işi bir karar maddesine çevir.', 'Her maddenin yanına nedenini yaz: “Çünkü…”', 'Bu nedenleri giriş maddelerine çevir.', 'Karşılığı olmayan giriş maddesini sil.')] },
+      { h: 'Karar maddesi kur', blocks: [tool('clause')] },
+      { h: 'Fiilin gücü', blocks: [p('Yumuşaktan serte doğru:'), dl([['Invites, Suggests', 'Davet eder, önerir. Çekingen ülkeler için uygundur.'], ['Encourages, Recommends', 'Teşvik eder, tavsiye eder. Genel Kurul’da en çok işine yarayanlar.'], ['Requests', 'Bir kurumdan ya da Genel Sekreter’den iş ister.'], ['Calls upon, Urges', 'Güçlü çağrı. Ülkelerin çoğu zaten hemfikirse kullan.']], 'dt')] },
+      { h: 'Güvenlik Konseyi’ne ayrılan fiiller', track: 'hmun', blocks: [p('Harvard listesi “Condemns” ve “Demands” fiillerini yalnızca Güvenlik Konseyi’ne ayırır. Genel Kurul’da “Deplores” ya da “Urges” kullanabilirsin.')] },
+      { h: 'Güvenlik Konseyi’ne ayrılan fiiller', track: 'thimun', blocks: [p('THIMUN’un örnek karar belgesi şu kalıpları yalnızca Güvenlik Konseyi’ne ayırır: Condemns, Decides, Declares accordingly, Demands, Proclaims.', 'Ayrıca aynı kalıbı iki kez kullanma. “Further requests” yazacaksan daha önce “Requests” geçmiş olmalı.')] },
+      { h: 'İyi bir giriş bölümü', blocks: [p('Dört tür giriş maddesi vardır. Her birinden bir tane çoğu karara yeter.'), dl([['Belge hatırlatan', 'Recalling its resolution 73/151 of 2018,'], ['Sorunu gösteren', 'Deeply concerned that 117.8 million people were forcibly displaced at the end of 2025,'], ['İlkeyi söyleyen', 'Guided by the principles of the Charter of the United Nations,'], ['Emeği tanıyan', 'Noting with approval the efforts of host countries,']], 'dd'), p('Karar numarasını yazmadan önce belgeyi aç ve gerçekten o konuda olduğuna bak.')] },
+      { h: 'Alt maddeler', blocks: [p('Bir iş için birkaç ayrıntı gerekiyorsa a), b), c) kullan. Alt maddeden önce iki nokta koy. Tek alt madde olmaz, o zaman ana cümleye kat. Bir düzey daha gerekirse i), ii), iii) kullanılır.')] },
+      { h: 'Alt maddede noktalama', track: 'hmun', blocks: [p('Harvard örneğinde her alt madde noktalı virgülle biter. En son maddenin sonuna nokta konur.')] },
+      { h: 'Alt maddede noktalama', track: 'thimun', blocks: [p('THIMUN’da alt maddelerin sonunda işaret yoktur, yalnızca sonuncusu noktalı virgülle biter. Alt maddeler küçük harfle başlar.', 'Karar en çok 20 madde olabilir. İlk alt madde ana maddeyle birlikte, sonrakiler ayrı ayrı sayılır.')] },
+      { h: 'Maddeyi güçlendirmek', blocks: [cmp([
+        ['Encourages countries to end hunger;', 'Requests the World Food Programme to buy school meals from local farmers through voluntary contributions;', 'Kim, ne, nasıl ve para belli.'],
+        ['Demands that all states close their coal plants;', 'Encourages Member States to publish national plans for replacing coal power;', 'Genel Kurul emredemez. Ülkelerin yapabileceği bir ilk adım iste.'],
+        ['Calls for a new UN organization for water;', 'Requests UN-Water to create a working group on shared rivers;', 'Yeni kurum pahalıdır ve yavaş kurulur. Var olan kuruma görev ver.'],
+        ['Urges more education and better hospitals and safer borders;', 'Encourages Member States to train nurses in border regions;', 'Bir maddede tek iş olsun.'],
+        ['Deeply concerned about schools;', 'Encourages Member States to repair schools damaged by floods;', 'Duygu giriş maddesine, iş karar maddesine yazılır.'],
+      ])] },
+      { h: 'Working paper’dan karara', track: 'hmun', blocks: [p('Aynı fikrin üç hâli:'), dl([['Notun', 'Border towns need help with schools. UNHCR could run it. Donors pay.'], ['Working paper', '1. UNHCR should start a programme for host towns, paid by donors.'], ['Draft resolution', '1. Requests the United Nations High Commissioner for Refugees to create a Host Community Programme, financed through voluntary contributions;']], 'dd')] },
+      { h: 'İyi bir kararın üç özelliği', blocks: [p('Harvard rehberi buna “Three Cs” der.'), dl([['Comprehensive', 'Sorunun önemli yanlarına değinir: neden, etki, para ve takip.'], ['Collaborative', 'Farklı ülkelerin fikirlerini taşır.'], ['Conceivable', 'BM’nin yetkisine ve gerçek dünyaya uyar.']], 'dt')] },
+      { h: 'Sponsor ve signatory', track: 'hmun', blocks: [dl([['Sponsor', 'Metne önemli katkı verdi ve destekliyor. Bir sponsor bile karşı çıkarsa amendment friendly olmaz.'], ['Signatory', 'Metnin tartışılmasını istiyor. Evet demek zorunda değil.']], 'dt'), p('İmza isterken bunu açıkça söyle: “Your signature does not mean support. It means this text deserves a debate.”')] },
+      { h: 'Main submitter ve co-submitter', track: 'thimun', blocks: [dl([['Main submitter', 'Kararı sunan delegasyon. Metni komiteye okur, ilk konuşmayı yapar ve soruları cevaplar.'], ['Co-submitter', 'Metne katılan delegasyonlar. Lahey 2026 kılavuzunda gruptakiler dahil en az 20 gerekir.']], 'dt'), p('Main submitter en yüksek sesle konuşan değil, grubun seçtiği kişidir.')] },
+      { h: 'Grupla yazmak', blocks: [steps('Herkes önce en önemli tek fikrini söylesin.', 'Fikirleri başlıklara ayırın: eğitim, para, takip.', 'Her başlığı bir ya da iki ülke yazsın.', 'Bir kişi bütün metni baştan okuyup dilini birleştirsin.', 'Tekrar eden maddeleri birleştirin.', 'Sonunda sorun: “Bu metne kim, neden hayır der?”'),
+        dl([['Fikrin metne girmediyse', 'Would you accept this as a sub-clause under number 2?'], ['Bir madde ülkene uymuyorsa', 'Kenya can support this if we change “Urges” to “Encourages”.'], ['İki metni birleştirirken', 'Our texts share four ideas. Shall we start with those?'], ['Biri herkesin yerine karar veriyorsa', 'Could we hear from the delegates who have not spoken yet?']], 'dd')] },
+      { h: 'Amendment yazmak', blocks: [p('Bir amendment metinde üç şey yapabilir. Her zaman hangi maddeyi değiştirdiğini söyle.'), dl([['Eklemek', 'Add a new sub-clause d) to operative clause 2: “offer language courses for parents”.'], ['Çıkarmak', 'Strike operative clause 4.'], ['Değiştirmek', 'In operative clause 1, replace “three months” with “six months”.']], 'dd'), p('Küçük değişiklik daha kolay kabul edilir. Sunmadan önce metni yazanlarla konuş.')] },
+      { h: 'Amendment nasıl kabul edilir?', track: 'hmun', blocks: [p('Tanıtmak için motion verirsin, salt çoğunluk gerekir. Bütün sponsorlar kabul ederse friendly olur ve hemen eklenir. Biri bile karşı çıkarsa unfriendly olur, üçte iki gerekir.', 'Harvard rehberinin bir başka sayfası eski kuralı anlatıyor ve bu ayrımın olmadığını söylüyor. Bu site rehberin kural bölümünü esas alır. Oturumda başkana sorabilirsin.')] },
+      { h: 'Amendment nasıl kabul edilir?', track: 'thimun', blocks: [p('Söz almadan önce yazılı gönder, söz alınca sun. Her amendment oylanır, evet hayırdan fazlaysa geçer. Friendly amendment yoktur. Yazım hatalarını başkan düzeltir.')] },
+      { h: 'Kararını savunmak', blocks: [p('Önce metni okumayı değil, anlatmayı dene. Bir dakikada üç şey söyle: sorun, en önemli iki madde ve neden evet denmesi gerektiği. Sonra şu sorulara hazır ol:'), dl([['Who will pay for this?', 'Para maddesini göster: “Please look at clause 3. It is financed through voluntary contributions.”'], ['How is this different from what exists?', 'Farkı tek cümleyle söyle: “The new part is direct support for towns.”'], ['What if a state refuses?', '“This resolution encourages. It respects national sovereignty.”'], ['Who checks the results?', 'Rapor maddesini göster.']], 'dt')] },
+      { h: 'Teslim etmeden önce', blocks: [check('Her karar maddesi tek bir iş istiyor.', 'Her karar maddesinin nedeni girişte var.', 'Fiiller komitemin yetkisine uyuyor.', 'Para ve takip için birer madde var.', 'Kısaltmaları ilk geçtiği yerde açık yazdık.', 'Tek başına kalmış alt madde yok.', 'Metinde yalnızca bir nokta var, o da en sonda.', 'Karar numaralarını kaynağından kontrol ettik.')] },
+      { h: 'Sık sorulanlar', blocks: [faq(['Kaç madde olmalı?', 'İyi yazılmış dört beş karar maddesi, zayıf on beş maddeden iyidir. Her madde yeni bir soru ve yeni bir itiraz da getirir.'], ['Gerçek bir BM kararından madde alabilir miyim?', 'Kararı hatırlatabilirsin: “Recalling its resolution…”. Maddesini aynen almak intihaldir. Fikri kendi cümlenle ve ülkene göre yaz.'], ['Metnim kabul edilmezse?', 'Fikrin kaybolmaz. Başka bir metne amendment olarak önerebilirsin. İyi delege, fikrini kabul edilecek metne taşıyandır.'], ['İki karar birden geçerse?', 'Harvard kuralında olabilir. Çelişen yerlerde en son kabul edilen karar esas alınır.'], ['Giriş maddesini uzun mu tutmalıyım?', 'Hayır. Komite karar maddelerini tartışır. Girişi kısa tut.'])] },
+    ],
+    next: [['#yaz', 'Kendi kararını yaz'], ['#alistirma/madde', 'Madde düzeltme alıştırması'], ['#oyun', 'Komite oyununda bir karar geçir']], sources: [hm, ts, b7, tg],
   },
   {
     id: 'usul', title: 'Rules of procedure', about: 'Kuralların mantığı ve Harvard ile THIMUN arasındaki farklar', lead: 'Kuralları ezberleme. Önce neden var olduklarını anla.',
@@ -163,4 +205,4 @@ export const handbooks: Handbook[] = [
   },
 ]
 /** Derslerin sonunda önerilen rehberler */
-export const forLesson: Record<string, string[]> = { arastirma: ['kendin'], paper: ['paper', 'kendin'], konusma: ['acilis'], karar: ['kendin'], oylama: ['usul'], akis: ['gsl', 'usul'], 'h-caucus': ['motion'], 'h-karar': ['usul', 'motion'], 't-lobi': ['davranis'], 't-tartisma': ['gsl', 'usul'], 't-oylama': ['motion'], nedir: ['davranis'], komite: ['usul'] }
+export const forLesson: Record<string, string[]> = { arastirma: ['kendin'], paper: ['paper', 'kendin'], konusma: ['acilis'], karar: ['karar', 'kendin'], oylama: ['usul'], akis: ['gsl', 'usul'], 'h-caucus': ['motion'], 'h-karar': ['karar', 'usul', 'motion'], 't-lobi': ['karar', 'davranis'], 't-tartisma': ['gsl', 'usul'], 't-oylama': ['karar', 'motion'], nedir: ['davranis'], komite: ['usul'] }
