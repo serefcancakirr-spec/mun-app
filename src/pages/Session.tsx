@@ -46,7 +46,7 @@ export function Session() {
   const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
   return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>
     <article><h1>Kurallar</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
-      <p><a href="#ogren/kriz">Senatoda ya da kriz komitesinde misin? Farklı kuralları buradan öğren</a>.</p>
+      <p><a href="#komiteler">Senato, meclis, kriz, mahkeme ya da WTO’da mısın? Komitenin farklı kurallarını buradan öğren</a>.</p>
       <Select label="Kurallar" value={id} onChange={v => { setId(v as RulesetId); setAt('') }} options={rulesetOptions} />
       {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
       <p>Mantığını öğrenmek için: <a href="#rehber/usul">rules of procedure</a>, <a href="#rehber/motion">motion</a>, <a href="#rehber/gsl">GSL</a>, <a href="#rehber/davranis">code of conduct</a>.</p>

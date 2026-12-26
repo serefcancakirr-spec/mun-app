@@ -40,16 +40,16 @@ export const sets: PracticeSet[] = [
   { id: 'yetki', title: 'Komitenin yetkisi', goal: 'Bir önerinin komitene uyup uymadığını hemen göreceksin.', why: 'Yetki dışı bir madde bütün taslağı zayıflatır. Bunu baştan görürsen emeğin boşa gitmez.',
     how: ['Hangi komitede olduğuna bak.', 'Öneri zorluyor mu, çağrı mı yapıyor?', 'Seç ve nedenini oku.', 'Uymayan öneriyi yetkiye uyacak biçimde yeniden yaz.'],
     tips: [['Zorlamak ya da çağırmak', 'Bağlayıcı kararları Güvenlik Konseyi alabilir. Diğer komiteler çoğunlukla tavsiye eder.'], ['Konsey’de iki şart', 'En az dokuz evet ve daimî üyelerden hiç hayır gelmemesi.'], ['Bağ kur', 'Fikrin alan dışındaysa komitenin işiyle bağını göster ya da ilgili kurumu an.']], lessons: ['komite'] },
-  { id: 'ozel', title: 'Senato ve kriz', goal: 'Ülke yerine bir kişiyi canlandırırken doğru hamleyi seçebileceksin.', why: 'Bu komitelerde kurallar farklıdır. Yetkini, metnin adını ve gereken oyu bilirsen hızlı davranırsın.',
-    how: ['Hangi komitede olduğuna bak: kriz, senato ya da Roma.', 'Sor: Bunu yapmaya yetkim var mı?', 'Seç ve nedenini oku.', 'Aynı durumda söyleyeceğin İngilizce cümleyi kur.'],
-    tips: [['Kim, ne, nasıl, ne zaman?', 'Bir directive bu dört soruyu cevaplamalı.'], ['Önce oyları say', 'Senatoda tartışmayı bitirmek yasadan daha çok oy ister.'], ['Yılını bil', 'Tarihî komitede geleceği bilemezsin.']], lessons: ['kriz', 'directive', 'senato', 'tasari', 'roma'] },
+  { id: 'ozel', title: 'Özel komite durumları', goal: 'Kriz, meclis, mahkeme ve uzlaşı komitelerinde doğru hamleyi seçebileceksin.', why: 'Bu komitelerde kurallar farklıdır. Yetkini, metnin adını ve gereken oyu bilirsen hızlı davranırsın.',
+    how: ['Hangi komitede olduğuna bak: kriz, meclis, mahkeme ya da uzlaşıyla çalışan bir kurum.', 'Sor: Bunu yapmaya yetkim var mı?', 'Seç ve nedenini oku.', 'Aynı durumda söyleyeceğin İngilizce cümleyi kur.'],
+    tips: [['Kim, ne, nasıl, ne zaman?', 'Bir directive bu dört soruyu cevaplamalı.'], ['Önce oyları say', 'Senatoda tartışmayı bitirmek yasadan daha çok oy ister.'], ['Yılını bil', 'Tarihî komitede geleceği bilemezsin.']], lessons: ['kriz', 'directive', 'cesit', 'senato', 'tasari', 'temsil', 'roma', 'mahkeme', 'dilekce', 'uzlasi'] },
 ]
 
 export const groups: { title: string; about: string; ids: PracticeId[]; track?: true }[] = [
   { title: 'Oturumda', about: 'Kurallar, akış ve oylama. Durumlar seçtiğin usule göre gelir.', ids: ['durum', 'sirala', 'oy'], track: true },
   { title: 'Konuş ve anlaş', about: 'İngilizce kalıplar, sesli konuşma ve ikna.', ids: ['cumle', 'konus', 'ikna'] },
   { title: 'Araştır ve yaz', about: 'Kaynak seçme, yetki ve madde yazma.', ids: ['kaynak', 'yetki', 'madde'] },
-  { title: 'Özel komiteler', about: 'Kriz komitesi, ABD Senatosu ve Roma Senatosu durumları.', ids: ['ozel'] },
+  { title: 'Özel komiteler', about: 'Kriz, meclis, senato, mahkeme ve WTO durumları.', ids: ['ozel'] },
 ]
 /** Oturum durumlarının konuları: [başlık, durum numaraları] */
 export const topicsOf: Record<Track, [string, number[]][]> = {

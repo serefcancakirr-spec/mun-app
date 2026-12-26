@@ -1,4 +1,4 @@
-import { billGaps, billText, newBill, newOrder, orderGaps, orderText, senateResult, shareResult } from './special'
+import { billGaps, billText, briefGaps, briefText, newBrief, newBill, newOrder, orderGaps, orderText, senateResult, shareResult } from './special'
 import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
 import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
@@ -31,7 +31,8 @@ import { orders, sets, talks, topicsOf } from '../data/practice'
 import { drills, drillsFor } from '../data/drills'
 import { guides } from '../data/guides'
 import { committeeAngle, depth, topicGroups, topicHref } from '../data/depth'
-import { committees } from '../data/committees'
+import { committeeFacts } from '../data/committeeFacts'
+import { committeeGroups, committeeOptions, committees } from '../data/committees'
 import { topics } from '../data/topics'
 import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
@@ -417,12 +418,24 @@ describe('senato ve kriz komiteleri', () => {
   })
   it('yolu, soruları ve kaydı komiteye göre kurar', () => {
     const none = specialDrills.filter(d => d.answer < 0 || d.answer >= d.options.length); expect(none).toEqual([])
-    for (const id of ['CRISIS', 'JCC', 'SENATE', 'ROMA']) {
+    for (const id of committees.filter(c => c.special).map(c => c.id)) {
       const c = conf(id), d = parseData(JSON.stringify({ ...emptyData, conferences: [{ ...c, orders: [], bill: newBill() }], active: 'c' }))!
       expect(questionsFor(id)).toHaveLength(questions.length); expect(d.conferences).toHaveLength(1)
       const items = learningPath(d, c).flatMap(s => s.items); expect(new Set(items.map(i => i.key)).size).toBe(items.length); expect(items.some(i => i.key === 'belge')).toBe(true)
       expect(items.some(i => i.key === 'paper')).toBe(false); expect(specialNeeds[specialOf(id)!].length).toBeGreaterThan(8)
     }
     expect(specialOf('UNEP')).toBeUndefined(); expect(speak('I represent Kenya.', 'Cicero', true)).toBe('I am Cicero.')
+  })
+  it('her komitenin tanıtımı, sorusu ve bölümü vardır', () => {
+    expect(Object.keys(committeeFacts).sort()).toEqual(committees.map(c => c.id).sort()); expect(new Set(committees.map(c => c.id)).size).toBe(committees.length); expect(new Set(committees.map(c => c.short)).size).toBe(committees.length)
+    expect(committeeOptions()).toHaveLength(committees.length); expect(committees.every(c => committeeGroups.some(g => g[0] === c.group))).toBe(true)
+    for (const c of committees) { const f = committeeFacts[c.id]; expect([f.who, f.text, f.vote, f.prep].every(Boolean), c.id).toBe(true) }
+  })
+  it('meclis ve mahkeme metnini kurar, eksikleri söyler', () => {
+    const t = billText({ ...newBill(), title: 'Bridges Act', findings: ['Bridges are old'] }, false, false); expect(t).toContain('Be it enacted by Parliament'); expect(t).toContain('\n1. SHORT TITLE.'); expect(t).not.toContain('Congress')
+    expect(briefGaps(newBrief()).length).toBeGreaterThan(3)
+    const b = { ...newBrief(), title: 'River Dam', facts: ['A built a dam', 'B lost water'], issues: [{ id: 'a', q: 'Was notice required', rule: 'Article 5', apply: 'No notice was given', end: 'A violated it' }], counter: 'No drought', relief: 'to declare a violation.' }
+    expect(briefGaps(b)).toEqual([]); expect(briefText(b, 'X')).toContain('Issue: Was notice required?\nRule: Article 5.'); expect(briefText(b, 'X')).toContain('we ask the Court to declare a violation.')
+    expect(briefText({ ...b, role: 'yargic', relief: 'finds a violation' }, 'X')).toContain('the Court finds a violation.')
   })
 })

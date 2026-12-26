@@ -1,4 +1,4 @@
-import type { Bill, Order } from './types'
+import type { Bill, Brief, Order } from './types'
 
 export type OrderKind = Order['kind']
 export const orderKinds: [OrderKind, string, string][] = [
@@ -40,17 +40,17 @@ export function orderGaps(o: Order): string[] {
 
 export const newBill = (): Bill => ({ title: '', purpose: '', sponsors: '', findings: ['', ''], sections: [{ id: 'a', head: '', text: '' }], money: '', start: '' })
 /** roma: ABD tasarısı yerine senato kararı biçimi kullanılır. */
-export function billText(b: Bill, roma = false): string {
+export function billText(b: Bill, roma = false, us = true): string {
   const facts = b.findings.map(x => x.trim()).filter(Boolean), body = b.sections.filter(s => s.text.trim() || s.head.trim()), title = b.title.trim()
   if (roma) return ['DECREE OF THE SENATE', title && `Concerning ${title}`, b.sponsors.trim() && `Proposed by: ${b.sponsors.trim()}`, '', ...facts.map(x => `Whereas ${bare(x)};`), facts.length ? '' : false,
     'The Senate has decided:', ...body.map((s, i) => `${i + 1}. ${end([s.head.trim() && `${bare(s.head)}.`, s.text.trim()].filter(Boolean).join(' '))}`)].filter(x => x !== false && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n')
   const secs: [string, string][] = [['Short title', `This Act may be cited as the “${title || '[short title]'}”.`]]
-  if (facts.length) secs.push(['Findings', ['Congress finds the following:', ...facts.map((x, i) => `(${i + 1}) ${end(x)}`)].join('\n')])
+  if (facts.length) secs.push(['Findings', [us ? 'Congress finds the following:' : 'Parliament finds the following:', ...facts.map((x, i) => `(${i + 1}) ${end(x)}`)].join('\n')])
   body.forEach(s => secs.push([s.head.trim() || 'Requirements', end(s.text)]))
   if (b.money.trim()) secs.push(['Authorization of appropriations', `There is authorized to be appropriated ${bare(b.money)} to carry out this Act.`])
   if (b.start.trim()) secs.push(['Effective date', `This Act shall take effect ${bare(b.start)}.`])
-  return ['A BILL', `To ${bare(b.purpose).replace(/^to /i, '') || '[purpose]'}.`, b.sponsors.trim() && `Sponsors: ${b.sponsors.trim()}`, '', 'Be it enacted by the Senate and House of Representatives of the United States of America in Congress assembled,', '',
-    ...secs.flatMap(([h, t], i) => [`${i ? 'SEC.' : 'SECTION'} ${i + 1}. ${bare(h).toUpperCase()}.`, t, ''])].join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  return ['A BILL', `To ${bare(b.purpose).replace(/^to /i, '') || '[purpose]'}.`, b.sponsors.trim() && `Sponsors: ${b.sponsors.trim()}`, '', us ? 'Be it enacted by the Senate and House of Representatives of the United States of America in Congress assembled,' : 'Be it enacted by Parliament as follows:', '',
+    ...secs.flatMap(([h, t], i) => [`${us ? (i ? 'SEC. ' : 'SECTION ') : ''}${i + 1}. ${bare(h).toUpperCase()}.`, t, ''])].join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
 export function billGaps(b: Bill, roma = false): string[] {
   const out: string[] = [], body = b.sections.filter(s => s.text.trim())
@@ -74,4 +74,28 @@ export function senateResult(kind: SenateVote, yes: number): { need: number; pas
 export function shareResult(yes: number, no: number, kind: SenateVote): { pass: boolean; need: number } {
   const all = yes + no, need = kind === 'cloture' ? Math.ceil(all * 0.6 - 1e-9) : kind === 'yasa' ? Math.floor(all / 2) + 1 : Math.ceil((all * 2) / 3 - 1e-9)
   return { pass: all > 0 && yes >= need, need }
+}
+
+export const newBrief = (): Brief => ({ role: 'davaci', title: '', facts: ['', ''], issues: [{ id: 'a', q: '', rule: '', apply: '', end: '' }], counter: '', relief: '' })
+export function briefText(b: Brief, me: string): string {
+  const judge = b.role === 'yargic', facts = b.facts.map(x => x.trim()).filter(Boolean), issues = b.issues.filter(x => [x.q, x.rule, x.apply, x.end].some(y => y.trim()))
+  const ask = (s: string) => s.trim().replace(/([^.!?])$/, '$1?')
+  return [judge ? 'OPINION' : b.role === 'davaci' ? 'MEMORIAL OF THE APPLICANT' : 'MEMORIAL OF THE RESPONDENT', `Case: ${b.title.trim() || '[name of the case]'}`, `${judge ? 'Written by' : 'Submitted by'}: ${me}`, '',
+    ...(facts.length ? ['STATEMENT OF FACTS', ...facts.map((x, i) => `${i + 1}. ${end(x)}`), ''] : []),
+    ...issues.flatMap((x, i) => [`${judge ? 'QUESTION' : 'ARGUMENT'} ${i + 1}`, ...([[x.q.trim() && ask(x.q), 'Issue'], [x.rule.trim() && end(x.rule), 'Rule'], [x.apply.trim() && end(x.apply), 'Application'], [x.end.trim() && end(x.end), 'Conclusion']] as [string, string][]).filter(y => y[0]).map(([t, h]) => `${h}: ${t}`), '']),
+    ...(b.counter.trim() ? [judge ? 'THE OTHER VIEW' : 'ANSWER TO THE OTHER SIDE', end(b.counter), ''] : []),
+    ...(b.relief.trim() ? judge ? ['DECISION', `For these reasons, the Court ${bare(b.relief)}.`] : ['PRAYER FOR RELIEF', `For these reasons, we ask the Court to ${bare(b.relief).replace(/^to /i, '')}.`] : [])].join('\n').trim()
+}
+/** Metinde eksik kalan parçalar */
+export function briefGaps(b: Brief): string[] {
+  const out: string[] = [], some = b.issues.filter(x => x.q.trim() || x.rule.trim() || x.apply.trim() || x.end.trim())
+  if (!b.title.trim()) out.push('Davanın adını yaz.')
+  if (b.facts.filter(x => x.trim()).length < 2) out.push('En az iki olay yaz, tarihleriyle.')
+  if (!some.length) out.push('En az bir soruyu cevapla.')
+  if (some.some(x => !x.rule.trim())) out.push('Bir bölümde kural yok. Hangi maddeye dayanıyorsun?')
+  if (some.some(x => x.rule.trim() && !x.apply.trim())) out.push('Kuralın bu olaya nasıl uyduğunu yaz.')
+  if (some.some(x => x.apply.trim() && !x.end.trim())) out.push('Bir bölümün sonucu yazılmamış.')
+  if (!b.counter.trim()) out.push('Karşı tarafın iddiasına bir cevap ekle.')
+  if (!b.relief.trim()) out.push(b.role === 'yargic' ? 'Mahkeme ne karar verdi? Son cümleyi yaz.' : 'Mahkemeden ne istediğini yaz.')
+  return out
 }

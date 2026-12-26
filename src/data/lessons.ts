@@ -1,3 +1,4 @@
+import type { Special } from './committees'
 import type { RulesetId } from './rules'
 import { specialLessons } from './specialLessons'
 
@@ -18,7 +19,7 @@ export interface Lesson {
   /** Yalnızca tek bir usulü anlatıyorsa */
   ruleset?: RulesetId
   /** Senato ve kriz dersleri herkesin yoluna girmez. */
-  special?: 'kriz' | 'senato' | 'roma'
+  special?: Special | 'uzlasi'
   sources?: [string, string][]
 }
 

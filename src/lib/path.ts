@@ -42,11 +42,13 @@ const names: Record<Special, { lesson: string; doc: string; docWhy: string; writ
   kriz: { lesson: 'kriz', doc: 'İlk directive’ini yaz', docWhy: 'Soruları cevaplarsın, metin kendiliğinden kurulur.', write: 'directive' },
   senato: { lesson: 'senato', doc: 'Yasa tasarını yaz', docWhy: 'Giriş cümlesi ve bölüm numaraları hazır gelir.', write: 'tasari' },
   roma: { lesson: 'roma', doc: 'Senatoya sunacağın öneriyi yaz', docWhy: 'Hazır bir önerin olursa söz sırası gelince beklemezsin.' },
+  temsil: { lesson: 'temsil', doc: 'Yasa tasarını yaz', docWhy: 'Giriş cümlesi ve bölüm numaraları hazır gelir.', write: 'tasari' },
+  mahkeme: { lesson: 'mahkeme', doc: 'Memorial’ını ya da görüşünü yaz', docWhy: 'Soruları cevaplarsın, metin kendiliğinden kurulur.', write: 'dilekce' },
 }
 /** Senato ve kriz komitelerinin yolu. Ülke yerine bir kişiye hazırlanılır. */
 function rolePath(d: Data, c: Conference, sp: Special, lesson: (id: string, why: string) => Item, covered: number): Step[] {
   const n = names[sp], count = questionsFor(c.committee).length, tried = specialDrills.filter(x => d.drills?.[x.id] !== undefined).length
-  const wrote = sp === 'kriz' ? !!c.orders?.some(o => o.what.trim()) : !!c.bill?.sections.some(s => s.text.trim())
+  const wrote = sp === 'kriz' ? !!c.orders?.some(o => o.what.trim()) : sp === 'mahkeme' ? !!c.brief?.issues.some(x => x.q.trim() || x.rule.trim()) : !!c.bill?.sections.some(s => s.text.trim())
   return [
     { id: 'tani', title: 'Komiteni tanı', learn: 'Bu komitenin diğerlerinden nasıl ayrıldığını öğrenirsin.', why: 'Ülke yerine bir kişiyi canlandırırsın, yazılan metin de farklıdır.', items: [
       lesson('nedir', 'Her şeyin başı bu. MUN’un ne olduğunu ve komitede ne yapacağını öğrenirsin.'), lesson(n.lesson, 'Oturumun nasıl ilerlediğini önceden bilirsen ilk saatte kaybolmazsın.')] },
@@ -59,8 +61,8 @@ function rolePath(d: Data, c: Conference, sp: Special, lesson: (id: string, why:
       ...(c.deadline ? [{ key: 'paper', title: 'Position paper’ını yaz', why: 'Son gününü girdiğin için ekledik. Ülke yerine karakterinin görüşünü yaz.', href: '#yaz', done: words(c.paper.slice(0, 3).join(' ')) >= 150 }] : []),
       { key: 'konusma', title: 'Açılış konuşmanı yaz', why: 'İlk konuşman hazırsa oturuma rahat girersin.', href: '#yaz', done: !!c.speech.trim() }] },
     { id: 'oturum', title: 'Oturuma hazırlan', learn: 'Karşına çıkacak anları önceden denersin.', why: 'Haberler ve oylamalar hızlı gelir, düşünmek için az vakit olur.', items: [
-      { key: 'ozel', title: 'Beş senato ve kriz durumu dene', why: 'Yetkini, metinleri ve gereken oyu pekiştirirsin.', href: '#alistirma/ozel', done: tried >= 5 },
-      ...(sp === 'senato' ? [] : [{ key: 'kriz', title: 'Bir kriz oyununu bitir', why: 'Haberin nasıl geldiğini ve kararının nelere yol açtığını yaşarsın.', href: '#oyun/kriz', done: Object.values(d.crises ?? {}).some(x => x?.length) }])] },
+      { key: 'ozel', title: 'Beş özel komite durumu dene', why: 'Yetkini, metinleri ve gereken oyu pekiştirirsin.', href: '#alistirma/ozel', done: tried >= 5 },
+      ...(sp !== 'kriz' && sp !== 'roma' ? [] : [{ key: 'kriz', title: 'Bir kriz oyununu bitir', why: 'Haberin nasıl geldiğini ve kararının nelere yol açtığını yaşarsın.', href: '#oyun/kriz', done: Object.values(d.crises ?? {}).some(x => x?.length) }])] },
   ]
 }
 

@@ -10,8 +10,10 @@ export const Text = ({ label, hint, value, onChange, ...rest }: { label: string;
   <Field label={label} hint={hint}>{id => <input id={id} value={value} onChange={e => onChange(e.target.value)} {...rest} />}</Field>
 export const Area = ({ label, hint, value, onChange, rows = 6 }: { label: string; hint?: string; value: string; onChange: (v: string) => void; rows?: number }) =>
   <Field label={label} hint={hint}>{id => <textarea id={id} rows={rows} value={value} onChange={e => onChange(e.target.value)} />}</Field>
-export const Select = ({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) =>
-  <Field label={label}>{id => <select id={id} value={value} onChange={e => onChange(e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>}</Field>
+export const Select = ({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string, string?][] }) => {
+  const item = ([v, t]: [string, string, string?]) => <option key={v} value={v}>{t}</option>, groups = [...new Set(options.map(o => o[2]))]
+  return <Field label={label}>{id => <select id={id} value={value} onChange={e => onChange(e.target.value)}>{groups.map(g => g ? <optgroup key={g} label={g}>{options.filter(o => o[2] === g).map(item)}</optgroup> : options.filter(o => !o[2]).map(item))}</select>}</Field>
+}
 
 export function Tabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return <div className="tabs">{options.map(([v, t]) => <button key={v} aria-pressed={v === value} onClick={() => onChange(v)}>{t}</button>)}</div>

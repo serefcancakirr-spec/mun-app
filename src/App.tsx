@@ -11,6 +11,7 @@ import { Practice } from './pages/Practice'
 import { Game } from './pages/Game'
 import { BadgeWatch, Daily } from './pages/Daily'
 import { Topics } from './pages/Topics'
+import { Committees } from './pages/Committees'
 import { Handbook } from './pages/Handbook'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
@@ -32,6 +33,7 @@ const pages = [
   { id: 'gorev', tab: 'panel', name: 'Günün görevi', about: 'Her gün üç kısa soru, bir cümle ve rozetler', el: Daily, conf: false },
   { id: 'munlar', tab: 'panel', name: 'Yaklaşan MUN’lar', about: 'Konferans tarihleri ve sayfaları', el: Upcoming, conf: false },
   { id: 'ogren', tab: 'ogren', name: 'Öğren', about: 'Sıfırdan başlayan kısa dersler', el: Learn, conf: false },
+  { id: 'komiteler', tab: 'hazirlan', name: 'Komiteler', about: 'Kimi temsil edersin, ne yazarsın, nasıl karar alınır?', el: Committees, conf: false },
   { id: 'konular', tab: 'hazirlan', name: 'Konu rehberi', about: 'Konunu, tarafları ve çözüm fikirlerini anla', el: Topics, conf: false },
   { id: 'arastir', tab: 'hazirlan', name: 'Araştır', about: 'Ülkene göre hazır aramalar ve notların', el: Research, conf: true },
   { id: 'rehber', tab: 'hazirlan', name: 'Yazma ve usul', about: 'Study guide, position paper, karar ve konuşma için örnekli rehberler', el: Handbook, conf: false },

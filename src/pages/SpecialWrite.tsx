@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { specialOf } from '../data/special'
 import { uid } from '../lib/logic'
-import { billGaps, billText, isOrder, newBill, newOrder, orderGaps, orderKinds, orderText } from '../lib/special'
+import { billGaps, billText, briefGaps, briefText, isOrder, newBill, newBrief, newOrder, orderGaps, orderKinds, orderText } from '../lib/special'
 import { useStore } from '../lib/store'
-import type { Bill, Conference, Order } from '../lib/types'
+import type { Bill, Brief, Conference, Order } from '../lib/types'
 import { Area, Copy, Select, Text } from '../ui'
 
 const Gaps = ({ list, ok }: { list: string[]; ok: string }) => <div role="status">{list.length ? <><h3>Eksik kalanlar</h3><ul className="hints">{list.map(x => <li key={x}>{x}</li>)}</ul></> : <p className="ok">{ok}</p>}</div>
@@ -36,10 +36,10 @@ export function Orders({ c }: { c: Conference }) {
         <p><small>Konferansın bir form verdiyse bu cümleleri o forma taşı.</small></p></section></div></>
 }
 
-/** ABD Senatosu tasarısı ya da Roma Senatosu kararı */
+/** Yasa tasarısı ya da Roma Senatosu kararı */
 export function BillWrite({ c }: { c: Conference }) {
-  const { setConf } = useStore(), b = c.bill ?? newBill(), roma = specialOf(c.committee) === 'roma', set = (p: Partial<Bill>) => setConf({ bill: { ...b, ...p } })
-  const part = (id: string, p: Partial<Bill['sections'][number]>) => set({ sections: b.sections.map(s => (s.id === id ? { ...s, ...p } : s)) }), text = billText(b, roma)
+  const { setConf } = useStore(), b = c.bill ?? newBill(), roma = specialOf(c.committee) === 'roma', us = c.committee === 'HOUSE' || c.committee === 'SENATE', set = (p: Partial<Bill>) => setConf({ bill: { ...b, ...p } })
+  const part = (id: string, p: Partial<Bill['sections'][number]>) => set({ sections: b.sections.map(s => (s.id === id ? { ...s, ...p } : s)) }), text = billText(b, roma, us)
   return <div className="cols"><section>
     <Text label={roma ? 'Kararın konusu (İngilizce)' : 'Kısa adı (İngilizce)'} hint={roma ? 'Örnek: the grain supply of the city' : 'Örnek: Safe School Water Act'} value={b.title} onChange={title => set({ title })} />
     {!roma && <Text label="Amacı" hint="Fiille başla. Örnek: protect drinking water in rural schools" value={b.purpose} onChange={purpose => set({ purpose })} />}
@@ -52,6 +52,30 @@ export function BillWrite({ c }: { c: Conference }) {
     <button onClick={() => set({ sections: [...b.sections, { id: uid(), head: '', text: '' }] })}>Bölüm ekle</button>
     {!roma && <div className="grid2"><Text label="Para" hint="Örnek: $50,000,000" value={b.money} onChange={money => set({ money })} /><Text label="Ne zaman başlayacak?" hint="Örnek: 180 days after enactment" value={b.start} onChange={start => set({ start })} /></div>}</section>
     <section><h2>Önizleme</h2><div className="paper plain-paper" lang="en">{text}</div><div className="row"><Copy main text={text}>Metni kopyala</Copy></div>
-      <Gaps list={billGaps(b, roma)} ok="✓ Bütün parçalar yerinde. Şimdi başka bir senatöre okut." />
-      <p><small>{roma ? 'Bu biçim sadeleştirilmiştir. Konferansın kendi örneği varsa onu kullan.' : 'Bazı konferanslar tasarıyı BM kararı biçiminde ister. O zaman Karar bölümünü kullan.'}</small></p></section></div>
+      <Gaps list={billGaps(b, roma)} ok="✓ Bütün parçalar yerinde. Şimdi başka bir üyeye okut." />
+      <p><small>{roma || !us ? 'Bu biçim sadeleştirilmiştir. Konferansın kendi örneği varsa onu kullan.' : 'Bazı konferanslar tasarıyı BM kararı biçiminde ister. O zaman Karar bölümünü kullan.'}</small></p></section></div>
+}
+
+const roles: [Brief['role'], string, string][] = [['davaci', 'Davacının avukatı', 'Davayı açan tarafı savunursun.'], ['savunma', 'Savunmanın avukatı', 'Dava edilen tarafı savunursun.'], ['yargic', 'Yargıç', 'İki tarafı da tartar ve bir sonuca varırsın.']]
+/** Soruları cevaplayarak memorial ya da yargıç görüşü kurma */
+export function BriefWrite({ c }: { c: Conference }) {
+  const { setConf } = useStore(), b = c.brief ?? newBrief(), judge = b.role === 'yargic', set = (p: Partial<Brief>) => setConf({ brief: { ...b, ...p } }), text = briefText(b, c.country)
+  const part = (id: string, p: Partial<Brief['issues'][number]>) => set({ issues: b.issues.map(x => (x.id === id ? { ...x, ...p } : x)) })
+  return <div className="cols"><section>
+    <Select label="Davadaki rolün" value={b.role} onChange={v => set({ role: v as Brief['role'] })} options={roles.map(([k, n]) => [k, n])} /><p>{roles.find(x => x[0] === b.role)![2]}</p>
+    <Text label="Davanın adı (İngilizce)" hint="Örnek: River Dam (State B v. State A)" value={b.title} onChange={title => set({ title })} />
+    <h3 className="bg">Ne oldu?</h3>{b.facts.map((x, i) => <Text key={i} label={`${i + 1}. olay`} hint={i ? undefined : 'Örnek: In March 2024, State A began to build a dam'} value={x} onChange={v => set({ facts: b.facts.map((y, n) => (n === i ? v : y)) })} />)}
+    <button onClick={() => set({ facts: [...b.facts, ''] })}>Olay ekle</button>
+    <h3 className="bg">{judge ? 'Mahkemenin cevaplayacağı sorular' : 'İddiaların'}</h3>{b.issues.map((x, i) => <div className="clause" key={x.id}><h4>{`${i + 1}. soru`}</h4>
+      <Text label="Soru ne?" hint={i ? undefined : 'Örnek: Did State A have to inform State B'} value={x.q} onChange={q => part(x.id, { q })} />
+      <Area label="Kural ne diyor?" hint={i ? undefined : 'Örnek: Article 5 of the River Treaty requires notice of any large project.'} rows={2} value={x.rule} onChange={rule => part(x.id, { rule })} />
+      <Area label="Bu olaya nasıl uyuyor?" hint={i ? undefined : 'Örnek: State B learned about the dam from the news.'} rows={2} value={x.apply} onChange={apply => part(x.id, { apply })} />
+      <Text label="Sonuç ne?" hint={i ? undefined : 'Örnek: State A violated Article 5'} value={x.end} onChange={v => part(x.id, { end: v })} />
+      {b.issues.length > 1 && <div className="row"><button onClick={() => set({ issues: b.issues.filter(y => y.id !== x.id) })}>Soruyu sil</button></div>}</div>)}
+    <button onClick={() => set({ issues: [...b.issues, { id: uid(), q: '', rule: '', apply: '', end: '' }] })}>Soru ekle</button>
+    <h3 className="bg">Son söz</h3><Area label={judge ? 'Kabul etmediğin iddia ve nedeni' : 'Karşı tarafa cevabın'} hint={judge ? 'Örnek: State A says there was a drought, but nearby rivers did not fall.' : 'Örnek: The drought does not explain the loss, because nearby rivers did not fall.'} rows={3} value={b.counter} onChange={counter => set({ counter })} />
+    <Area label={judge ? 'Mahkemenin kararı' : 'Mahkemeden ne istiyorsun?'} hint={judge ? 'Örnek: finds that State A violated Article 5' : 'Örnek: declare that State A violated Article 5'} rows={2} value={b.relief} onChange={relief => set({ relief })} /></section>
+    <section><h2>Metnin</h2><div className="paper plain-paper" lang="en">{text}</div><div className="row"><Copy main text={text}>Metni kopyala</Copy></div>
+      <Gaps list={briefGaps(b)} ok="✓ Bütün parçalar yerinde. Şimdi bir arkadaşına karşı tarafı oynat." />
+      <p><small>Bu biçim sadeleştirilmiştir. Konferansın kendi örneği varsa onu kullan.</small></p></section></div>
 }

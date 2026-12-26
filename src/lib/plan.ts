@@ -21,7 +21,7 @@ function tasksFor(d: Data, c: Conference | undefined, left: number, deadline: nu
   const done = ticks(d, c), track = trackOf(d.track, c?.ruleset), rule = lessonsFor(track).filter(l => l.ruleset).map(l => 'ders-' + l.id)
   const manual = (key: string, tick: string, title: string, why: string, href: string): Task => ({ key, tick, title, why, href, done: done.includes(tick) })
   const paper = !done.includes('paper') && (deadline === null ? left > 7 : deadline >= 0)
-  const urgent = ['ders-nedir', 'ders-kriz', 'ders-senato', 'ders-roma', 'konu', 'ders-konusma', 'konusma'], soon = [...urgent, 'ders-arastirma', 'not', ...rule.slice(0, 2), 'durum', 'ders-directive', 'ders-tasari', 'belge', 'ozel']
+  const urgent = ['ders-nedir', 'ders-kriz', 'ders-senato', 'ders-roma', 'ders-temsil', 'ders-mahkeme', 'konu', 'ders-konusma', 'konusma'], soon = [...urgent, 'ders-arastirma', 'not', ...rule.slice(0, 2), 'durum', 'ders-directive', 'ders-tasari', 'ders-dilekce', 'belge', 'ozel']
   const wanted = (k: string) => (k === 'paper' || k === 'ders-paper' ? paper : left <= 2 ? urgent.includes(k) : left <= 7 ? soon.includes(k) : true) && !(d.intro?.level === 'some' && basics.includes(k))
   const list: Task[] = learningPath(d, c).flatMap(s => s.items).filter(i => wanted(i.key))
     // Az gün varken bir not bile işe yarar.

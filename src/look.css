@@ -103,3 +103,5 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 .cmd{background:#fff;color:#2a0f17;border-radius:18px;padding:14px 18px;margin:14px 0;font-size:18px}.cmd p{margin:0}
 .plain-paper{white-space:pre-wrap;overflow-wrap:anywhere}
 #ozel .lessons{counter-reset:les}
+
+.coms{margin-top:20px}.facts{margin-top:22px}@media(min-width:900px){.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px}}

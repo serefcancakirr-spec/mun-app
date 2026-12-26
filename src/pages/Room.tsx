@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { needsFor, type Need } from '../data/room'
-import { specialNeeds, specialOf, speak } from '../data/special'
+import { specialNeeds, specialOf, speak, type Special } from '../data/special'
 import { shareResult, type SenateVote } from '../lib/special'
 import { ruleDetails } from '../data/ruleDetails'
 import { defaultRuleset, rulesets, type RulesetId } from '../data/rules'
@@ -75,16 +75,24 @@ function Notes() {
 
 const kinds: [VoteKind, string][] = [['usul', 'Bir öneri'], ['degisiklik', 'Bir değişiklik'], ['karar', 'Bir karar']]
 const senateKinds: [SenateVote, string][] = [['cloture', 'Tartışmayı bitirme'], ['yasa', 'Yasa ya da değişiklik'], ['veto', 'Anlaşma ya da veto aşma']]
-/** Senato ve kriz komitelerinin oylaması */
-function SpecialVote({ sp }: { sp: 'kriz' | 'senato' | 'roma' }) {
-  const { notes } = useNotes(), side = [...stances(notes).values()], [kind, setKind] = useState<SenateVote>('yasa')
-  const [yes, setYes] = useState(side.filter(x => x === 'evet').length), [no, setNo] = useState(side.filter(x => x === 'hayir').length), r = shareResult(yes, no, sp === 'senato' ? kind : 'yasa')
+const houseKinds: [SenateVote, string][] = [['yasa', 'Yasa ya da değişiklik'], ['veto', 'Kuralları askıya alma ya da veto aşma']]
+const voteCopy: Record<Special, { h: string; b: string; p: string; note?: string }> = {
+  kriz: { h: 'Directive oylaması', b: 'Kişisel ve ortak directive oylanmaz', p: 'Yalnızca komite directive’i oylanır. Bazı konferanslar çoğunluğu yeterli bulur, bazıları herkesin kabul etmesini bekler. Başkana sor.' },
+  senato: { h: 'Neye oy veriliyor?', b: 'Yea ya da nay', p: 'Yea evet, nay hayır demektir.', note: 'Oranlar gerçek Senato’nun çoğunluklarından alındı: 60/100, yarıdan fazla ve üçte iki. Konferansın başka bir oran kullanıyorsa onu esas al.' },
+  roma: { h: 'Senato oylaması', b: 'Desteklediğin tarafa geç', p: 'Komiten plaka kaldırarak oyluyorsa başkanı izle. Tribün veto edebilir.' },
+  temsil: { h: 'Neye oy veriliyor?', b: 'Yea ya da nay, aye ya da no', p: 'ABD’de yea ve nay, İngiltere’de aye ve no denir. Komiten hangisini kullanıyorsa onu söyle.', note: 'Üçte iki oranı ABD Temsilciler Meclisi’ne aittir. Başka bir mecliste kılavuzundaki oranı esas al.' },
+  mahkeme: { h: 'Yargıçların oylaması', b: 'Yalnızca yargıçlar oy verir', p: 'Her soru ayrı oylanır. Avukatlar bu sırada salonda bulunmaz ya da dinler.', note: 'Eşitlikte ICJ’de başkanın oyu belirler. ABD Yüksek Mahkemesi’nde alt mahkemenin kararı geçerli kalır.' },
+}
+/** Ülke yerine kişilerin oy verdiği komiteler */
+function SpecialVote({ sp }: { sp: Special }) {
+  const { notes } = useNotes(), side = [...stances(notes).values()], [kind, setKind] = useState<SenateVote>('yasa'), v = voteCopy[sp], kinds = sp === 'senato' ? senateKinds : sp === 'temsil' ? houseKinds : null
+  const [yes, setYes] = useState(side.filter(x => x === 'evet').length), [no, setNo] = useState(side.filter(x => x === 'hayir').length), r = shareResult(yes, no, kinds ? kind : 'yasa')
   const step = (label: string, v: number, set: (n: number) => void) => <div className="stepper"><span>{label}</span><button aria-label={`${tr(label)} −1`} disabled={!v} onClick={() => set(v - 1)}>−</button><output>{v}</output><button aria-label={`${tr(label)} +1`} onClick={() => set(v + 1)}>+</button></div>
-  return <><h2>{sp === 'senato' ? 'Neye oy veriliyor?' : sp === 'kriz' ? 'Directive oylaması' : 'Senato oylaması'}</h2>{sp === 'senato' && <Tabs value={kind} onChange={setKind} options={senateKinds} />}
-    <div className="verdict"><b>{sp === 'senato' ? 'Yea ya da nay' : sp === 'kriz' ? 'Kişisel ve ortak directive oylanmaz' : 'Desteklediğin tarafa geç'}</b><p>{sp === 'senato' ? 'Yea evet, nay hayır demektir.' : sp === 'kriz' ? 'Yalnızca komite directive’i oylanır. Bazı konferanslar çoğunluğu yeterli bulur, bazıları herkesin kabul etmesini bekler. Başkana sor.' : 'Komiten plaka kaldırarak oyluyorsa başkanı izle. Tribün veto edebilir.'}</p></div>
-    <h3>Geçer mi?</h3>{step('Evet', yes, setYes)}{step('Hayır', no, setNo)}
+  return <><h2>{v.h}</h2>{kinds && <Tabs value={kind} onChange={setKind} options={kinds} />}
+    <div className="verdict"><b>{v.b}</b><p>{v.p}</p></div>
+    <h3>{sp === 'mahkeme' ? 'Çoğunluk ne diyor?' : 'Geçer mi?'}</h3>{step('Evet', yes, setYes)}{step('Hayır', no, setNo)}
     <div role="status"><p className="say">{r.pass ? 'Yeterli oy var' : 'Şu an geçmez'}</p><p>{yes + no === 0 ? 'Oyları gir, gereken sayıyı hesaplayalım.' : `Verilen ${yes + no} oydan en az ${r.need} evet gerekir.`} {sp === 'senato' && kind === 'yasa' && yes === no && yes > 0 && 'Eşitlikte başkan yardımcısı belirler. Komitende bu rol kimde, sor.'}</p></div>
-    {sp === 'senato' && <p><small>Oranlar gerçek Senato’nun çoğunluklarından alındı: 60/100, yarıdan fazla ve üçte iki. Konferansın başka bir oran kullanıyorsa onu esas al.</small></p>}
+    {v.note && <p><small>{v.note}</small></p>}
     {sp === 'kriz' && no > 0 && <p>Hayır diyenlere neyin değişmesi gerektiğini sor. Küçük bir düzeltme oybirliği getirebilir.</p>}</>
 }
 

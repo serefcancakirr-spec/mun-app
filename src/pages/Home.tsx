@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { committees } from '../data/committees'
+import { committeeFacts } from '../data/committeeFacts'
+import { committeeOptions, committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { topicHref } from '../data/depth'
 import { guides } from '../data/guides'
@@ -10,7 +11,7 @@ import { earned } from '../data/badges'
 import { DailyCard } from './Daily'
 import { today } from '../lib/path'
 import { makeStudy } from '../lib/study'
-import { getLang } from '../i18n'
+import { getLang, t as tr } from '../i18n'
 import { giveFile, isNative } from '../lib/native'
 import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
@@ -32,7 +33,7 @@ const checklist: [string, string][] = [
 /** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
 const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
-  ['ogren/kriz', 'Senatoda ya da kriz komitesindeyim', 'Karakterini, directive’i, tasarıyı ve oylamayı öğren'],
+  ['komiteler', 'Komitemin ne olduğunu bilmiyorum', 'WTO, PCC, Temsilciler Meclisi, ICJ ve diğerleri'],
   ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
   ['salon', 'Oturumda ne diyeceğimi bilmiyorum', 'İhtiyacına dokun, cümle büyük harflerle çıksın'],
@@ -60,8 +61,8 @@ export const CountryField = ({ value, onChange }: { value: string; onChange: (v:
 export function WhoFields({ c, set }: { c: Draft; set: (p: Partial<Draft>) => void }) {
   const topic = topics.findIndex(t => t.tr === c.topic), sp = specialOf(c.committee)
   const pick = (committee: string) => { const next = specialOf(committee); set({ committee, ...(next !== sp && { country: '', topic: next ? '' : topics[0].tr, keywords: next ? '' : topics[0].keywords[0] }) }) }
-  return <><Select label="Komite" value={c.committee} onChange={pick} options={committees.map(x => [x.id, x.name])} />
-    {sp ? <><Text label="Karakterin" hint={roleHints[sp]} required value={c.country} onChange={country => set({ country })} /><Text label="Konu ya da olay" value={c.topic} onChange={t => set({ topic: t })} /></>
+  return <><Select label="Komite" value={c.committee} onChange={pick} options={committeeOptions()} /><p className="hint">{committeeFacts[c.committee]?.who} <a href={'#komiteler/' + c.committee.toLowerCase()}>Bu komite nedir?</a></p>
+    {sp ? <><Text label={sp === 'mahkeme' ? 'Rolün' : 'Karakterin'} hint={roleHints[sp]} required value={c.country} onChange={country => set({ country })} /><Text label="Konu ya da olay" value={c.topic} onChange={t => set({ topic: t })} /></>
       : <><CountryField value={c.country} onChange={country => set({ country })} />
         <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; set(t ? { topic: t.tr, keywords: t.keywords[0] } : { topic: '', keywords: '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
         {topic < 0 && <Text label="Konunun adı" value={c.topic} onChange={t => set({ topic: t })} />}</>}
@@ -144,7 +145,7 @@ export function Home() {
 
     <section className="home"><h2>{specialOf(c?.committee) ? 'Karakterim ve konum' : 'Ülkem ve konum'}</h2>
       {!c ? <><p>Ülkeni ve konunu seçersen aramalar ve yazma sayfaları sana göre hazırlanır. Bilmiyorsan boş bırak, dersler ve rehberler yine çalışır.</p><NewConference /></> : <>
-        <div className="mine"><div className="placard"><p>{c.name}</p><h3>{c.country}</h3><p>{[com, c.topic].filter(Boolean).join(', ')}</p></div>
+        <div className="mine"><div className="placard"><p>{c.name}</p><h3>{c.country}</h3><p>{[com, c.topic].filter(Boolean).map(x => tr(x)).join(', ')}</p></div>
           <div>{g ? <><h3>Konu kısaca</h3><p>{g.summary}</p><a href={topicHref(c.topic)}>Rehberin tamamını oku</a></> : <><h3>Konu kısaca</h3><p>Bu konu için hazır rehber yok. Araştır sayfasındaki ilk soruyla başla.</p><a href="#arastir">Araştırmaya başla</a></>}</div></div>
         <div className="cols">{g && <div><h3>Temel kelimeler</h3><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></div>}
           <div><h3>Notlarım</h3>{c.notes.length ? <>{c.notes.slice(-3).reverse().map(n => <div className="note" key={n.id}><b>{n.title}</b><p>{n.claim}</p></div>)}<a href="#arastir">{c.notes.length > 3 ? `${c.notes.length} notun hepsini gör` : 'Not eklemeye devam et'}</a></> : <p>Henüz not yok. <a href="#arastir">İlk notunu al</a>, burada görünsün.</p>}</div></div>

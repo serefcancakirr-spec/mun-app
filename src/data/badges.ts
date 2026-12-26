@@ -24,7 +24,7 @@ export const badges: Badge[] = [
   { id: 'ilk-ders', group: 'ogren', title: 'İlk adım', how: 'Bir dersi tamamla.', href: '#ogren', need: 1, have: d => learned(d, lessons.map(l => l.id)) },
   { id: 'temel', group: 'ogren', title: 'Temeli sağlam', how: 'Yedi temel dersi tamamla.', href: '#ogren', need: base.length, have: d => learned(d, base) },
   { id: 'usul', group: 'ogren', title: 'Usul bilen', how: 'Harvard ya da THIMUN usulünün üç dersini tamamla.', href: '#ogren', need: 3, have: d => Math.max(learned(d, rules('hmun')), learned(d, rules('thimun'))) },
-  { id: 'ozel', group: 'ogren', title: 'Özel görev', how: 'Senato ve kriz derslerinden ikisini tamamla.', href: '#ogren/kriz', need: 2, have: d => learned(d, lessons.filter(l => l.special).map(l => l.id)) },
+  { id: 'ozel', group: 'ogren', title: 'Özel görev', how: 'Özel komite derslerinden ikisini tamamla.', href: '#ogren/kriz', need: 2, have: d => learned(d, lessons.filter(l => l.special).map(l => l.id)) },
   { id: 'merakli', group: 'ogren', title: 'Meraklı', how: 'Üç konu rehberini okuyup “Okudum” de.', href: '#konular', need: 3, have: d => list(d.read).length },
   { id: 'ilk-kaynak', group: 'yaz', title: 'Kaynak avcısı', how: 'İlk araştırma notunu kaydet.', href: '#arastir', need: 1, have: d => best(d, c => c.notes.length) },
   { id: 'arastirmaci', group: 'yaz', title: 'Araştırmacı', how: 'Altı araştırma sorusunun hepsi için not al.', href: '#arastir', need: questions.length, have: d => best(d, c => new Set(c.notes.map(n => n.q)).size) },

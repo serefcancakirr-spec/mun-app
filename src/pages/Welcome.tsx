@@ -53,7 +53,7 @@ export function Welcome() {
       <Text label="Konferansın ilk günü" type="date" min={dayKey()} value={date} onChange={setDate} />
       <div className="row"><button className="main" disabled={left === null || left < 0}>Devam et</button><button type="button" onClick={() => { setDate(''); setEnd(''); next() }}>Henüz belli değil</button></div></> })}</form>}
     {step === 2 && <form onSubmit={e => { e.preventDefault(); finish(date, end, level, true) }}>{Step({ title: 'Kimi temsil ediyorsun?', children: <>
-      <div className="plate"><Bag look={3} sign={c.country.trim() ? plateOf(c.country) : '?'} /><p>Önce komiteni seç. Senato ya da kriz komitesindeysen ülke yerine karakterini sorarız.</p></div>
+      <div className="plate"><Bag look={3} sign={c.country.trim() ? plateOf(c.country) : '?'} /><p>Önce komiteni seç. Senato, meclis, mahkeme ya da kriz komitesindeysen ülke yerine karakterini sorarız.</p></div>
       <div className="grid2"><WhoFields c={c} set={p => setC({ ...c, ...p })} />
         <Select label="Kurallar (bilmiyorsan böyle bırak)" value={c.ruleset ?? defaultRuleset} onChange={v => setC({ ...c, ruleset: v as RulesetId })} options={rulesetOptions} /></div>
       <div className="row"><button className="main">{began ? 'Başla' : 'Planımı göster'}</button>{!(inv && data.conferences.length) && <button type="button" onClick={() => finish(date, end)}>{began ? 'Şimdilik geç' : 'Daha belli değil, planı göster'}</button>}</div></> })}</form>}

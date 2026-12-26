@@ -1,5 +1,6 @@
 import type { Detail } from './details'
 import type { Lesson } from './lessons'
+import { moreDetails, moreLessons } from './moreLessons'
 
 const munbu: [string, string] = ['MUNBU 2026 Rules of Procedure, 54. madde', 'https://munbu.bilkent.edu.tr/wp-content/uploads/2026/01/MUNBU26_ROP.pdf']
 const bmun: [string, string] = ['Berkeley MUN, US Senate Procedure Guide', 'https://static1.squarespace.com/static/570188467da24f6f704584be/t/63265b5725fedb7e44c4ac31/1663458135479/Senate+Procedure+Guide.pdf']
@@ -7,7 +8,7 @@ const senate: [string, string] = ['ABD Senatosu, yetkiler ve usul', 'https://www
 const rome: [string, string] = ['Vikipedi, Senate of the Roman Republic (başlangıç için)', 'https://en.wikipedia.org/wiki/Senate_of_the_Roman_Republic']
 
 /** Senato ve kriz komitelerinin dersleri. Usul derslerinden ayrı durur, herkesin ders sayısına katılmaz. */
-export const specialLessons: Lesson[] = [
+const first: Lesson[] = [
   {
     id: 'kriz', special: 'kriz', title: 'Kriz komitesi nasıl işler?', goal: 'Kriz komitesinde ne yapacağını ve haberlerin nereden geldiğini bileceksin.', sources: [munbu],
     body: [
@@ -105,7 +106,11 @@ export const specialLessons: Lesson[] = [
   },
 ]
 
+const order = ['kriz', 'directive', 'cesit', 'senato', 'tasari', 'temsil', 'roma', 'mahkeme', 'dilekce', 'uzlasi']
+export const specialLessons: Lesson[] = [...first, ...moreLessons].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+
 export const specialDetails: Record<string, Detail> = {
+  ...moreDetails,
   kriz: {
     why: 'Bildiğin komite düzeni burada değişir. Ne beklediğini bilirsen ilk haber geldiğinde donup kalmazsın.',
     heads: ['Kimi temsil edersin?', 'Haberler nasıl gelir?', 'Backroom kim?', 'Ne yazılır?', 'JCC ne demek?'],

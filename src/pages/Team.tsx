@@ -2,7 +2,7 @@ import { rightAnswer } from '../data/drills'
 import { tracks } from '../data/lessons'
 import type { Member, Study } from '../lib/types'
 import { useState } from 'react'
-import { committees } from '../data/committees'
+import { committeeOptions, committees } from '../data/committees'
 import { decodeProgress, formatDate, mergeMember, uid } from '../lib/logic'
 import { badgeGroups, badges } from '../data/badges'
 import { BadgeIcon } from './Daily'
@@ -65,7 +65,7 @@ export function TeamPage() {
   return <><h1>Takım</h1><p className="lead">{team.length ? `${team.length} öğrenci. ${behind.length ? `${behind.length} tanesine araştırma ya da yazmada destek gerekebilir.` : ''}` : 'Danışmanlar için: kim hangi ülkede, kime nerede destek gerekiyor?'}</p>
     <InviteLink />
     <div className="cols"><section className="panel"><h2>İlerleme kodlarını al</h2><p>Destek isteyen öğrenci kodunu Bugün sayfasından kopyalayıp sana gönderir. Birkaç kodu birlikte yapıştırabilirsin.</p><Area label="Kodlar" rows={4} value={code} onChange={setCode} /><div className="row"><button className="main" disabled={!code.trim()} onClick={importAll}>İçeri al</button></div></section>
-      <form className="panel" onSubmit={e => { e.preventDefault(); if (team.some(t => t.name.toLocaleLowerCase('tr') === m.name.trim().toLocaleLowerCase('tr'))) return say('Bu adla bir öğrenci zaten var.'); update(d => ({ ...d, team: [...d.team, { ...m, name: m.name.trim(), id: uid() }] })); setM({ ...blank, committee: m.committee }) }}><h2>Öğrenci ekle</h2><Text label="Adı" required value={m.name} onChange={name => setM({ ...m, name })} /><Text label="Ülkesi" value={m.country} onChange={country => setM({ ...m, country })} /><Select label="Komitesi" value={m.committee} onChange={committee => setM({ ...m, committee })} options={committees.map(c => [c.short, c.name])} /><div className="row"><button className="main" disabled={!m.name.trim()}>Ekle</button></div></form></div>
+      <form className="panel" onSubmit={e => { e.preventDefault(); if (team.some(t => t.name.toLocaleLowerCase('tr') === m.name.trim().toLocaleLowerCase('tr'))) return say('Bu adla bir öğrenci zaten var.'); update(d => ({ ...d, team: [...d.team, { ...m, name: m.name.trim(), id: uid() }] })); setM({ ...blank, committee: m.committee }) }}><h2>Öğrenci ekle</h2><Text label="Adı" required value={m.name} onChange={name => setM({ ...m, name })} /><Text label="Ülkesi" value={m.country} onChange={country => setM({ ...m, country })} /><Select label="Komitesi" value={m.committee} onChange={committee => setM({ ...m, committee })} options={committeeOptions('short')} /><div className="row"><button className="main" disabled={!m.name.trim()}>Ekle</button></div></form></div>
     {gaps.students > 0 && <section><h2>Derste neye odaklanmalı?</h2><p>{gaps.students} öğrencinin ders ve alıştırma sonucuna göre.</p><div className="cols">
       <div><h3>En çok zorlanılan durumlar</h3>{gaps.drills.length ? <dl className="list">{gaps.drills.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.now} {x.ask}</dt><dd><b>Doğrusu:</b> {rightAnswer(x)} {x.why}</dd><dd>{names.length} öğrenci: {who(names)}</dd></div>)}</dl> : <p>Yanlış yok ya da henüz alıştırma çözülmedi.</p>}</div>
       <div><h3>En çok eksik kalan dersler</h3>{gaps.lessons.length ? <dl className="list">{gaps.lessons.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.title}</dt><dd>{names.length} öğrenci bitirmedi: {who(names)}</dd></div>)}</dl> : <p>Herkes bütün dersleri bitirdi.</p>}</div></div></section>}

@@ -10,7 +10,7 @@ import { both } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Data } from '../lib/types'
 import { Says } from '../art'
-import { Flips, OrderFix, SenateFloor, Steps, Veto } from '../play'
+import { Flips, OrderFix, SenateFloor, HouseFloor, ConsensusFloor, Steps, Veto } from '../play'
 import { Tabs, Text } from '../ui'
 
 const href = (l: Lesson) => `#ogren/${l.id}`
@@ -56,7 +56,7 @@ function Overview() {
       : <section className="today"><h2>Bütün dersleri bitirdin</h2><p>Şimdi oturumda karşına çıkacak durumlarla pratik yap.</p><a href="#alistirma">Pratik yap</a></section>}
     {stages.map((s, i) => <section className="stage" key={s.title}><div><h2>{i + 1}. {s.title}</h2><p>{s.about}</p>{!s.ids && <Tabs value={track} onChange={t => update(d => ({ ...d, track: t }))} options={tracks} />}</div>
       <ul className="lessons">{list.filter(l => s.ids ? s.ids.includes(l.id) : l.ruleset).map(row)}</ul></section>)}
-    <section className="stage" id="ozel"><div><h2>Senato ve kriz komiteleri</h2><p>Ülke yerine bir kişiyi temsil ediyorsan buradan başla. Bu komitelerde değilsen atlayabilirsin.</p></div><ul className="lessons">{specialLessons.map(row)}</ul></section>
+    <section className="stage" id="ozel"><div><h2>Özel komiteler</h2><p>Kriz, meclis, senato, mahkeme ya da WTO gibi bir komitedeysen buradan başla. Değilsen atlayabilirsin. <a href="#komiteler">Komiteni bul</a></p></div><ul className="lessons">{specialLessons.map(row)}</ul></section>
     <Ask list={list} /></>
 }
 
@@ -70,7 +70,7 @@ function LessonPage({ l }: { l: Lesson }) {
   })
   const tip = (n: number) => d.recap[n] && <Says><p>{d.recap[n]}</p></Says>
   const parts = [
-    { name: 'Konu', el: <><p><b>Neden gerekli?</b> {d.why}</p><div className="talks">{l.body.map((p, n) => <section key={p}><h2>{d.heads[n]}</h2><p>{p}</p></section>)}</div>{l.id === 'komite' && <Veto />}{l.id === 'directive' && <OrderFix />}{l.id === 'tasari' && <SenateFloor />}{tip(0)}</> },
+    { name: 'Konu', el: <><p><b>Neden gerekli?</b> {d.why}</p><div className="talks">{l.body.map((p, n) => <section key={p}><h2>{d.heads[n]}</h2><p>{p}</p></section>)}</div>{l.id === 'komite' && <Veto />}{l.id === 'directive' && <OrderFix />}{l.id === 'tasari' && <SenateFloor />}{l.id === 'temsil' && <HouseFloor />}{l.id === 'uzlasi' && <ConsensusFloor />}{tip(0)}</> },
     { name: 'Adımlar', el: <><section><h2>{d.steps.title}</h2><ol className="how">{d.steps.items.map(x => <li key={x}>{x}</li>)}</ol></section>{tip(1)}</> },
     { name: 'Örnek', el: <><section className="example"><h2>{l.example.title}</h2><ul lang={l.example.en ? 'en' : undefined}>{l.example.lines.map(x => <li key={x}>{x}</li>)}</ul><p>{l.example.note}</p></section>
       {l.id === 'oylama' && <a className="invite" href="#sohbet"><b>Sıra sende: bir gruba gir</b><span>Mesajlaşır gibi iki ülkeyi ikna et</span></a>}
@@ -85,7 +85,7 @@ function LessonPage({ l }: { l: Lesson }) {
   return <article className="lesson" id="ders"><p className="up"><a href="#ogren">Bütün dersler</a><span>{`Ders ${i + 1} / ${list.length}. Yaklaşık ${minutes(l)} dakika.`}</span></p><h1>{l.title}</h1><p className="goal">{l.goal}</p>
     <Steps parts={parts} end={<div className="panel"><h2>Şimdi uygula</h2><p>{l.todo.text}</p><p><a href={l.todo.href}>{l.todo.link}</a></p><p><b>Bu konuda pratik yap:</b> {sets.filter(s => s.lessons.includes(l.id)).map((s, n) => <span key={s.id}>{n > 0 && ', '}<a href={`#alistirma/${s.id}`}>{s.title}</a></span>)}</p>{forLesson[l.id] && <p><b>Daha ayrıntılı oku:</b> {forLesson[l.id].map((h, n) => <span key={h}>{n > 0 && ', '}<a href={`#rehber/${h}`}>{handbooks.find(x => x.id === h)!.title}</a></span>)}</p>}
       <div className="row">{done ? <><span className="ok">✓ Bu dersi tamamladın</span><button onClick={() => update(x => ({ ...x, learned: x.learned.filter(y => y !== l.id) }))}>İşareti kaldır</button></> : <button className="main" onClick={() => update(x => ({ ...x, learned: [...x.learned.filter(y => y !== l.id), l.id] }))}>Anladım, tamamlandı say</button>}</div>{l.sources && <p><small><b>Kaynaklar:</b> {l.sources.map(([n, u], i) => <span key={u}>{i > 0 && ', '}<a href={u} target="_blank" rel="noopener noreferrer">{n}</a></span>)}. Konferansının kendi kılavuzu farklıysa o geçerlidir.</small></p>}</div>} />
-    <div className="row turn">{prev && <a href={href(prev)}>Önceki: {prev.title}</a>}{next ? <a href={href(next)}>Sonraki: {next.title}</a> : <a href={l.special ? '#alistirma/ozel' : '#alistirma'}>{l.special ? 'Sonraki: senato ve kriz alıştırması' : 'Sonraki: oturum alıştırması'}</a>}</div></article>
+    <div className="row turn">{prev && <a href={href(prev)}>Önceki: {prev.title}</a>}{next ? <a href={href(next)}>Sonraki: {next.title}</a> : <a href={l.special ? '#alistirma/ozel' : '#alistirma'}>{l.special ? 'Sonraki: özel komite alıştırması' : 'Sonraki: oturum alıştırması'}</a>}</div></article>
 }
 
 export function Learn() {

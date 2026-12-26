@@ -7,6 +7,27 @@ import { senateResult, type SenateVote } from './lib/special'
 import { useStore } from './lib/store'
 import { Bag, byCode, Icon, plateOf } from './art'
 
+const houseKinds: [string, number, string][] = [['Olağan yasa', 218, 'Bütün üyeler oy verirse yarıdan fazlası 218 eder.'], ['Hızlı yol', 290, 'Suspension of the rules üçte iki ister. Bu yolda genel kurulda değişiklik önerilemez.'], ['Vetoyu aş', 290, 'Temsilciler Meclisi’nde üçte iki gerekir. Senato’nun da aynı orana ulaşması gerekir.']]
+/** 435 üyeli mecliste aynı oyun farklı yollarda farklı sonuç vermesi */
+export function HouseFloor() {
+  const [i, setI] = useState(0), [yes, setYes] = useState(236), [, need, note] = houseKinds[i], pass = yes >= need
+  return <section className="play sun"><h2>Dene: hangi yol?</h2><p>435 üye oy veriyor. Çubuğu kaydır, sonra yolu değiştir.</p>
+    <div className="tabs">{houseKinds.map(([n], k) => <button key={n} aria-pressed={k === i} onClick={() => setI(k)}>{n}</button>)}</div>
+    <div className="benches" aria-hidden="true">{Array.from({ length: 87 }, (_, k) => <i key={k} className={(k + 1) * 5 <= yes ? 'yea' : ''} />)}</div>
+    <label className="slide"><span>Evet diyen üye</span><output>{yes}</output><input type="range" min="150" max="340" value={yes} onChange={e => setYes(+e.target.value)} /></label>
+    <div className={'verdict2 ' + (pass ? 'pass' : 'fail')} role="status"><b>{pass ? 'Kabul edildi' : 'Yetmedi'}</b><p>{pass ? `${yes} evet var, en az ${need} gerekiyordu.` : `${yes} evet var, ${need - yes} oy daha gerekiyor.`}</p></div><p>{note}</p></section>
+}
+
+const fixes: [string, string][] = [['Fiili yumuşat', 'Balıkçı ülke hâlâ endişeli: “Küçük balıkçılarımız ne olacak?”'], ['Süre ver', 'İki ülke rahatladı. Balıkçı ülke küçük tekneleri soruyor.'], ['İstisna ekle', 'Balıkçı ülke itirazını geri çekti.']]
+/** Uzlaşıda oy sayılmaz, itiraz çözülür. */
+export function ConsensusFloor() {
+  const [on, setOn] = useState<number[]>([]), has = (i: number) => on.includes(i), last = on[on.length - 1], ok = has(2), weak = on.length === 3
+  return <section className="play night"><h2>Dene: itirazı çöz</h2><p>Otuz ülke metni kabul ediyor, balıkçılıkla geçinen bir ülke itiraz ediyor. Hangi değişiklik işe yarar?</p>
+    <div className="cmd" lang="en"><p>{`${has(0) ? 'Members should end' : 'Members shall end'} fishing subsidies ${has(1) ? 'by 2029' : 'by 2027'}${has(2) ? ', except for small fishing boats' : ''}.`}</p></div>
+    <div className="row">{fixes.map(([n], i) => <button key={n} aria-pressed={has(i)} onClick={() => setOn(has(i) ? on.filter(x => x !== i) : [...on, i])}>{n}</button>)}</div>
+    <div className={'verdict2 ' + (ok ? 'pass' : 'fail')} role="status"><b>{ok ? 'İtiraz kalmadı' : 'Uzlaşı yok'}</b><p>{weak ? 'Herkes kabul etti, ama metin çok zayıfladı. Bir değişikliği geri alıp yeniden dene.' : ok ? fixes[2][1] : on.length ? fixes[last][1] : 'Balıkçı ülke: “Bu metni kabul edemeyiz.” Otuz evet yetmiyor.'}</p></div></section>
+}
+
 /** Uzun sayfayı kısa duraklara böler. Üstteki çubuktan istenen durağa geçilir. */
 export function Steps({ parts, end }: { parts: { name: string; el: ReactNode }[]; end?: ReactNode }) {
   const [at, setAt] = useState(0), head = useRef<HTMLDivElement>(null)

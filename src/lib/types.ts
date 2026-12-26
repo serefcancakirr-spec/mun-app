@@ -17,9 +17,13 @@ export interface Conference {
   orders?: Order[]
   /** Senatoda yazılan tasarı */
   bill?: Bill
+  /** Mahkeme komitesinde yazılan metin */
+  brief?: Brief
 }
 export interface Order { id: string; kind: 'kisisel' | 'ortak' | 'komite' | 'not' | 'mesaj' | 'basin'; title: string; /** Diğer imzalar */ from: string; /** Uygulayan ya da mesajın gittiği yer */ who: string; what: string; how: string; when: string; goal: string; backup: string }
 export interface Bill { title: string; purpose: string; sponsors: string; findings: string[]; sections: { id: string; head: string; text: string }[]; money: string; start: string }
+/** Memorial ya da yargıç görüşü */
+export interface Brief { role: 'davaci' | 'savunma' | 'yargic'; title: string; facts: string[]; issues: { id: string; q: string; rule: string; apply: string; end: string }[]; counter: string; relief: string }
 export type Presence = 'absent' | 'present' | 'voting'
 export interface Seat { name: string; status: Presence; spoken: number; /** Konuşmacıya sorduğu sorular */ asked?: number; /** Verdiği öneriler */ moved?: number }
 export interface Motion { id: string; type: string; by: string; detail: string; /** dakika */ mins?: number; /** saniye */ each?: number }
