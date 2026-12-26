@@ -62,13 +62,13 @@ export function makeReport(c: Conference, total: number): Report {
 const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)))
 const unb64 = (s: string) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)))
 
-/** Öğrencinin danışmanına yolladığı ilerleme kodu. Not ve metin içeriği taşımaz: sayılar, biten dersler ve alıştırma sonuçları. */
-export const encodeProgress = (name: string, c: Conference, committee: string, total: number, study?: Study) =>
-  'MUN1.' + b64(JSON.stringify({ name, country: c.country, committee, report: { ...makeReport(c, total), study } }))
+/** Öğrencinin danışmanına yolladığı ilerleme kodu. Not ve metin içeriği taşımaz: sayılar, biten dersler, alıştırma sonuçları ve rozetler. */
+export const encodeProgress = (name: string, c: Conference, committee: string, total: number, study?: Study, badges?: string[]) =>
+  'MUN1.' + b64(JSON.stringify({ name, country: c.country, committee, report: { ...makeReport(c, total), study, badges } }))
+const ids = (a: unknown[]) => a.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,20}$/.test(i)).slice(0, 200)
 function readStudy(s: unknown): Study | undefined {
   const x = s as Study | undefined
   if (!x || (x.track !== 'hmun' && x.track !== 'thimun') || ![x.learned, x.right, x.wrong].every(Array.isArray)) return undefined
-  const ids = (a: unknown[]) => a.filter((i): i is string => typeof i === 'string' && /^[a-z0-9-]{1,20}$/.test(i)).slice(0, 200)
   return { track: x.track, learned: ids(x.learned), right: ids(x.right), wrong: ids(x.wrong) }
 }
 export function decodeProgress(code: string): Omit<Member, 'id'> | null {
@@ -79,7 +79,7 @@ export function decodeProgress(code: string): Omit<Member, 'id'> | null {
     if (![v.name, v.country, v.committee, v.report.at].every(x => typeof x === 'string') || !v.name.trim() || isNaN(Date.parse(v.report.at))) return null
     if (!nums.every(k => Number.isFinite(v.report[k]) && v.report[k] >= 0)) return null
     const report = Object.fromEntries(nums.map(k => [k, v.report[k]])) as Omit<Report, 'at'>
-    return { name: v.name.trim().slice(0, 80), country: v.country.slice(0, 80), committee: v.committee.slice(0, 80), report: { ...report, at: v.report.at, study: readStudy(v.report.study) } }
+    return { name: v.name.trim().slice(0, 80), country: v.country.slice(0, 80), committee: v.committee.slice(0, 80), report: { ...report, at: v.report.at, study: readStudy(v.report.study), badges: Array.isArray(v.report.badges) ? ids(v.report.badges) : undefined } }
   } catch { return null }
 }
 export function mergeMember(team: Member[], m: Omit<Member, 'id'>): Member[] {

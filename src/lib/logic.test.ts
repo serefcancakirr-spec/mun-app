@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { dailyTask, dayNumber, turn, weekOf } from './daily'
 import { badges, newBadges } from '../data/badges'
+import { motion, motionKinds } from './motion'
+import { classBadges, memberBadges } from './study'
+import { forLesson, handbooks } from '../data/handbook'
+import { paperSamples, speechSamples } from '../data/samples'
 import * as game from './game'
 import * as kriz from './crisis'
 import { crises } from '../data/crisis'
@@ -13,7 +17,7 @@ import { guides } from '../data/guides'
 import { topics } from '../data/topics'
 import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
-import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds } from './logic'
+import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
 import type { Conference } from './types'
@@ -115,6 +119,25 @@ describe('veri', () => {
     const full = { ...emptyData, learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
       conferences: [{ ...conf, notes: Array.from({ length: 6 }, (_, q) => ({ ...conf.notes[0], q })), paper: ['a '.repeat(150), '', '', ''], speech: 'a '.repeat(60), resolution: { ...conf.resolution, clauses: Array(4).fill(conf.resolution.clauses[0]) } }] }
     expect(newBadges(full as never)).toHaveLength(badges.length)
+  })
+  it('rozetler koda girer, eski kodlar da okunur', () => {
+    const m = { ...decodeProgress(encodeProgress('Ali', conf, 'X', 9, undefined, ['ilk-ders', 'yok', '<b>', 5 as never]))!, id: '1' }, old = { ...decodeProgress(encodeProgress('Eda', conf, 'X', 9))!, id: '2' }
+    expect(memberBadges(m)!.map(b => b.id)).toEqual(['ilk-ders']); expect(memberBadges(old)).toBeUndefined()
+    const c = classBadges([m, old]); expect(c.students).toBe(1); expect(c.list[0].names).toEqual(['Ali']); expect(c.list[1].names).toEqual([])
+  })
+  it('rehberler: bağlantılar var, örnekler süreye ve sayfaya sığar', () => {
+    const ids = handbooks.map(h => h.id), links = handbooks.flatMap(h => h.next.map(n => n[0]))
+    for (const l of links.filter(l => l.startsWith('#rehber/'))) expect(ids).toContain(l.split('/')[1])
+    for (const [l, h] of Object.entries(forLesson)) { expect(lessons.some(x => x.id === l)).toBe(true); h.forEach(x => expect(ids).toContain(x)) }
+    for (const s of speechSamples) expect(speechSeconds(s.lines.map(l => l[1]).join(' ')), s.id).toBeLessThanOrEqual(60)
+    for (const s of paperSamples) expect(words(s.parts.map(x => x.en).join(' ')), s.id).toBeLessThanOrEqual(500)
+    for (const h of handbooks) for (const t of ['hmun', 'thimun']) { const list = h.sections.filter(s => !s.track || s.track === t).map(s => s.h); expect(list.length).toBeGreaterThan(0); expect(new Set(list).size).toBe(list.length) }
+  })
+  it('motion cümleleri', () => {
+    const x = { country: 'Kenya', topic: 'funding', total: 10, each: 45 }
+    expect(motion('mod', x).say).toBe('Kenya motions for a 10-minute moderated caucus with a 45-second speaking time on funding.'); expect(motion('mod', x).tips.join(' ')).toMatch(/13 ülke.*bölünmüyor/)
+    expect(motion('mod', { ...x, each: 60 }).tips.join(' ')).not.toMatch(/bölünmüyor/); expect(motion('extend', { ...x, total: 5 }).say).toContain('2 minutes and 30 seconds'); expect(motion('extend', x).say).toContain('5 minutes.')
+    for (const [k] of motionKinds) expect(motion(k, x).say).toMatch(/^Kenya motions .*\.$/)
   })
   it('krizler: iyi kararlar kurtarır, süreyi kaçırmak kurulu dağıtır', () => {
     for (const c of crises) {

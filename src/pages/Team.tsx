@@ -1,10 +1,12 @@
 import { rightAnswer } from '../data/drills'
 import { tracks } from '../data/lessons'
-import type { Study } from '../lib/types'
+import type { Member, Study } from '../lib/types'
 import { useState } from 'react'
 import { committees } from '../data/committees'
 import { decodeProgress, formatDate, mergeMember, uid } from '../lib/logic'
-import { classGaps, studyDetail } from '../lib/study'
+import { badgeGroups, badges } from '../data/badges'
+import { BadgeIcon } from './Daily'
+import { classBadges, classGaps, memberBadges, studyDetail } from '../lib/study'
 import { useStore } from '../lib/store'
 import { Area, Copy, Select, Text } from '../ui'
 
@@ -18,6 +20,19 @@ function StudyDetails({ s }: { s: Study }) {
     <h4>Zorlandığı durumlar</h4>{d.wrong.length ? <ul>{d.wrong.map(w => <li key={w.id}>{w.now} {w.ask} <b>Doğrusu:</b> {rightAnswer(w)}</li>)}</ul> : <p>{d.tried ? 'Zorlandığı durum yok.' : 'Alıştırma çözmedi.'}</p>}</details>
 }
 
+function MemberBadges({ m }: { m: Member }) {
+  const got = memberBadges(m)
+  if (!got) return <p>Rozet bilgisi yok. Yeni bir kod isteyebilirsin.</p>
+  return <details><summary>Rozetler: {got.length} / {badges.length}</summary>{got.length ? <ul className="chips">{got.map(b => <li key={b.id}><BadgeIcon g={b.group} />{b.title}</li>)}</ul> : <p>Henüz rozet kazanmadı.</p>}</details>
+}
+function ClassBadges({ team }: { team: Member[] }) {
+  const c = classBadges(team)
+  if (!c.students) return null
+  const total = c.list.reduce((n, x) => n + x.names.length, 0), open = c.list.filter(x => !x.names.length)
+  return <section><h2>Sınıfın rozetleri</h2><p>{c.students} öğrenci toplam {total} rozet kazandı.{open.length > 0 && ` ${open.length} rozeti henüz kimse almadı.`}</p>
+    <details><summary>Hangi rozeti kim aldı?</summary>{badgeGroups.map(([g, t]) => <div key={g}><h3 className="bg">{t}</h3><dl className="list">{c.list.filter(x => x.badge.group === g).map(({ badge, names }) => <div key={badge.id}><dt>{badge.title}: {names.length} / {c.students}</dt><dd>{names.length ? names.join(', ') : `Henüz kimse. ${badge.how}`}</dd></div>)}</dl></div>)}</details></section>
+}
+
 export function TeamPage() {
   const { data, update, remove, say } = useStore()
   const [code, setCode] = useState('')
@@ -25,7 +40,7 @@ export function TeamPage() {
   const [m, setM] = useState(blank)
   const team = data.team
   const behind = team.filter(t => !t.report || t.report.covered < 6 || t.report.paperWords < 150)
-  const summary = team.map(t => `${t.name}, ${t.country}, ${t.committee}: ${t.report ? `araştırma ${t.report.covered}/6, position paper ${t.report.paperWords} kelime, liste ${t.report.done}/${t.report.total}${studyLine(t.report.study)}` : 'ilerleme gelmedi'}`).join('\n')
+  const summary = team.map(t => `${t.name}, ${t.country}, ${t.committee}: ${t.report ? `araştırma ${t.report.covered}/6, position paper ${t.report.paperWords} kelime, liste ${t.report.done}/${t.report.total}${studyLine(t.report.study)}${memberBadges(t) ? `, rozet ${memberBadges(t)!.length}/${badges.length}` : ''}` : 'ilerleme gelmedi'}`).join('\n')
   const gaps = classGaps(team), who = (n: string[]) => (n.length > 4 ? `${n.slice(0, 4).join(', ')} ve ${n.length - 4} kişi daha` : n.join(', '))
   const importAll = () => {
     const found = [...code.matchAll(/MUN1\.[A-Za-z0-9+/=]+/g)].map(x => decodeProgress(x[0])).filter(x => x !== null)
@@ -38,9 +53,10 @@ export function TeamPage() {
     {gaps.students > 0 && <section><h2>Derste neye odaklanmalı?</h2><p>{gaps.students} öğrencinin ders ve alıştırma sonucuna göre.</p><div className="cols">
       <div><h3>En çok zorlanılan durumlar</h3>{gaps.drills.length ? <dl className="list">{gaps.drills.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.now} {x.ask}</dt><dd><b>Doğrusu:</b> {rightAnswer(x)} {x.why}</dd><dd>{names.length} öğrenci: {who(names)}</dd></div>)}</dl> : <p>Yanlış yok ya da henüz alıştırma çözülmedi.</p>}</div>
       <div><h3>En çok eksik kalan dersler</h3>{gaps.lessons.length ? <dl className="list">{gaps.lessons.slice(0, 5).map(({ item: x, names }) => <div key={x.id}><dt>{x.title}</dt><dd>{names.length} öğrenci bitirmedi: {who(names)}</dd></div>)}</dl> : <p>Herkes bütün dersleri bitirdi.</p>}</div></div></section>}
+    <ClassBadges team={team} />
     {team.length > 0 && <h2>Öğrenciler</h2>}
     {team.map(t => <div className="member" key={t.id}><div><h3>{t.name}</h3><small>{[t.country, t.committee].filter(Boolean).join(', ')}</small></div>
-      {t.report ? <div className="bars">{([['Araştırma', t.report.covered / 6, `${t.report.covered}/6`], ['Position paper', t.report.paperWords / 400, `${t.report.paperWords} kelime`], ['Liste', t.report.total ? t.report.done / t.report.total : 0, `${t.report.done}/${t.report.total}`], ...(t.report.study ? studyBars(t.report.study) : [])] as [string, number, string][]).map(([l, v, s]) => <div key={l}><span>{l}</span><i><em style={{ width: `${Math.min(100, v * 100)}%` }} /></i><span>{s}</span></div>)}<small>Son kod: {formatDate(new Date(t.report.at).toLocaleDateString('en-CA'))}{!t.report.study && '. Bu eski bir kod, ders sonuçları için yenisini iste.'}</small>{t.report.study && <StudyDetails s={t.report.study} />}</div> : <p>İlerleme kodu gelmedi.</p>}
+      {t.report ? <div className="bars">{([['Araştırma', t.report.covered / 6, `${t.report.covered}/6`], ['Position paper', t.report.paperWords / 400, `${t.report.paperWords} kelime`], ['Liste', t.report.total ? t.report.done / t.report.total : 0, `${t.report.done}/${t.report.total}`], ...(t.report.study ? studyBars(t.report.study) : [])] as [string, number, string][]).map(([l, v, s]) => <div key={l}><span>{l}</span><i><em style={{ width: `${Math.min(100, v * 100)}%` }} /></i><span>{s}</span></div>)}<small>Son kod: {formatDate(new Date(t.report.at).toLocaleDateString('en-CA'))}{!t.report.study && '. Bu eski bir kod, ders sonuçları için yenisini iste.'}</small>{t.report.study && <StudyDetails s={t.report.study} />}<MemberBadges m={t} /></div> : <p>İlerleme kodu gelmedi.</p>}
       <button onClick={() => remove(`${t.name} silindi.`, d => ({ ...d, team: d.team.filter(x => x.id !== t.id) }))}>Sil</button></div>)}
     {team.length > 0 && <div className="row"><Copy text={summary}>Özeti kopyala</Copy></div>}
     <p>Liste yalnızca bu cihazda durur.</p></>

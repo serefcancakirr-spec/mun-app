@@ -1,3 +1,4 @@
+import { badges } from '../data/badges'
 import { drillsFor, type Drill } from '../data/drills'
 import { lessonsFor, trackOf, type Lesson } from '../data/lessons'
 import type { Data, Member, Study } from './types'
@@ -16,6 +17,12 @@ export function studyDetail(s: Study) {
     wrong: mine.filter(d => s.wrong.includes(d.id)),
   }
 }
+/** Rozet bilgisi gelen öğrencilerde her rozeti kimler kazandı? */
+export function classBadges(team: Member[]) {
+  const known = team.filter(m => m.report?.badges)
+  return { students: known.length, list: badges.map(b => ({ badge: b, names: known.filter(m => m.report!.badges!.includes(b.id)).map(m => m.name) })) }
+}
+export const memberBadges = (m: Member) => m.report?.badges && badges.filter(b => m.report!.badges!.includes(b.id))
 /** Sınıfın ortak eksikleri, en yaygın olan önce. */
 export function classGaps(team: Member[]) {
   const known = team.flatMap(m => (m.report?.study ? [{ name: m.name, ...studyDetail(m.report.study) }] : []))

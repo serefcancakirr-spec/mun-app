@@ -5,6 +5,7 @@ import { guides } from '../data/guides'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid } from '../lib/logic'
+import { earned } from '../data/badges'
 import { DailyCard } from './Daily'
 import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
@@ -25,6 +26,9 @@ const help: [string, string, string][] = [
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
   ['anla', 'İngilizce metni anlamıyorum', 'Diplomatik kalıpların Türkçesi'],
   ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
+  ['rehber/paper', 'İyi bir position paper görmek istiyorum', 'Üç örnek yazı, paragraf paragraf açıklama'],
+  ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
+  ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
   ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
   ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
   ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
@@ -112,9 +116,9 @@ export function Home() {
     {c && <details><summary>Konferans tarihleri ve hazırlık listesi</summary>
       <p>{left === null ? 'Konferans tarihi eklenmedi.' : left > 0 ? `Konferansa ${left} gün kaldı (${formatDate(c.start)}).` : 'Konferans başladı ya da bitti.'} {paper !== null && (c.done.includes('paper') ? 'Position paper gönderildi.' : paper >= 0 ? `Position paper’ın son gününe ${paper} gün kaldı (${formatDate(c.deadline)}).` : 'Position paper günü geçti.')}</p>
       {checklist.map(([id, t]) => <label className="check" key={id}><input type="checkbox" id={'c-' + id} checked={c.done.includes(id)} onChange={e => setConf({ done: e.target.checked ? [...c.done, id] : c.done.filter(x => x !== id) })} />{t}</label>)}</details>}
-    {c && <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri ve alıştırmadaki doğru ve yanlışlarını taşır. Notların ve yazıların gitmez.</p>
+    {c && <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri, alıştırmadaki doğru ve yanlışlarını ve rozetlerini taşır. Notların ve yazıların gitmez.</p>
       <Text label="Adın" value={me} onChange={setMe} />
-      <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done }, com, checklist.length, makeStudy(data, c.ruleset))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div></details>}
+      <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done }, com, checklist.length, makeStudy(data, c.ruleset), earned(data).map(b => b.id))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div></details>}
     <Backup />
   </>
 }

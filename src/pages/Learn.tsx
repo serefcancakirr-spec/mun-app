@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { details } from '../data/details'
+import { forLesson, handbooks } from '../data/handbook'
 import { sets } from '../data/practice'
 import { lessons, lessonsFor, trackOf, tracks, type Lesson, type Question } from '../data/lessons'
 import { fold, readingMinutes } from '../lib/logic'
@@ -71,7 +72,7 @@ function LessonPage({ l }: { l: Lesson }) {
       <section id="ozet"><h2>Kısaca</h2><ul>{d.recap.map(x => <li key={x}>{x}</li>)}</ul></section>
       <section id="dene"><h2>Kendini dene</h2><p>İsteğe bağlı. Öğrendiğini pekiştirmek için, not verilmez.</p>
         {l.questions.map((q, n) => <Quiz key={q.q} n={n + 1} q={q} solved={solved.includes(n)} onRight={() => solve(n)} />)}</section>
-      <div className="panel"><h2>Şimdi uygula</h2><p>{l.todo.text}</p><p><a href={l.todo.href}>{l.todo.link}</a></p><p><b>Bu konuda pratik yap:</b> {sets.filter(s => s.lessons.includes(l.id)).map((s, n) => <span key={s.id}>{n > 0 && ', '}<a href={`#alistirma/${s.id}`}>{s.title}</a></span>)}</p>
+      <div className="panel"><h2>Şimdi uygula</h2><p>{l.todo.text}</p><p><a href={l.todo.href}>{l.todo.link}</a></p><p><b>Bu konuda pratik yap:</b> {sets.filter(s => s.lessons.includes(l.id)).map((s, n) => <span key={s.id}>{n > 0 && ', '}<a href={`#alistirma/${s.id}`}>{s.title}</a></span>)}</p>{forLesson[l.id] && <p><b>Daha ayrıntılı oku:</b> {forLesson[l.id].map((h, n) => <span key={h}>{n > 0 && ', '}<a href={`#rehber/${h}`}>{handbooks.find(x => x.id === h)!.title}</a></span>)}</p>}
         <div className="row">{done ? <><span className="ok">✓ Bu dersi tamamladın</span><button onClick={() => update(x => ({ ...x, learned: x.learned.filter(y => y !== l.id) }))}>İşareti kaldır</button></> : <button className="main" onClick={() => update(x => ({ ...x, learned: [...x.learned.filter(y => y !== l.id), l.id] }))}>Anladım, tamamlandı say</button>}</div></div>
       <div className="row turn">{prev && <a href={href(prev)}>Önceki: {prev.title}</a>}{next ? <a href={href(next)}>Sonraki: {next.title}</a> : <a href="#alistirma">Sonraki: oturum alıştırması</a>}</div>
     </article></div>

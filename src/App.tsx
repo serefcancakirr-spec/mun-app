@@ -6,6 +6,7 @@ import { Practice } from './pages/Practice'
 import { Game } from './pages/Game'
 import { BadgeWatch, Daily } from './pages/Daily'
 import { Topics } from './pages/Topics'
+import { Handbook } from './pages/Handbook'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
 import { Write } from './pages/Write'
@@ -19,6 +20,7 @@ const pages = [
   { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
   { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
   { id: 'oyun', name: 'Oyunlar', el: Game, conf: false },
+  { id: 'rehber', name: 'Yazma ve usul', el: Handbook, conf: false },
   { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
   { id: 'arastir', name: 'Araştır', el: Research, conf: true },
   { id: 'anla', name: 'Metni anla', el: Reader, conf: false },

@@ -84,7 +84,7 @@ export const rulesets: Record<RulesetId, Ruleset> = {
     paper: commonPaper,
     flow: [
       ["Lobbying ve merging", "Delegeler taslaklarını birleştirir, main submitter seçer ve co-submitter toplar. Lahey 2026’da en az 20 co-submitter gerekiyor."],
-      ["Onay", "Taslağı önce başkanlar, sonra Approval Panel inceler. Lahey 2026’da sınır üç sayfa."],
+      ["Onay", "Taslağı önce başkanlar, sonra Approval Panel inceler. Lahey 2026 kılavuzunda sınır üç sayfa, Aralık 2026 delege rehberinde iki A4 sayfası."],
       ["Opening speeches", "Seçilen delegasyonlar en çok bir dakika konuşur."],
       ["Kararın okunması", "Main submitter ana karar maddelerini okur. Başkan open debate süresini söyler."],
       ["Open debate", "Main submitter konuşur, soru alır, sözü başkana ya da başka bir delegasyona bırakır. Sonra lehte ve aleyhte konuşanlar karışık gelir. Lahey 2026’da ilk 20 dakika değişiklik alınmaz."],

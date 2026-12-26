@@ -48,6 +48,7 @@ export function Write() {
   const count = words(c.paper.slice(0, 3).join(' '))
   return <><h1>Yaz</h1>
     <Tabs value={tab} onChange={setTab} options={[['paper', 'Position paper'], ['speech', 'Konuşma'], ['res', 'Karar']]} />
+    <p>{tab === 'paper' ? <><a href="#rehber/paper">Örnek yazılara bak</a> ya da <a href="#rehber/kendin">kendi cümlelerinle yazmayı öğren</a>.</> : tab === 'speech' ? <><a href="#rehber/acilis">Üç örnek konuşmayı incele</a>.</> : <><a href="#ogren/karar">Karar yazma dersini aç</a>.</>}</p>
     {tab === 'paper' && <div className="cols"><section>{rs.paper.map((p, i) => <Area key={p.title} label={p.title} hint={p.hint} value={c.paper[i] ?? ''} onChange={v => setPaper(i, v)} />)}<Area label="Kaynaklar" rows={4} value={c.paper[3] ?? ''} onChange={v => setPaper(3, v)} />
       <p>{count} kelime. Tek satır aralıklı bir sayfa yaklaşık 500 kelimedir.</p><div className="row"><Copy main text={`Committee: ${com?.short}\nTopic: ${c.keywords}\nCountry: ${en}\n\n${c.paper.slice(0, 3).join('\n\n')}\n\nReferences\n${c.paper[3]}`}>Position paper’ı kopyala</Copy></div></section>
       <section><h2>Notların</h2>{c.notes.length ? [...c.notes].sort((a, b) => a.q - b.q).map(n => <div className="note" key={n.id}><small>{questions[n.q]?.short}</small><h3>{n.title}</h3><p>{n.claim}</p></div>) : <p>Henüz not yok. <a href="#arastir">Araştırmaya</a> başlarsan notların burada, yazdığın yerin yanında durur.</p>}</section></div>}
