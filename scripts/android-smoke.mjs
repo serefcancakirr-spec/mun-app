@@ -13,10 +13,14 @@ for (let i = 0; i < 40 && !page; i++) {
   if (!page) await wait(1500)
 }
 if (!page) { ok('WebView açıldı', false); process.exit(1) }
-const ws = new WebSocket(page.webSocketDebuggerUrl), open = new Map()
-let id = 0
-await new Promise((r, j) => { ws.onopen = r; ws.onerror = j })
-ws.onmessage = e => { const m = JSON.parse(e.data); open.get(m.id)?.(m); open.delete(m.id) }
+const open = new Map()
+let id = 0, ws
+const connect = async () => {
+  ws = new WebSocket(page.webSocketDebuggerUrl)
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j })
+  ws.onmessage = e => { const m = JSON.parse(e.data); open.get(m.id)?.(m); open.delete(m.id) }
+}
+await connect()
 const run = expression => new Promise((r, j) => {
   const n = ++id, t = setTimeout(() => j(new Error('zaman aşımı: ' + expression.slice(0, 80))), 20000)
   open.set(n, m => { clearTimeout(t); const x = m.result?.exceptionDetails; if (x) j(new Error(x.exception?.description ?? x.text)); else r(m.result?.result?.value) })
@@ -28,8 +32,6 @@ const day = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10), text =
 
 await step('WebView sürümü', async () => ({ pass: true, more: await run('navigator.userAgent') }))
 await step('ilk açılışta karşılama', () => until(`${text}.includes('Daha önce MUN')`))
-const lit = () => sh(`adb shell dumpsys window windows | grep -c KEEP_SCREEN_ON || true`)
-const first = lit()
 await step('bütün sayfalar açılıyor', async () => {
   const bad = []
   for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'daha']) {
@@ -49,10 +51,14 @@ await step('hatırlatmalar telefona kuruluyor', async () => {
 })
 await step('kaydın ikinci kopyası', async () => run(`Capacitor.Plugins.Preferences.get({ key: 'mun-app' }).then(x => JSON.parse(x.value).remind === '18:00')`))
 await step('ekranı açık tutma', async () => {
-  const held = () => sh(`adb shell dumpsys window windows | grep -E "Window #|KEEP_SCREEN_ON" | grep -B1 KEEP_SCREEN_ON | sed -E 's/ +/ /g' | cut -c1-110 || true`).replace(/\s+/g, ' ')
-  const before = held(); await run(`location.hash = '#salon'`); await wait(1500); const on = held()
-  await run(`location.hash = '#daha'`); await wait(1500); const off = held()
-  return { pass: on.includes(P) && !off.includes(P), more: [first, before, on, off].join(' > ') }
+  // Bu bağlantı açıkken WebView ekranı kendisi açık tutar, o yüzden ölçerken kapatılır.
+  const held = async hash => {
+    await run(`location.hash = '${hash}'`); await wait(1500); ws.close(); await wait(2500)
+    const x = sh(`adb shell dumpsys window windows | grep -E "Window #|KEEP_SCREEN_ON" | grep -B1 KEEP_SCREEN_ON || true`).includes(P)
+    await connect(); return x
+  }
+  const seen = [await held('#daha'), await held('#salon'), await held('#kurallar')]
+  return { pass: seen.join() === 'false,true,false', more: seen.join() }
 })
 await step('sesli okuma cevap veriyor', async () => ({ pass: true, more: await run(`Capacitor.Plugins.Device.speak({ text: 'Honorable Chair', lang: 'en-GB' }).then(() => 'okudu', e => 'yok: ' + e.message)`) }))
 await step('geri tuşu', async () => { await run(`location.hash = '#kurallar'`); await wait(800); sh('adb shell input keyevent 4'); return until(`['#daha', '#panel'].includes(location.hash)`, 10) })
