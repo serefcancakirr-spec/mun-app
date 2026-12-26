@@ -15,7 +15,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
-| Kurallar | Delege | Harvard usulü, ayrıca UNA-USA |
+| Kurallar | Delege | Harvard, THIMUN ve UNA-USA. Kural başına ayrıntı, anlara göre süzme, örnek diyaloglar, oy hesabı, kural kitabı özeti, cep kartı |
 | Başkan masası | Chair | Yoklama, konuşmacı listesi, öneriler, oylama |
 | Takım | Danışman | Öğrencilerin ilerleme kodlarını toplama, ders ve alıştırma eksikleri |
 

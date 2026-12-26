@@ -24,6 +24,14 @@ export function formatDate(date: string): string {
 export const passes = (yes: number, no: number, rule: 'simple' | 'twoThirds') =>
   rule === 'simple' ? yes > no : yes > 0 && yes >= 2 * no
 
+/** Sonucu ve kaç oy eksik ya da fazla olduğunu söyler. */
+export function voteResult(yes: number, no: number, rule: 'simple' | 'twoThirds') {
+  const need = rule === 'simple' ? no + 1 : Math.max(1, 2 * no)
+  return { pass: passes(yes, no, rule), need, gap: yes - need }
+}
+/** Oturumu açmak ve oylama yapmak için gereken üye sayısı */
+export const quorumFor = (members: number, opensAt: number) => ({ open: Math.ceil(members / opensAt), vote: Math.floor(members / 2) + 1 })
+
 export function rollCount(seats: Seat[], opensAt = 4) {
   const here = seats.filter(s => s.status !== 'absent').length
   return { total: seats.length, here, canOpen: seats.length > 0 && here >= Math.ceil(seats.length / opensAt), canVote: here > seats.length / 2 }

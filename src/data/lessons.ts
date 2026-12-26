@@ -239,7 +239,7 @@ export const lessons: Lesson[] = [
     words: [['Open debate', 'Lehte ve aleyhte konuşmaların aynı sürede yapılması.'], ['To take the floor', 'Kürsüye çıkıp söz almak.'], ['Point of information', 'Konuşmacıya sorulan soru.'], ['Follow-up', 'Aynı kişinin ikinci sorusu.'], ['The house', 'Salondaki bütün delegeler.']],
     example: { title: 'Zayıf soru, iyi soru', en: true, lines: ['We disagree with you and your plan is too expensive.', 'Is the speaker aware that this fund would need new contributions every year?', 'Could the delegate explain who will manage the fund?'], note: 'İlki soru değil, yorumdur. Diğer ikisi kısa, nazik ve cevaplanabilir.' },
     mistake: { wrong: 'Soru korkusuyla her seferinde “no points of information” demek.', right: 'Bir soruya açık olduğunu söylemek: “The delegate is open to one point of information.”' },
-    todo: { text: 'Kurallar sayfasında THIMUN usulünü seç. En alttaki kürsü kalıplarını yüksek sesle oku.', href: '#kurallar', link: 'Kürsü kalıplarına bak' },
+    todo: { text: 'Kurallar sayfasında THIMUN usulünü seç. “Başkan ne diyor?” bölümündeki kürsü kalıplarını yüksek sesle oku.', href: '#kurallar', link: 'Kürsü kalıplarına bak' },
     questions: [
       { q: 'Hangisi doğru bir point of information?', options: ['The delegate is wrong.', 'Could the delegate explain clause 3?', 'I support this resolution.'], answer: 1, why: 'Point of information soru biçiminde olmalıdır.' },
       { q: 'Söz sana Mısır’dan devredildi. Konuşman bitince ne yaparsın?', options: ['Sözü Fransa’ya devrederim', 'Mısır’a geri veririm', 'Başkana bırakırım'], answer: 2, why: 'Söz arka arkaya yalnızca bir kez devredilebilir.' },

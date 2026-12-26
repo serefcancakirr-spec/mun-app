@@ -1,22 +1,75 @@
 import { useState } from 'react'
-import { lower } from '../data/countries'
-import { defaultRuleset, rulesetOptions, rulesets, type RulesetId } from '../data/rules'
-import { motionOrder } from '../lib/logic'
+import { fold, motionOrder, quorumFor, voteResult } from '../lib/logic'
+import { book, chairTalk, moments, procedures, ruleDetails, thimunDiffers, type Moment } from '../data/ruleDetails'
+import { defaultRuleset, rulesetOptions, rulesets, type Ruleset, type RulesetId } from '../data/rules'
 import { useStore } from '../lib/store'
 import { Select, Text } from '../ui'
+
+const Num = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) =>
+  <Text label={label} inputMode="numeric" maxLength={3} value={value} onChange={v => onChange(v.replace(/\D/g, ''))} />
+
+function Procedures({ track }: { track: 'hmun' | 'thimun' }) {
+  const [n, setN] = useState(0)
+  const p = procedures[track][n]
+  return <><Select label="Hangi işlem?" value={String(n)} onChange={v => setN(+v)} options={procedures[track].map((x, i) => [String(i), x.title])} />
+    <h3>{p.title}</h3><p>{p.about}</p>
+    <ol className="talk">{p.lines.map(([who, en, tr]) => <li key={en}><b lang="en">{who}</b><div><p lang="en">{en}</p><small>{tr}</small></div></li>)}</ol>
+    <p><b>İpucu:</b> {p.tip}</p><p><small>Bu konuşmalar akışı göstermek için yazıldı. Başkanın kelimeleri farklı olabilir.</small></p></>
+}
+
+function Votes({ rs }: { rs: Ruleset }) {
+  const [yes, setYes] = useState('20'), [no, setNo] = useState('18'), [abs, setAbs] = useState('12'), [members, setMembers] = useState('50')
+  const [rule, setRule] = useState<'simple' | 'twoThirds'>('simple')
+  const r = voteResult(+yes, +no, rule), q = quorumFor(+members, rs.quorum)
+  return <><div className="panel"><h3>Geçti mi?</h3>
+    <div className="grid2"><Num label="Evet" value={yes} onChange={setYes} /><Num label="Hayır" value={no} onChange={setNo} /><Num label="Çekimser" value={abs} onChange={setAbs} />
+      <Select label="Gereken çoğunluk" value={rule} onChange={v => setRule(v as typeof rule)} options={[['simple', 'Salt çoğunluk'], ['twoThirds', 'Üçte iki']]} /></div>
+    <div role="status"><p className="say">{r.pass ? 'Kabul edildi' : 'Reddedildi'}</p>
+      <p>{rule === 'simple' ? 'Evet sayısı hayırdan fazla olmalı.' : 'Evet sayısı hayırın en az iki katı olmalı.'} {+no} hayıra karşı en az {r.need} evet gerekir. {r.pass ? (r.gap ? `${r.gap} oy fazlası var.` : 'Tam sınırda geçti.') : `${-r.gap} evet eksik.`}{+abs > 0 && ` ${+abs} çekimser hesaba katılmaz.`}</p></div></div>
+    <div className="panel"><h3>Yeterli ülke var mı?</h3><Num label="Komitede kaç ülke var?" value={members} onChange={setMembers} />
+      {+members > 0 && <p role="status">Tartışmayı açmak için en az <b>{q.open}</b>, oylama için en az <b>{q.vote}</b> ülke salonda olmalı.</p>}
+      {!rs.official && <p><small>Dörtte bir oranı Harvard rehberinden. Senin konferansında farklı olabilir.</small></p>}</div></>
+}
 
 export function Session() {
   const { conf } = useStore()
   const [id, setId] = useState<RulesetId>(conf?.ruleset ?? defaultRuleset)
-  const [find, setFind] = useState('')
-  const rs = rulesets[id], f = lower(find)
-  const list = rs.rules.filter(r => !f || lower(Object.values(r).join(' ')).includes(f) || r.say.toLowerCase().includes(find.toLowerCase().trim()))
-  return <><h1>Ne yapmak istiyorsun?</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
-    <p>Ayrıntı için: <a href="#rehber/usul">rules of procedure</a>, <a href="#rehber/motion">motion</a>, <a href="#rehber/gsl">GSL</a>, <a href="#rehber/davranis">code of conduct</a>.</p>
-    <div className="grid2"><Select label="Kurallar" value={id} onChange={v => setId(v as RulesetId)} options={rulesetOptions} /><Text label="Kurallarda ara" type="search" placeholder="Örneğin soru, ara, oylama" value={find} onChange={setFind} /></div>
-    {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
-    <div className="rules">{list.map(r => <div key={r.say}><h3>{r.want}</h3><div><b lang="en">{r.say}</b><p>{r.how}</p></div><span>{r.vote}</span></div>)}</div>{!list.length && <p>Sonuç yok. Başka bir kelime dene.</p>}
-    {id === 'hmun' && <><h2>Hangi öneri önce oylanır?</h2><ol className="order">{motionOrder.map(m => <li key={m}>{m}</li>)}</ol></>}
-    {rs.flow && <><h2>Oturum nasıl ilerler?</h2><ol className="flow">{rs.flow.map(([a, b]) => <li key={a}><b>{a}</b><p>{b}</p></li>)}</ol></>}
-    {rs.phrases && <><h2>Kürsü kalıpları</h2><dl className="list">{rs.phrases.map(([a, b]) => <div key={a}><dt lang="en">{b}</dt><dd>{a}</dd></div>)}</dl></>}</>
+  const [find, setFind] = useState(''), [at, setAt] = useState<Moment | ''>('')
+  const rs = rulesets[id], f = fold(find.trim()), details = ruleDetails[id], track = id === 'una' ? null : id
+  const moment = moments[id].find(m => m[0] === at)
+  const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].join(' ')).includes(f)) })
+  const go = (x: string) => document.getElementById(x)?.scrollIntoView({ behavior: 'smooth' })
+  const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
+  return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>
+    <article><h1>Kurallar</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
+      <Select label="Kurallar" value={id} onChange={v => { setId(v as RulesetId); setAt('') }} options={rulesetOptions} />
+      {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
+      <p>Mantığını öğrenmek için: <a href="#rehber/usul">rules of procedure</a>, <a href="#rehber/motion">motion</a>, <a href="#rehber/gsl">GSL</a>, <a href="#rehber/davranis">code of conduct</a>.</p>
+
+      <section id="k-liste"><h2>Ne yapmak istiyorsun?</h2>
+        <div className="grid2"><Select label="Şu an ne oluyor?" value={at} onChange={v => setAt(v as Moment)} options={[['', 'Hepsini göster'], ...moments[id].map(m => [m[0], m[1]] as [string, string])]} /><Text label="Kurallarda ara" type="search" placeholder="Örneğin soru, ara, oylama" value={find} onChange={setFind} /></div>
+        {moment && <p role="status"><b>{moment[1]}.</b> {moment[2]}</p>}
+        <div className="rules">{list.map(r => { const d = details[r.say]; return <div key={id + r.say}><h3>{r.want}</h3><div><b lang="en">{r.say}</b><p>{r.how}</p>
+          <details><summary>Örnek ve ayrıntı</summary><dl className="list"><div><dt>{d.at.length ? 'Sen' : 'Bunun yerine'}</dt><dd lang="en">{d.line}</dd></div><div><dt>Başkan</dt><dd lang="en">{d.chair}</dd></div><div><dt>Ne zaman?</dt><dd>{d.when}</dd></div><div><dt>Sık hata</dt><dd>{d.avoid}</dd></div>{d.ref && <div><dt>Kaynakta yeri</dt><dd>{d.ref}</dd></div>}</dl></details></div><span>{r.vote}</span></div> })}</div>
+        {!list.length && <p>Sonuç yok. Başka bir kelime dene{at && ' ya da “Hepsini göster”i seç'}.</p>}
+        {id === 'hmun' && <><h3>Hangi öneri önce oylanır?</h3><ol className="order">{motionOrder.map(m => <li key={m} lang="en">{m}</li>)}</ol></>}</section>
+
+      {track ? <><section id="k-adim"><h2>Adım adım</h2><p>Kimin ne söylediğini sırayla oku. Sınıfta rolleri paylaşıp canlandırabilirsiniz.</p><Procedures key={track} track={track} />
+        {rs.flow && <><h3>Oturum nasıl ilerler?</h3><ol className="flow">{rs.flow.map(([a, b]) => <li key={a}><b>{a}</b><p>{b}</p></li>)}</ol></>}</section>
+        <section id="k-baskan"><h2>Başkan ne diyor?</h2><p>Duyduğun cümleyi aç: ne demek, sen ne yapmalısın?</p>
+          <div className="faq">{chairTalk[track].map(([en, tr, act]) => <details key={en}><summary lang="en">{en}</summary><p><b>Anlamı:</b> {tr}</p><p><b>Sen:</b> {act}</p></details>)}</div>
+          <h3>Kürsü kalıpları</h3><dl className="list">{rs.phrases?.map(([a, b]) => <div key={a}><dt lang="en">{b}</dt><dd>{a}</dd></div>)}</dl></section></>
+        : <section><h2>Örnek konuşmalar</h2><p>Adım adım işlemler, başkanın cümleleri ve kural kitabı özeti Harvard ve THIMUN için var. UNA-USA tarzı akışı Harvard’a yakındır.</p><button onClick={() => { setId('hmun'); setAt(''); scrollTo(0, 0) }}>Harvard usulünü aç</button></section>}
+
+      <section id="k-oy"><h2>Oy hesabı</h2><p>Sayıları yaz, sonucu ve kaç oy gerektiğini gör.</p><Votes rs={rs} /></section>
+
+      {track && <section id="k-kitap"><h2>Kural kitabı özeti</h2><p>{track === 'hmun' ? 'Harvard rehberindeki 40 maddenin sade Türkçe özeti.' : 'Lahey 2026 kılavuzundaki kuralların sade Türkçe özeti.'} Tam metin için kaynağa bak.</p>
+        <div className="faq">{book[track].map(([h, rows]) => <details key={h}><summary>{h}</summary><dl className="list">{rows.map(([n, t, x]) => <div key={n + t}><dt>{n}. {t}</dt><dd>{x}</dd></div>)}</dl></details>)}</div>
+        {track === 'hmun' ? <p><small>Oylamaya geçme önerisinin oranı 13. maddede açıkça yazmıyor. Amendment için rehberin başka bir bölümü farklı anlatıyor, burada 29. madde esas alındı.</small></p>
+          : <><h3>İki THIMUN belgesi nerede ayrılıyor?</h3><div className="versus">{thimunDiffers.map(([a, h, v]) => <div key={a}><h3>{a}</h3><p><b>Lahey 2026</b>{h}</p><p><b>Vakıf kitapçığı</b>{v}</p></div>)}</div></>}</section>}
+
+      <section id="k-kart" className="pocket"><h2>Cep kartı: {rs.name}</h2><p className="noprint">Bu sayfayı yazdırınca kâğıda yalnızca bu kart çıkar.</p>
+        <table><thead><tr><th>Ne istiyorsun?</th><th>Ne diyeceksin?</th><th>Karar</th></tr></thead><tbody>{rs.rules.filter(r => details[r.say].at.length).map(r => <tr key={r.say}><td>{r.want}</td><td lang="en">{r.say}</td><td>{r.vote}</td></tr>)}</tbody></table>
+        <div className="row noprint"><button className="main" onClick={() => print()}>Kartı yazdır</button><a href="#alistirma/durum">Oturum durumlarında pratik yap</a></div></section>
+    </article></div>
 }

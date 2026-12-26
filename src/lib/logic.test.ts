@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { dailyTask, dayNumber, turn, weekOf } from './daily'
 import { badges, newBadges } from '../data/badges'
+import { rulesets } from '../data/rules'
+import { book, moments, ruleDetails } from '../data/ruleDetails'
+import { quorumFor, voteResult } from './logic'
 import { motion, motionKinds } from './motion'
 import { classBadges, memberBadges } from './study'
 import { forLesson, handbooks } from '../data/handbook'
@@ -257,4 +260,20 @@ describe('veri', () => {
     expect(fold('İTTİFAK Irak')).toBe('ittifak irak')
   })
   it('ders cevapları geçerli', () => lessons.forEach(l => { expect(l.questions).toHaveLength(3); l.questions.forEach(q => { expect(q.options[q.answer]).toBeTruthy(); expect(new Set(q.options).size).toBe(q.options.length) }) }))
+  it('her kuralın ayrıntısı var', () => {
+    for (const rs of Object.values(rulesets)) {
+      const d = ruleDetails[rs.id], known = moments[rs.id].map(m => m[0])
+      expect(Object.keys(d).sort(), rs.id).toEqual(rs.rules.map(r => r.say).sort())
+      for (const x of Object.values(d)) x.at.forEach(a => expect(known).toContain(a))
+      for (const m of known) expect(Object.values(d).some(x => x.at.includes(m)), rs.id + m).toBe(true)
+    }
+    expect(book.hmun.flatMap(b => b[1].map(r => +r[0]))).toEqual(Array.from({ length: 40 }, (_, i) => i + 1))
+  })
+  it('oylama ve yeter sayı hesabı', () => {
+    expect(voteResult(20, 18, 'simple')).toEqual({ pass: true, need: 19, gap: 1 })
+    expect(voteResult(19, 19, 'simple').pass).toBe(false)
+    expect(voteResult(23, 12, 'twoThirds')).toEqual({ pass: false, need: 24, gap: -1 })
+    expect(voteResult(0, 0, 'twoThirds')).toEqual({ pass: false, need: 1, gap: -1 })
+    expect(quorumFor(50, 4)).toEqual({ open: 13, vote: 26 }); expect(quorumFor(51, 3)).toEqual({ open: 17, vote: 26 })
+  })
 })

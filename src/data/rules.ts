@@ -30,6 +30,16 @@ const commonPaper = [
 export const rulesets: Record<RulesetId, Ruleset> = {
   hmun: {
     id: "hmun", name: "Harvard usulü", official: true, speechSeconds: 60, unfriendly: "twoThirds", quorum: 4,
+    phrases: [
+      ["Konuşmaya başlarken", "Honorable Chair, distinguished delegates…"],
+      ["Yoklamada", "Present. / Present and voting."],
+      ["Öneri verirken", "Kenya motions for…"],
+      ["Usul sorusu sorarken", "Point of parliamentary inquiry."],
+      ["Süreyi sorulara bırakırken", "I yield the remainder of my time to questions."],
+      ["Süreyi başkana bırakırken", "I yield my time to the Chair."],
+      ["Birine katılırken", "Kenya agrees with the delegate of Norway, and would add that…"],
+      ["Nazikçe karşı çıkarken", "Kenya respectfully disagrees. Our concern is…"],
+    ],
     source: "HMUN 2027 Guide to Delegate Preparation",
     sourceUrl: "https://www.harvardmun.org/s/HMUN-2027-Guide-to-Delegate-Preparation-bspz.pdf",
     paper: commonPaper,
