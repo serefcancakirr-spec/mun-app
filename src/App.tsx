@@ -59,7 +59,7 @@ const hubs = [
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
 /** public/icon.svg ile aynı çizim, zeminsiz */
-const Logo = () => <svg className="logo" viewBox="84 88 344 332" aria-hidden="true"><path d="M196 206v-62a28 28 0 0 1 28-28h64a28 28 0 0 1 28 28v62" fill="none" stroke="#e3b8c1" strokeWidth="34" /><path d="M96 172h62l98 112 98-112h62v216a20 20 0 0 1-20 20h-46V262l-94 106-94-106v146h-46a20 20 0 0 1-20-20z" fill="#fff" /></svg>
+const Logo = () => <svg className="logo" viewBox="50 86 412 338" aria-hidden="true"><path d="M186 176v-34a30 30 0 0 1 30-30h80a30 30 0 0 1 30 30v34" fill="none" stroke="#e3b8c1" strokeWidth="34" /><path d="M88 170H424a30 30 0 0 1 30 30V386a30 30 0 0 1 -30 30H88a30 30 0 0 1 -30 -30V200a30 30 0 0 1 30 -30zM96 364V222H130.68L158 287.32L185.32 222H220V364H186V281.64L158 344.12L130 281.64V364H96zM232 222H264V318a14 14 0 0 0 14 14H270a14 14 0 0 0 14 -14V222H316V324a40 40 0 0 1 -40 40H272a40 40 0 0 1 -40 -40zM328 364V222H360L386 304.36V222H418V364H386L360 281.64V364z" fill="#fff" fillRule="evenodd" /></svg>
 
 /** Her sayfanın üstünde duran dil seçimi. Dil adları kendi dillerinde yazılır. */
 function LangSwitch() {

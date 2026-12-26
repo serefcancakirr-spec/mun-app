@@ -47,7 +47,7 @@ cd android && ./gradlew assembleDebug # deneme APK’sı
 - Hatırlatmaları `src/lib/reminders.ts` hesaplar, telefon kendisi kurar. Günde en çok bir tanedir.
 - `android/` değişince GitHub Actions da deneme APK’sı derler.
 - Uygulama kimliği `com.muncantasi.app`. Mağazada ilk yayından sonra değiştirilemez.
-- Logo `public/icon.svg`. Değişirse `mipmap-*`, `icon-192.png`, `icon-512.png`, `ic_stat_mun.xml` ve `App.tsx` içindeki `Logo` da yenilenmeli.
+- Logo `public/icon.svg`. Değişirse `mipmap-*`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `ic_stat_mun.xml` ve `App.tsx` içindeki `Logo` da yenilenmeli.
 
 ## Metin ekleme ve İngilizcesi
 
