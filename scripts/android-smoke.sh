@@ -11,7 +11,7 @@ sleep 12
 adb exec-out screencap -p > ekran.png
 node scripts/android-smoke.mjs || bad=1
 # Herkese açık günlükte görülebilsin diye küçük bir ekran görüntüsü
-echo "::notice title=ekran::$(ffmpeg -v error -i ekran.png -vf scale=270:-1 -q:v 8 -f mjpeg - | base64 -w0)"
+ffmpeg -v error -i ekran.png -vf scale=300:-1 -q:v 9 -f mjpeg - | base64 -w4000 | head -7 | nl -w1 -s' ' | while read -r n x; do echo "::notice title=ekran$n::$x"; done
 adb logcat -d > gunluk.txt
 grep -E "FATAL EXCEPTION|ANR in $P" gunluk.txt && no "uygulama çöktü"
 adb shell pidof $P >/dev/null && ok "uygulama ayakta" || no "uygulama kapandı"
