@@ -1,6 +1,6 @@
 import { isNative } from './native'
 import { daysUntil } from './logic'
-import { makePlan, planDate, type Task } from './plan'
+import { makePlan, type Task } from './plan'
 import type { Conference, Data } from './types'
 
 /** step varsa body'nin sonuna eklenir. İkisi ayrı çevrilir. */
@@ -29,7 +29,7 @@ export function makeReminders(d: Data, c?: Conference, now = new Date()): Remind
   }
   return list
 }
-export const canRemind = (d: Data, c?: Conference) => { const l = daysUntil(planDate(d, c)); return l !== null && l >= 0 }
+export const canRemind = (d: Data, c?: Conference) => { const p = makePlan(d, c); return !!p && p.phase !== 'sonra' }
 
 /** Telefondaki bildirim izni: 'granted' ise verilmiştir. */
 export async function askReminders(ask: boolean): Promise<boolean> {

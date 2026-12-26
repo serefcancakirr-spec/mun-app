@@ -7,9 +7,12 @@ import type { Conference, Data } from './types'
 /** tick: uygulamanın kendisi göremediği için öğrencinin işaretlediği adım. Konferans hazırlık listesindeki maddeyle aynıdır. */
 export interface Task extends Item { tick?: string }
 export interface Group { /** Bugünden kaç gün sonra */ from: number; to: number; items: Task[] }
-export interface Plan { left: number; phase: 'once' | 'gun' | 'sonra'; /** Az gün kaldığı için yalnızca gerekli adımlar var */ short: boolean; today: Task[]; later: Group[]; sig: string }
+export interface Plan { left: number; phase: 'once' | 'gun' | 'sonra'; /** Az gün kaldığı için yalnızca gerekli adımlar var */ short: boolean; today: Task[]; later: Group[]; sig: string; /** Son güne kalan gün. Bilinmiyorsa null */ end: number | null }
 
 export const planDate = (d: Data, c?: Conference) => (c ? c.start : d.intro?.date ?? '')
+export const planEnd = (d: Data, c?: Conference) => (c ? c.end : d.intro?.end ?? '')
+/** Son gün bilinmiyorsa konferans bu kadar gün sürüyor sayılır ve son gün sorulur. */
+const LONGEST = 5
 export const ticks = (d: Data, c?: Conference) => (c ? c.done : d.ticks ?? [])
 
 /** Kalan güne göre seçilmiş adımlar, yapılacakları sırayla. Son gün işleri ayrı döner. */
@@ -39,9 +42,9 @@ const spread = (items: Task[], from: number, to: number) => items.map((t, i): [n
 export function makePlan(d: Data, c?: Conference, now = new Date()): Plan | null {
   const date = planDate(d, c), left = daysUntil(date, now)
   if (left === null) return null
-  const end = c?.end ? daysUntil(c.end, now) : null, deadline = c ? daysUntil(c.deadline, now) : null
+  const end = daysUntil(planEnd(d, c), now), deadline = c ? daysUntil(c.deadline, now) : null
   const sig = [date, c?.id, c?.deadline, trackOf(d.track, c?.ruleset), d.intro?.level].join('|')
-  if (left <= 0) return { left, phase: Math.max(left, end ?? left) < 0 ? 'sonra' : 'gun', short: false, today: [], later: [], sig }
+  if (left <= 0) return { left, phase: Math.max(left, end ?? left + LONGEST - 1) < 0 ? 'sonra' : 'gun', short: false, today: [], later: [], sig, end }
   const { list, last, paper } = tasksFor(d, c, left, deadline), all = [...list, ...last]
   const kept = d.plan?.day === dayKey(now) && d.plan.sig === sig ? d.plan.keys : null
   const open = list.filter(t => !t.done && !kept?.includes(t.key)), first = kept ? 1 : 0
@@ -64,5 +67,5 @@ export function makePlan(d: Data, c?: Conference, now = new Date()): Plan | null
     const g = later.find(x => x.from === from)
     if (g) g.items.push(t); else later.push({ from, to, items: [t] })
   }
-  return { left, phase: 'once', short: left <= 7, today, later, sig }
+  return { left, phase: 'once', short: left <= 7, today, later, sig, end }
 }

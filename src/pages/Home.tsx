@@ -82,7 +82,7 @@ function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Confe
 
 export function NewConference({ onDone }: { onDone?: () => void }) {
   const { data, update } = useStore()
-  const [c, setC] = useState<Draft>(() => ({ ...blankConference(), start: data.conferences.length ? '' : data.intro?.date ?? '' }))
+  const [c, setC] = useState<Draft>(() => ({ ...blankConference(), ...(!data.conferences.length && data.intro && { start: data.intro.date, end: data.intro.end ?? '', name: data.intro.name ?? '', ruleset: data.intro.ruleset ?? defaultRuleset }) }))
   const set = (p: Partial<Conference>) => setC(x => ({ ...x, ...p }))
   return <form className="panel" onSubmit={e => { e.preventDefault(); update(d => withConference(d, c)); onDone?.() }}>
     <h2>Ülkeni ve konunu seç</h2>
@@ -142,7 +142,7 @@ export function Home() {
         {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id), room: d.room?.filter(n => n.conf !== c.id) }))}>Bu çalışmayı sil</button></div></div>}</>}</section>
 
     {c && <details><summary>Konferans tarihleri ve hazırlık listesi</summary>
-      <p>{left === null ? 'Konferans tarihi eklenmedi.' : left > 0 ? `Konferansa ${left} gün kaldı (${formatDate(c.start)}).` : 'Konferans başladı ya da bitti.'} {paper !== null && (c.done.includes('paper') ? 'Position paper gönderildi.' : paper >= 0 ? `Position paper’ın son gününe ${paper} gün kaldı (${formatDate(c.deadline)}).` : 'Position paper günü geçti.')}</p>
+      <p>{left === null ? 'Konferans tarihi eklenmedi.' : left > 0 ? `Konferansa ${left} gün kaldı (${formatDate(c.start)}).` : plan?.phase === 'gun' ? 'Konferans sürüyor.' : 'Konferans bitti.'} {paper !== null && (c.done.includes('paper') ? 'Position paper gönderildi.' : paper >= 0 ? `Position paper’ın son gününe ${paper} gün kaldı (${formatDate(c.deadline)}).` : 'Position paper günü geçti.')}</p>
       {checklist.map(([id, t]) => <label className="check" key={id}><input type="checkbox" id={'c-' + id} checked={c.done.includes(id)} onChange={e => setConf({ done: e.target.checked ? [...c.done, id] : c.done.filter(x => x !== id) })} />{t}</label>)}</details>}
     {c && <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri, alıştırmadaki doğru ve yanlışlarını ve rozetlerini taşır. Notların ve yazıların gitmez.</p>
       <Text label="Adın" value={me} onChange={setMe} />

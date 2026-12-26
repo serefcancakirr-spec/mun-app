@@ -124,3 +124,6 @@ main>section:first-child{margin-top:0}
 .room .note b{display:block}.room .note button{margin-top:8px}
 @media(min-width:821px){.side{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 .brand>a{display:flex;align-items:center;gap:10px}.logo{width:40px;height:33px;flex:none}
+
+.link{overflow-wrap:anywhere;color:var(--soft)}.welcome .panel.ask{margin-top:18px}
+.ask .grid2{row-gap:14px;margin-bottom:14px}

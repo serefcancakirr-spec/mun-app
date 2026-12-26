@@ -32,6 +32,8 @@ import { committees } from '../data/committees'
 import { topics } from '../data/topics'
 import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
+import { catchUp } from '../data/catchup'
+import { inviteHash, readInvite } from './invite'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
@@ -277,6 +279,12 @@ describe('veri', () => {
     expect(makeReminders(d, c, now).find(r => r.at.getDate() === 14)!.body).toContain('Position paper'); expect(makeReminders(d, { ...c, done: ['paper'] }, now).some(r => r.body.startsWith('Position'))).toBe(false)
     expect(parseData(JSON.stringify(d))?.remind).toBe('18:00'); expect(parseData(JSON.stringify({ ...d, remind: 'x' }))).toBeNull()
   })
+  it('davet bağlantısı gidip gelir, bozuk olan açılmaz', () => {
+    const i = { start: '2026-12-25', end: '2026-12-27', ruleset: 'hmun' as const, name: 'Örnek MUN / 26' }
+    expect(readInvite(inviteHash(i))).toEqual(i); expect(readInvite(inviteHash({ ...i, name: '' }))?.name).toBe('')
+    for (const h of ['', '#katil', '#panel/2026-12-25/2026-12-27/hmun/x', '#katil/2026-12-27/2026-12-25/hmun/x', '#katil/2026-12-25/2026-12-27/toString/x', '#katil/2026-12-25/2026-12-27/hmun/%E0', '#katil/abc/2026-12-27/hmun/x']) expect(readInvite(h), h).toBeNull()
+    for (const l of Object.values(catchUp)) for (const tr of ['hmun', 'thimun']) { const a = l.filter(x => !x.track || x.track === tr); expect(new Set(a.map(x => x.t)).size).toBe(a.length); for (const x of a) if (x.href.startsWith('#ogren/')) expect(lessons.some(y => '#ogren/' + y.id === x.href)).toBe(true) }
+  })
   it('oturum modu: her usulde temel ihtiyaçlar var, bağlı kurallar bulunur', () => {
     expect(new Set(needs.map(n => n.id)).size).toBe(needs.length)
     for (const r of ['hmun', 'una', 'thimun'] as const) {
@@ -301,7 +309,7 @@ describe('veri', () => {
   it('plan kalan güne göre değişir ve teslim gününü geçmez', () => {
     const now = new Date(2027, 0, 1), at = (n: number) => dayKey(new Date(2027, 0, 1 + n)), c = (n: number, dl = '') => ({ ...conf, start: at(n), end: '', deadline: dl, done: [], notes: [], paper: ['', '', '', ''], speech: '' })
     expect(makePlan(emptyData, undefined, now)).toBeNull()
-    expect(makePlan(emptyData, c(0), now)!.phase).toBe('gun'); expect(makePlan(emptyData, c(-1), now)!.phase).toBe('sonra'); expect(makePlan(emptyData, { ...c(-1), end: at(1) }, now)!.phase).toBe('gun')
+    expect(makePlan(emptyData, c(0), now)!.phase).toBe('gun'); expect(makePlan(emptyData, c(-1), now)!.phase).toBe('gun'); expect(makePlan(emptyData, c(-1), now)!.end).toBeNull(); expect(makePlan(emptyData, c(-5), now)!.phase).toBe('sonra'); expect(makePlan(emptyData, { ...c(-2), end: at(-1) }, now)!.phase).toBe('sonra'); expect(makePlan({ ...emptyData, intro: { level: 'new', date: at(-1), end: at(1) } }, undefined, now)).toMatchObject({ phase: 'gun', left: -1, end: 1 }); expect(makePlan(emptyData, { ...c(-1), end: at(1) }, now)!.phase).toBe('gun')
     let sizes: number[] = []
     for (const n of [1, 2, 3, 5, 7, 8, 14, 15, 30, 90]) for (const dl of ['', at(0), at(2), at(n)]) {
       const p = makePlan(emptyData, c(n, dl), now)!, all = [...p.today, ...p.later.flatMap(g => g.items)], where = (k: string) => (p.today.some(t => t.key === k) ? 0 : p.later.find(g => g.items.some(t => t.key === k))?.from)

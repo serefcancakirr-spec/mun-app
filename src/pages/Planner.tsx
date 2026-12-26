@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { catchUp, lateLines } from '../data/catchup'
+import { findCountry } from '../data/countries'
+import { topicHref } from '../data/depth'
+import { trackOf } from '../data/lessons'
 import { locale } from '../i18n'
 import { dayKey } from '../lib/daily'
-import { formatDate } from '../lib/logic'
-import { planDate, type Group, type Plan, type Task } from '../lib/plan'
+import { daysUntil, formatDate } from '../lib/logic'
+import { planDate, planEnd, type Group, type Plan, type Task } from '../lib/plan'
 import { useStore } from '../lib/store'
-import { Text } from '../ui'
+import { Select, Text } from '../ui'
 
 const after = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
 function groupName(g: Group) {
@@ -15,11 +19,35 @@ function groupName(g: Group) {
 /** Tarihi yazılan yere kaydeder: çalışma varsa ona, yoksa karşılama cevabına. */
 function useDate() {
   const { data, conf, setConf, update } = useStore()
-  return [planDate(data, conf), (start: string) => (conf ? setConf({ start, end: '' }) : update(d => ({ ...d, intro: { level: d.intro?.level ?? 'new', date: start } })))] as const
+  return [planDate(data, conf), (start: string, end = '') => (conf ? setConf({ start, end }) : update(d => ({ ...d, intro: { ...d.intro, level: d.intro?.level ?? 'new', date: start, end } })))] as const
+}
+/** Konferans başladıktan sonra gelenler için. Tarih yerine kolay cevaplanan iki soru sorar. */
+export function LiveAsk({ start, end, label, onSave }: { start: string; end: string; label: string; onSave: (start: string, end: string) => void }) {
+  const left = daysUntil(start), rest = daysUntil(end), was = left !== null && left <= 0 && left > -7
+  const [day, setDay] = useState(String(was ? 1 - left : 2)), [last, setLast] = useState(String(was && rest !== null && rest >= 0 && rest < 7 ? rest : 1))
+  return <form className="panel ask" onSubmit={e => { e.preventDefault(); onSave(dayKey(after(1 - +day)), dayKey(after(+last))) }}>
+    <div className="grid2"><Select label="Bugün konferansın kaçıncı günü?" value={day} onChange={setDay} options={[1, 2, 3, 4, 5, 6, 7].map(n => [String(n), `${n}. gün`])} />
+      <Select label="Son gün ne zaman?" value={last} onChange={setLast} options={[...(+day > 1 ? [['-1', 'Dün bitti'] as [string, string]] : []), ['0', 'Bugün'], ['1', 'Yarın'], ...[2, 3, 4, 5, 6].map((n): [string, string] => [String(n), `${n} gün sonra`])]} /></div>
+    <button className="main">{label}</button></form>
 }
 export function DateAsk({ label = 'Tarihi kaydet' }: { label?: string }) {
   const [saved, save] = useDate(), [date, setDate] = useState(saved)
-  return <form className="panel ask" onSubmit={e => { e.preventDefault(); if (date) save(date) }}><Text label="Konferansın ne zaman?" hint="Yazarsan yapılacakları kalan günlere böleriz." type="date" min={dayKey()} value={date} onChange={setDate} /><button className="main" disabled={!date || date < dayKey()}>{label}</button></form>
+  return <><form className="panel ask" onSubmit={e => { e.preventDefault(); if (date) save(date) }}><Text label="Konferansın ne zaman?" hint="Yazarsan yapılacakları kalan günlere böleriz." type="date" min={dayKey()} value={date} onChange={setDate} /><button className="main" disabled={!date || date < dayKey()}>{label}</button></form>
+    <details><summary>Konferans başladı, şu an oradayım</summary><LiveAsk start={saved} end="" label="Bugünün sayfasını aç" onSave={save} /></details></>
+}
+
+/** Konferans sürerken ilk sayfa. İkinci günden sonra, geç katılanın yetişmesine yardım eder. */
+function During({ p }: { p: Plan }) {
+  const { data, conf } = useStore(), [start, save] = useDate()
+  const day = 1 - p.left, last = p.end === 0 && day > 1, track = trackOf(data.track, conf?.ruleset ?? data.intro?.ruleset), en = conf ? findCountry(conf.country).en : 'Kenya'
+  const days = <LiveAsk key={start + p.end} start={start} end={planEnd(data, conf)} label="Kaydet" onSave={save} />
+  return <><section className="today"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></section>
+    {p.end === null && day > 1 && <section className="home"><h2>Konferans ne zaman bitiyor?</h2><p>Son günü bilirsek sana o güne uygun adımları gösteririz.</p>{days}</section>}
+    {day > 1 && <><section className="home"><h2>{last ? 'Son gün için' : 'Buradan yetiş'}</h2><p>{last ? 'Çoğu komite son gün taslakları bitirir ve oylar. Senin komiten farklıysa başkanı dinle.' : 'Yeni başladıysan sırayla git. Her adım birkaç dakika sürer.'}</p>
+      <ul className="hub">{catchUp[last ? 'son' : 'orta'].filter(x => !x.track || x.track === track).map(x => <li key={x.t}><a href={x.href === 'konu' ? topicHref(conf?.topic) : x.href}><b>{x.t}</b><span>{x.d}</span></a></li>)}</ul></section>
+      <section className="home"><h2>Komiteye yeni girdiysen söyle</h2><ul className="cards">{lateLines.map(([a, b]) => <li key={a}><p lang="en">{a.replace('Kenya', en)}</p><small>{b}</small></li>)}</ul></section></>}
+    <ul className="hub">{day === 1 && <li><a href="#rehber/ilkgun"><b>Günün akışı</b><span>Şimdi ne olacak, ne yapmalıyım?</span></a></li>}<li><a href="#yaz"><b>Konuşmam ve yazılarım</b><span>Kürsüye çıkmadan bir kez daha oku</span></a></li><li><a href="#arastir"><b>Notlarım</b><span>Kaynakların ve bulduğun bilgiler</span></a></li><li><a href="#ceviri"><b>Hazır cümleler</b><span>Tanışma, müzakere ve oylama için</span></a></li></ul>
+    {(p.end !== null || day === 1) && <details><summary>Konferansın günlerini düzelt</summary>{days}</details>}</>
 }
 
 export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
@@ -29,8 +57,7 @@ export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
   useEffect(() => { if (p.phase === 'once' && !(data.plan?.day === day && data.plan.sig === p.sig)) keep(d => ({ ...d, plan: { day, sig: p.sig, keys: keys.split(',').filter(Boolean) } })) }, [p.phase, p.sig, day, keys, data.plan, keep])
   const tick = (t: Task) => { const flip = (l: string[]) => (l.includes(t.tick!) ? l.filter(x => x !== t.tick) : [...l, t.tick!]); if (conf) setConf({ done: flip(conf.done) }); else update(d => ({ ...d, ticks: flip(d.ticks ?? []) })) }
 
-  if (p.phase === 'gun') return <><section className="today"><h1>Konferans günü</h1><h2>Bugün sıra sende</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></section>
-    <ul className="hub"><li><a href="#rehber/ilkgun"><b>Günün akışı</b><span>Şimdi ne olacak, ne yapmalıyım?</span></a></li><li><a href="#yaz"><b>Konuşmam ve yazılarım</b><span>Kürsüye çıkmadan bir kez daha oku</span></a></li><li><a href="#arastir"><b>Notlarım</b><span>Kaynakların ve bulduğun bilgiler</span></a></li><li><a href="#ceviri"><b>Hazır cümleler</b><span>Tanışma, müzakere ve oylama için</span></a></li></ul></>
+  if (p.phase === 'gun') return <During p={p} />
   if (p.phase === 'sonra') return <><section className="today"><h1>Konferansın bitti</h1><h2>Eline sağlık</h2><p>Nerede zorlandığını bir yere yaz. Bir sonraki hazırlığın oradan başlasın.</p><a href="#alistirma">Alıştırma yap</a></section>
     {conf ? <div className="row"><button className="main" onClick={onNew}>Yeni konferans ekle</button></div> : <DateAsk />}</>
 

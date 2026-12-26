@@ -7,7 +7,10 @@ import { decodeProgress, formatDate, mergeMember, uid } from '../lib/logic'
 import { badgeGroups, badges } from '../data/badges'
 import { BadgeIcon } from './Daily'
 import { classBadges, classGaps, memberBadges, studyDetail } from '../lib/study'
-import { tLines } from '../i18n'
+import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
+import { t as tr, tLines } from '../i18n'
+import { inviteHash, readInvite } from '../lib/invite'
+import { isNative } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Area, Copy, Select, Text } from '../ui'
 
@@ -34,6 +37,17 @@ function ClassBadges({ team }: { team: Member[] }) {
     <details><summary>Hangi rozeti kim aldı?</summary>{badgeGroups.map(([g, t]) => <div key={g}><h3 className="bg">{t}</h3><dl className="list">{c.list.filter(x => x.badge.group === g).map(({ badge, names }) => <div key={badge.id}><dt>{badge.title}: {names.length} / {c.students}</dt><dd>{names.length ? names.join(', ') : `Henüz kimse. ${badge.how}`}</dd></div>)}</dl></div>)}</details></section>
 }
 
+const SITE = 'https://serefcancakirr-spec.github.io/mun-app/'
+/** Öğrenci tarih ve usul girmeden başlasın diye konferansı bağlantının içine yazar. */
+function InviteLink() {
+  const { conf } = useStore(), [i, setI] = useState({ name: '', start: conf?.start ?? '', end: conf?.end ?? '', ruleset: conf?.ruleset ?? defaultRuleset })
+  const hash = inviteHash(i), ok = readInvite(hash), url = (isNative() ? SITE : location.origin + location.pathname) + hash
+  return <section className="panel"><h2>Öğrencilere giriş bağlantısı gönder</h2><p>Bağlantıyı açan öğrenci yalnızca ülkesini ve konusunu seçer. Konferans başladıysa doğrudan o günün sayfasına gelir.</p>
+    <div className="grid2"><Text label="Konferansın adı" maxLength={60} value={i.name} onChange={name => setI({ ...i, name })} /><Select label="Kurallar" value={i.ruleset} onChange={v => setI({ ...i, ruleset: v as RulesetId })} options={rulesetOptions} />
+      <Text label="İlk gün" type="date" value={i.start} onChange={start => setI({ ...i, start })} /><Text label="Son gün" type="date" min={i.start} value={i.end} onChange={end => setI({ ...i, end })} /></div>
+    {ok ? <><p className="link">{url}</p><div className="row"><Copy main text={`${tr('MUN çantası hazır. Bağlantıya dokun, ülkeni seç, başla:')} ${url}`}>Mesajı kopyala</Copy><Copy text={url}>Yalnızca bağlantıyı kopyala</Copy></div></> : <p>İlk ve son günü seç, bağlantı burada çıksın.</p>}</section>
+}
+
 export function TeamPage() {
   const { data, update, remove, say } = useStore()
   const [code, setCode] = useState('')
@@ -49,6 +63,7 @@ export function TeamPage() {
     update(d => ({ ...d, team: found.reduce(mergeMember, d.team) })); setCode(''); say(`${found.length} öğrencinin ilerlemesi alındı.`)
   }
   return <><h1>Takım</h1><p className="lead">{team.length ? `${team.length} öğrenci. ${behind.length ? `${behind.length} tanesine araştırma ya da yazmada destek gerekebilir.` : ''}` : 'Danışmanlar için: kim hangi ülkede, kime nerede destek gerekiyor?'}</p>
+    <InviteLink />
     <div className="cols"><section className="panel"><h2>İlerleme kodlarını al</h2><p>Destek isteyen öğrenci kodunu Bugün sayfasından kopyalayıp sana gönderir. Birkaç kodu birlikte yapıştırabilirsin.</p><Area label="Kodlar" rows={4} value={code} onChange={setCode} /><div className="row"><button className="main" disabled={!code.trim()} onClick={importAll}>İçeri al</button></div></section>
       <form className="panel" onSubmit={e => { e.preventDefault(); if (team.some(t => t.name.toLocaleLowerCase('tr') === m.name.trim().toLocaleLowerCase('tr'))) return say('Bu adla bir öğrenci zaten var.'); update(d => ({ ...d, team: [...d.team, { ...m, name: m.name.trim(), id: uid() }] })); setM({ ...blank, committee: m.committee }) }}><h2>Öğrenci ekle</h2><Text label="Adı" required value={m.name} onChange={name => setM({ ...m, name })} /><Text label="Ülkesi" value={m.country} onChange={country => setM({ ...m, country })} /><Select label="Komitesi" value={m.committee} onChange={committee => setM({ ...m, committee })} options={committees.map(c => [c.short, c.name])} /><div className="row"><button className="main" disabled={!m.name.trim()}>Ekle</button></div></form></div>
     {gaps.students > 0 && <section><h2>Derste neye odaklanmalı?</h2><p>{gaps.students} öğrencinin ders ve alıştırma sonucuna göre.</p><div className="cols">
