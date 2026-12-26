@@ -9,6 +9,9 @@ import { paperSamples, speechSamples } from '../data/samples'
 import { addSub, buildClause, reviewResolution, subCount, thimunCouncilOnly } from './review'
 import { resolutionSamples } from '../data/resolutions'
 import { securityCouncilOnly } from '../data/phrases'
+import { buildSearch, decodeSymbol, noteHints, wants } from './research'
+import { dossier } from '../data/dossier'
+import { questions } from '../data/questions'
 import * as game from './game'
 import * as kriz from './crisis'
 import { crises } from '../data/crisis'
@@ -135,6 +138,23 @@ describe('veri', () => {
     for (const s of speechSamples) expect(speechSeconds(s.lines.map(l => l[1]).join(' ')), s.id).toBeLessThanOrEqual(60)
     for (const s of paperSamples) expect(words(s.parts.map(x => x.en).join(' ')), s.id).toBeLessThanOrEqual(500)
     for (const h of handbooks) for (const t of ['hmun', 'thimun']) { const list = h.sections.filter(s => !s.track || s.track === t).map(s => s.h); expect(list.length).toBeGreaterThan(0); expect(new Set(list).size).toBe(list.length) }
+  })
+  it('BM belge kodları', () => {
+    const t = (s: string) => decodeSymbol(s)?.parts.map(p => p[1]).join(' | ')
+    expect(t('a/res/78/241')).toBe('Genel Kurul | Karar (resolution) | 78. oturum, başlangıcı Eylül 2023 | 241 numaralı belge')
+    expect(decodeSymbol('S/RES/1325 (2000)')).toMatchObject({ url: 'https://undocs.org/en/S/RES/1325(2000)', unknown: false }); expect(t('S/RES/1325 (2000)')).toContain('1325 numaralı belge, 2000 yılı')
+    expect(t('A/C.3/76/SR.1')).toMatch(/SOCHUM.*76\. oturum.*özet tutanağı/); expect(t('A/C.1/80/L.41/Rev.1')).toMatch(/DISEC.*Taslak.*1\. düzeltilmiş/); expect(t('S/PV.4644')).toContain('4644. toplantının tutanağı')
+    expect(t('A/HRC/RES/50/1')).toContain('Konsey’in 50. oturumu'); expect(t('A/RES/ES-11/1')).toMatch(/11\. acil özel oturum \| 1 numaralı/); expect(t('S/2024/12')).toContain('2024 yılı | 12 numaralı'); expect(t('A/79/88')).toContain('88 numaralı')
+    expect(decodeSymbol('A/XYZ/1')!.unknown).toBe(true); for (const x of ['', 'merhaba', 'A/', 'X/1', '78/241']) expect(decodeSymbol(x)).toBeNull()
+  })
+  it('arama kurucu ve not kontrolü', () => {
+    const s = { country: 'Kenya', topic: 'plastic pollution', want: 'soz' as const, exact: false, recent: false }
+    expect(buildSearch(s, 2026)!.query).toBe('"Kenya" statement plastic pollution General Assembly'); expect(buildSearch({ ...s, exact: true, recent: true, want: 'tanim' }, 2026)!.query).toBe('"plastic pollution" overview site:un.org after:2023'); expect(buildSearch({ ...s, topic: ' ' }, 2026)).toBeNull()
+    for (const [w] of wants) expect(buildSearch({ ...s, country: '', want: w }, 2026)!.query).not.toMatch(/^ |""|undefined/)
+    const n = { id: 'a', q: 0, title: 'UNEP, 2025', url: 'https://unep.org', claim: 'Plastik denizlere her yıl daha çok karışıyor.' }
+    expect(noteHints(n)).toEqual([]); expect(noteHints({ ...n, url: '', title: 'UNEP', claim: 'Önemli' })).toHaveLength(3); expect(noteHints({ ...n, url: 'https://en.wikipedia.org/x' })[0]).toContain('Vikipedi'); expect(noteHints({ ...n, q: 1 })[0]).toContain('Karar numarası'); expect(noteHints({ ...n, q: 4 })[0]).toContain('Sayı yok')
+    dossier.forEach((x, i) => expect(noteHints({ id: 'x', q: i, title: x.source[0] + ' 2025', url: x.source[1], claim: x.note }), x.q).toEqual([]))
+    questions.forEach((x, i) => { expect(x.how.length).toBeGreaterThan(2); expect(noteHints({ ...n, q: i, title: 'x', claim: x.sample }), x.short).toEqual([]) })
   })
   it('motion cümleleri', () => {
     const x = { country: 'Kenya', topic: 'funding', total: 10, each: 45 }
