@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { findCountry } from './data/countries'
 import { lessons } from './data/lessons'
+import { specialOf } from './data/special'
 import { chat, chatStart, guesses } from './data/play'
+import { senateResult, type SenateVote } from './lib/special'
 import { useStore } from './lib/store'
 import { Bag, byCode, Icon, plateOf } from './art'
 
@@ -61,7 +63,7 @@ export function Bites() {
 
 /** İlk serbest caucus, bir mesajlaşma gibi */
 export function Chat() {
-  const { conf } = useStore(), mine = findCountry(conf?.country || 'Kenya')
+  const { conf } = useStore(), mine = findCountry((!specialOf(conf?.committee) && conf?.country) || 'Kenya')
   const [a, b] = byCode('NO BR GH').filter(x => x.code !== mine.code).map(x => x.tr), who = { a, b }
   const [n, setN] = useState(0), [bad, setBad] = useState<number[]>([]), last = useRef<HTMLDivElement>(null)
   const turn = chat[n], fill = (s: string) => s.replace('{me}', mine.en)
@@ -77,6 +79,31 @@ export function Chat() {
 /** Uygulamanın kısa parçalarına giden daireler */
 export function Rings() {
   const { conf, data } = useStore(), done = data.days?.includes(new Date().toLocaleDateString('en-CA'))
-  const list: [string, string, ReactNode, string][] = [['#gorev', 'Günün görevi', <Icon n={done ? 'tamam' : 'gorev'} />, done ? 'seen' : 'r1'], ['#sohbet', 'Sohbet', <Icon n="sohbet" />, 'r2'], ['#oyun/kriz', 'Kriz', <Icon n="unlem" />, 'r3'], ['#prova', 'Prova', <Icon n="prova" />, 'r4'], [conf ? '#arastir' : '#konular', conf ? 'Ülken' : 'Konular', <Icon n="konular" />, 'r5']]
+  const list: [string, string, ReactNode, string][] = [['#gorev', 'Günün görevi', <Icon n={done ? 'tamam' : 'gorev'} />, done ? 'seen' : 'r1'], ['#sohbet', 'Sohbet', <Icon n="sohbet" />, 'r2'], ['#oyun/kriz', 'Kriz', <Icon n="unlem" />, 'r3'], ['#prova', 'Prova', <Icon n="prova" />, 'r4'], [conf ? '#arastir' : '#konular', conf ? (specialOf(conf.committee) ? 'Rolün' : 'Ülken') : 'Konular', <Icon n="konular" />, 'r5']]
   return <nav className="rings" aria-label="Kısa molalar">{list.map(([h, t, el, c]) => <a key={h} href={h} className={c}><i>{el}</i>{t}</a>)}</nav>
+}
+
+const senateKinds: [SenateVote, string][] = [['cloture', 'Tartışmayı bitir'], ['yasa', 'Yasayı oyla'], ['anlasma', 'Anlaşmayı onayla'], ['veto', 'Vetoyu aş']]
+const senateNotes: Record<SenateVote, string> = { cloture: 'Çoğu işte tartışmayı bitirmek 60 oy ister.', yasa: 'Yasa için salt çoğunluk yeter. 50’ye 50’de başkan yardımcısı belirler.', anlasma: 'Uluslararası anlaşma, oturumdaki senatörlerin üçte ikisini ister.', veto: 'Senato’da üçte iki gerekir. Temsilciler Meclisi’nin de aynı orana ulaşması gerekir.' }
+/** 100 kişilik senatoda aynı oyun farklı işlerde farklı sonuç verdiğini gösterir. */
+export function SenateFloor() {
+  const [kind, setKind] = useState<SenateVote>('cloture'), [yes, setYes] = useState(54), [vp, setVp] = useState<boolean | null>(null)
+  const r = senateResult(kind, yes), pass = r.pass || (r.tie && vp === true), wait = r.tie && vp === null
+  const move = (n: number) => { setYes(n); setVp(null) }
+  return <section className="play sun"><h2>Dene: kaç oy yeter?</h2><p>Çubuğu kaydır, sonra ne oylandığını değiştir. Aynı oy bir işte yeter, öbüründe yetmez.</p>
+    <div className="tabs">{senateKinds.map(([k, n]) => <button key={k} aria-pressed={k === kind} onClick={() => { setKind(k); setVp(null) }}>{n}</button>)}</div>
+    <div className="benches" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i key={i} className={i < yes ? 'yea' : ''} />)}</div>
+    <label className="slide"><span>Evet diyen senatör</span><output>{yes}</output><input type="range" min="30" max="80" value={yes} onChange={e => move(+e.target.value)} /></label>
+    <div className={'verdict2 ' + (pass ? 'pass' : 'fail')} role="status"><b>{wait ? 'Oylar eşit' : pass ? 'Kabul edildi' : 'Yetmedi'}</b><p>{wait ? 'Başkan yardımcısı şimdi oy verecek.' : r.tie ? (pass ? 'Başkan yardımcısı eşitliği bozdu.' : 'Başkan yardımcısı hayır dedi, yasa düştü.') : pass ? `${yes} evet var, en az ${r.need} gerekiyordu.` : `${yes} evet var, ${r.need - yes} oy daha gerekiyor.`}</p>
+      {wait && <div className="row"><button onClick={() => setVp(true)}>Evet desin</button><button onClick={() => setVp(false)}>Hayır desin</button></div>}</div><p>{senateNotes[kind]}</p></section>
+}
+
+const pieces: [string, string, string][] = [['Kim?', 'the Coast Guard', 'Emri kimin uygulayacağı belli oldu.'], ['Nasıl?', 'with four boats and two medical teams', 'Ekip yanına ne alacağını biliyor.'], ['Ne zaman?', 'by 18:00 tonight', 'Gecikme olmayacak.'], ['Olmazsa?', 'If the harbour is blocked, they will land at the fishing pier.', 'Liman kapalı çıktı, ama ikinci yol hazırdı.']]
+/** Belirsiz bir emre parça ekledikçe backroom'un cevabı değişir. */
+export function OrderFix() {
+  const [on, setOn] = useState<number[]>([]), has = (i: number) => on.includes(i), last = on[on.length - 1]
+  return <section className="play night"><h2>Emri tamamla</h2><p>Zayıf bir emirle başlıyorsun. Parçalara dokun, backroom’un cevabı nasıl değişiyor, gör.</p>
+    <div className="cmd" lang="en"><p>{`I order ${has(0) ? pieces[0][1] : 'someone'} to help the port${has(1) ? ` ${pieces[1][1]}` : ''}${has(2) ? `, ${pieces[2][1]}` : ''}.`} {has(3) && pieces[3][1]}</p></div>
+    <div className="row">{pieces.map(([n], i) => <button key={n} aria-pressed={has(i)} onClick={() => setOn(has(i) ? on.filter(x => x !== i) : [...on, i])}>{n}</button>)}</div>
+    <div className={'verdict2 ' + (on.length === 4 ? 'pass' : 'fail')} role="status"><b>{on.length === 0 ? 'Uygulanamadı' : on.length < 3 ? 'Yarım kaldı' : on.length < 4 ? 'Neredeyse tamam' : 'Başarılı'}</b><p>{on.length === 0 ? 'Backroom: “Kim gidecek, ne götürecek?”' : on.length === 4 ? 'Tekneler vaktinde yola çıktı. Liman kapalıydı, iskeleye yanaşıp herkesi aldılar.' : pieces[last][2]}</p></div></section>
 }

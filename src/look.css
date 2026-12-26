@@ -94,3 +94,12 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 .brand>a span{white-space:nowrap}@media(max-width:350px){.brand>a span{font-size:20px}.brand .logo{width:32px}.tabbar a{font-size:12.500px}}
 .flowday details{padding-inline:14px}main>h1:first-child+.lead{box-shadow:0 -1px 0 var(--top)}html[lang=en] .stop:not(:first-of-type) span{max-width:108px}
 @media(max-width:350px){.journey .when h1{font-size:25px}}
+
+/* Senato ve kriz komiteleri */
+.play .tabs{margin:14px 0}.play .tabs button,.play .row button{border-color:currentColor;background:transparent;color:inherit}.play .tabs button[aria-pressed=true],.play .row button[aria-pressed=true]{background:#2a0f17;color:#ffdf6b}.night .row button[aria-pressed=true]{background:#ffdf6b;color:#2a0f17}
+.benches{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:16px 0}.benches i{aspect-ratio:1;border-radius:5px;background:#2a0f1730}.benches .yea{background:#2a0f17}
+.slide{display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:750}.slide output{font:800 28px/1 var(--round)}.slide input{grid-column:1/-1;width:100%;height:44px;accent-color:#2a0f17}
+.verdict2{border-radius:20px;padding:14px 18px;margin:12px 0;background:#fff;color:#2a0f17}.verdict2 b{font:800 24px/1.2 var(--round)}.verdict2 p{margin:4px 0 0}.verdict2.pass{background:#0d6b4f;color:#fff}
+.cmd{background:#fff;color:#2a0f17;border-radius:18px;padding:14px 18px;margin:14px 0;font-size:18px}.cmd p{margin:0}
+.plain-paper{white-space:pre-wrap;overflow-wrap:anywhere}
+#ozel .lessons{counter-reset:les}

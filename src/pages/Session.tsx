@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { fold, motionOrder, quorumFor, voteResult } from '../lib/logic'
 import { book, chairTalk, moments, procedures, ruleDetails, thimunDiffers, type Moment } from '../data/ruleDetails'
 import { defaultRuleset, rulesetOptions, rulesets, type Ruleset, type RulesetId } from '../data/rules'
+import { committees } from '../data/committees'
+import { speak, specialNeeds, specialOf } from '../data/special'
 import { both } from '../i18n'
 import { printPage } from '../lib/native'
 import { useStore } from '../lib/store'
@@ -34,7 +36,7 @@ function Votes({ rs }: { rs: Ruleset }) {
 }
 
 export function Session() {
-  const { conf, say } = useStore()
+  const { conf, say } = useStore(), sp = specialOf(conf?.committee), cards = sp ? specialNeeds[sp].filter(n => n.lines.length) : []
   const [id, setId] = useState<RulesetId>(conf?.ruleset ?? defaultRuleset)
   const [find, setFind] = useState(''), [at, setAt] = useState<Moment | ''>('')
   const rs = rulesets[id], f = fold(find.trim()), details = ruleDetails[id], track = id === 'una' ? null : id
@@ -44,6 +46,7 @@ export function Session() {
   const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
   return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>
     <article><h1>Kurallar</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
+      <p><a href="#ogren/kriz">Senatoda ya da kriz komitesinde misin? Farklı kuralları buradan öğren</a>.</p>
       <Select label="Kurallar" value={id} onChange={v => { setId(v as RulesetId); setAt('') }} options={rulesetOptions} />
       {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
       <p>Mantığını öğrenmek için: <a href="#rehber/usul">rules of procedure</a>, <a href="#rehber/motion">motion</a>, <a href="#rehber/gsl">GSL</a>, <a href="#rehber/davranis">code of conduct</a>.</p>
@@ -70,8 +73,9 @@ export function Session() {
         {track === 'hmun' ? <p><small>Oylamaya geçme önerisinin oranı 13. maddede açıkça yazmıyor. Amendment için rehberin başka bir bölümü farklı anlatıyor, burada 29. madde esas alındı.</small></p>
           : <><h3>İki THIMUN belgesi nerede ayrılıyor?</h3><div className="versus">{thimunDiffers.map(([a, h, v]) => <div key={a}><h3>{a}</h3><p><b>Lahey 2026</b>{h}</p><p><b>Vakıf kitapçığı</b>{v}</p></div>)}</div></>}</section>}
 
-      <section id="k-kart" className="pocket"><h2>Cep kartı: {rs.name}</h2><p className="noprint">Bu sayfayı yazdırınca kâğıda yalnızca bu kart çıkar.</p>
-        <table><thead><tr><th>Ne istiyorsun?</th><th>Ne diyeceksin?</th><th>Karar</th></tr></thead><tbody>{rs.rules.filter(r => details[r.say].at.length).map(r => <tr key={r.say}><td>{r.want}</td><td lang="en">{r.say}</td><td>{r.vote}</td></tr>)}</tbody></table>
+      <section id="k-kart" className="pocket"><h2>Cep kartı: {sp ? committees.find(x => x.id === conf?.committee)!.short : rs.name}</h2><p className="noprint">Bu sayfayı yazdırınca kâğıda yalnızca bu kart çıkar.</p>
+        {sp ? <table><thead><tr><th>Ne istiyorsun?</th><th>Ne diyeceksin?</th></tr></thead><tbody>{cards.map(n => <tr key={n.id}><td>{n.t}</td><td lang="en">{speak(n.lines[0][0], conf!.country, true)}</td></tr>)}</tbody></table>
+          : <table><thead><tr><th>Ne istiyorsun?</th><th>Ne diyeceksin?</th><th>Karar</th></tr></thead><tbody>{rs.rules.filter(r => details[r.say].at.length).map(r => <tr key={r.say}><td>{r.want}</td><td lang="en">{r.say}</td><td>{r.vote}</td></tr>)}</tbody></table>}
         <div className="row noprint"><button className="main" onClick={() => { printPage().catch(() => say('Yazdırma açılamadı.')) }}>Kartı yazdır</button><a href="#alistirma/durum">Oturum durumlarında pratik yap</a></div></section>
     </article></div>
 }

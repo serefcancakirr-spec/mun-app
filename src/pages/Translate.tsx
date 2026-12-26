@@ -35,7 +35,7 @@ const slips: [keyof typeof literal, string][] = [
   ['ragmen', 'İsimden önce “despite”, tam cümleden önce “although” kullanılır.'],
 ]
 const hmun = rulesets[defaultRuleset], thimun = rulesets.thimun
-const committeeNames: Record<string, string> = { GA1: 'General Assembly First Committee (DISEC)', GA2: 'General Assembly Second Committee (ECOFIN)', GA3: 'General Assembly Third Committee (SOCHUM)', GA4: 'General Assembly Fourth Committee (SPECPOL)', GA6: 'General Assembly Sixth Committee (Legal)', ECOSOC: 'Economic and Social Council (ECOSOC)' }
+const committeeNames: Record<string, string> = { CRISIS: 'Crisis Committee', JCC: 'Joint Crisis Committee (JCC)', SENATE: 'United States Senate', ROMA: 'Roman Senate', GA1: 'General Assembly First Committee (DISEC)', GA2: 'General Assembly Second Committee (ECOFIN)', GA3: 'General Assembly Third Committee (SOCHUM)', GA4: 'General Assembly Fourth Committee (SPECPOL)', GA6: 'General Assembly Sixth Committee (Legal)', ECOSOC: 'Economic and Social Council (ECOSOC)' }
 const entries: Entry[] = [
   ...glossary.map(g => ({ kind: 'terim' as const, en: g.en, tr: g.tr, note: g.note })),
   ...Object.values(pairs).flat().map(([tr, en]) => ({ kind: 'cumle' as const, en, tr })),

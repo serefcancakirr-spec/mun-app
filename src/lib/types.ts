@@ -13,13 +13,19 @@ export interface Conference {
   done: string[]
   /** Eski kayıtlarda bulunmaz. */
   qtba?: Qtba[]
+  /** Kriz komitesinde yazılan emir ve mesajlar */
+  orders?: Order[]
+  /** Senatoda yazılan tasarı */
+  bill?: Bill
 }
+export interface Order { id: string; kind: 'kisisel' | 'ortak' | 'komite' | 'not' | 'mesaj' | 'basin'; title: string; /** Diğer imzalar */ from: string; /** Uygulayan ya da mesajın gittiği yer */ who: string; what: string; how: string; when: string; goal: string; backup: string }
+export interface Bill { title: string; purpose: string; sponsors: string; findings: string[]; sections: { id: string; head: string; text: string }[]; money: string; start: string }
 export type Presence = 'absent' | 'present' | 'voting'
 export interface Seat { name: string; status: Presence; spoken: number; /** Konuşmacıya sorduğu sorular */ asked?: number; /** Verdiği öneriler */ moved?: number }
 export interface Motion { id: string; type: string; by: string; detail: string; /** dakika */ mins?: number; /** saniye */ each?: number }
 export interface Caucus { kind: 'mod' | 'unmod'; topic: string; /** dakika */ total: number; /** saniye */ each: number; done: number; /** Uzatma, dakika */ ext?: number; speaker?: string }
 export type DocStatus = 'Geldi' | 'Düzeltilecek' | 'Onaylandı' | 'Tanıtıldı' | 'Geçti' | 'Düştü'
-export interface Doc { id: string; kind: 'Working paper' | 'Resolution' | 'Amendment'; name: string; by: string; status: DocStatus }
+export interface Doc { id: string; kind: 'Working paper' | 'Resolution' | 'Amendment' | 'Directive' | 'Bill'; name: string; by: string; status: DocStatus }
 /** Study guide sorusuna verilen cevap */
 export interface Qtba { id: string; q: string; stance: string; why: string; who: string; how: string; proof: string }
 export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[]; /** Seçilmezse konferansın kuralları geçerlidir. */ ruleset?: RulesetId; caucus?: Caucus; docs?: Doc[]; log?: { id: string; at: string; text: string }[] }

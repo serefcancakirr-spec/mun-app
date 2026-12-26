@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Bag, Hall, Icon, Road } from '../art'
 import { Bites, Rings } from '../play'
 import { catchUp, lateLines } from '../data/catchup'
+import { specialCatch, specialOf, speak } from '../data/special'
 import { findCountry } from '../data/countries'
 import { topicHref } from '../data/depth'
 import { trackOf } from '../data/lessons'
@@ -51,13 +52,13 @@ export function Journey({ title, children }: { title: string; children: ReactNod
 /** Konferans sürerken ilk sayfa. İkinci günden sonra, geç katılanın yetişmesine yardım eder. */
 function During({ p }: { p: Plan }) {
   const { data, conf } = useStore(), [start, save] = useDate()
-  const day = 1 - p.left, last = p.end === 0 && day > 1, track = trackOf(data.track, conf?.ruleset ?? data.intro?.ruleset), en = conf ? findCountry(conf.country).en : 'Kenya'
+  const day = 1 - p.left, last = p.end === 0 && day > 1, track = trackOf(data.track, conf?.ruleset ?? data.intro?.ruleset), en = conf ? findCountry(conf.country).en : 'Kenya', sp = specialOf(conf?.committee)
   const days = <LiveAsk key={start + p.end} start={start} end={planEnd(data, conf)} label="Kaydet" onSave={save} />
   return <><section className="today live"><Hall /><div className="sheet"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></div></section><Rings />
     {p.end === null && day > 1 && <section className="home"><h2>Konferans ne zaman bitiyor?</h2><p>Son günü bilirsek sana o güne uygun adımları gösteririz.</p>{days}</section>}
     {day > 1 && <><section className="home"><h2>{last ? 'Son gün için' : 'Buradan yetiş'}</h2><p>{last ? 'Çoğu komite son gün taslakları bitirir ve oylar. Senin komiten farklıysa başkanı dinle.' : 'Yeni başladıysan sırayla git. Her adım birkaç dakika sürer.'}</p>
-      <ul className="hub">{catchUp[last ? 'son' : 'orta'].filter(x => !x.track || x.track === track).map(x => <li key={x.t}><a href={x.href === 'konu' ? topicHref(conf?.topic) : x.href}><b>{x.t}</b><span>{x.d}</span></a></li>)}</ul></section>
-      <section className="home"><h2>Komiteye yeni girdiysen söyle</h2><ul className="cards">{lateLines.map(([a, b]) => <li key={a}><p lang="en">{a.replace('Kenya', en)}</p><small>{b}</small></li>)}</ul></section></>}
+      <ul className="hub">{(sp ? specialCatch[sp] : catchUp[last ? 'son' : 'orta'].filter(x => !x.track || x.track === track)).map(x => <li key={x.t}><a href={x.href === 'konu' ? topicHref(conf?.topic) : x.href}><b>{x.t}</b><span>{x.d}</span></a></li>)}</ul></section>
+      <section className="home"><h2>Komiteye yeni girdiysen söyle</h2><ul className="cards">{lateLines.slice(sp ? 1 : 0).map(([a, b]) => <li key={a}><p lang="en">{sp ? speak(a, en, true).replace('with a clause', 'you') : a.replace('Kenya', en)}</p><small>{b}</small></li>)}</ul></section></>}
     <ul className="hub">{day === 1 && <li><a href="#rehber/ilkgun"><b>Günün akışı</b><span>Şimdi ne olacak, ne yapmalıyım?</span></a></li>}<li><a href="#yaz"><b>Konuşmam ve yazılarım</b><span>Kürsüye çıkmadan bir kez daha oku</span></a></li><li><a href="#arastir"><b>Notlarım</b><span>Kaynakların ve bulduğun bilgiler</span></a></li><li><a href="#ceviri"><b>Hazır cümleler</b><span>Tanışma, müzakere ve oylama için</span></a></li></ul>
     {(p.end !== null || day === 1) && <details><summary>Konferansın günlerini düzelt</summary>{days}</details>}</>
 }

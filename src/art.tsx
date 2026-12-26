@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { benches, specialOf } from './data/special'
 import { countries, findCountry } from './data/countries'
 import { getLang, t } from './i18n'
 import { useStore } from './lib/store'
@@ -16,7 +17,7 @@ export const Icon = ({ n }: { n: string }) => <svg className="ic" viewBox="0 0 2
 /** Ülke kodlarından ülkeler, 'NO FR' gibi */
 export const byCode = (codes: string) => codes.split(' ').map(x => countries.find(c => c.code === x)!)
 /** Plakadaki ülke adı, seçili dilde ve büyük harfle */
-export const plateOf = (country: string) => { const c = findCountry(country); return getLang() === 'en' ? c.en.toUpperCase() : c.tr.toLocaleUpperCase('tr') }
+export const plateOf = (country: string) => { const c = findCountry(country); return !c.code ? c.en.toUpperCase() : getLang() === 'en' ? c.en.toUpperCase() : c.tr.toLocaleUpperCase('tr') }
 /** Uzun adlar kutuya sığsın diye yazı küçülür. */
 const fit = (s: string, wide: number, big: number) => Math.min(big, wide / (s.length * 0.66))
 
@@ -49,8 +50,8 @@ export function Road({ stops, at, open, onOpen }: { stops: Stop[]; at: number; o
 const Seat = ({ x, y, name, s = 1, me }: { x: number; y: number; name: string; s?: number; me?: boolean }) => <g transform={`translate(${x} ${y}) scale(${s})`}><g className={me ? 'hop' : undefined}><circle cy="-30" r="12" fill={me ? '#c98263' : '#f0b8a0'} /><path d="M-19 0q0-20 19-20t19 20z" fill={me ? '#ffb400' : '#7a86c9'} /></g><rect x="-33" y="-6" width="66" height="22" rx="5" fill={me ? '#ffd23f' : '#fff'} /><text y="5.500" dominantBaseline="central" textAnchor="middle" fontSize={fit(name, 60, 13)} fontWeight="800" fill={me ? '#2a0f17' : '#641327'}>{name}</text></g>
 /** Komite salonu. Öğrencinin ülkesi en öndeki sırada oturur. */
 export function Hall() {
-  const { conf } = useStore(), mine = conf ? findCountry(conf.country).code : ''
-  const [a, b, c, d, e, f] = byCode('NO FR BR EG JP GH IN').filter(x => x.code !== mine).map(x => plateOf(x.tr))
+  const { conf } = useStore(), sp = specialOf(conf?.committee), mine = conf ? findCountry(conf.country).code : ''
+  const [a, b, c, d, e, f] = sp ? benches[sp] : byCode('NO FR BR EG JP GH IN').filter(x => x.code !== mine).map(x => plateOf(x.tr))
   return <svg className="hall3" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     {[20, 76, 278, 334].map((x, i) => <g key={x}><path d={`M${x} 10v74`} stroke="#2a1d6b" strokeWidth="4" /><path d={`M${x} 12h36v26H${x}z`} fill={['#ff6b5e', '#ffd23f', '#4fd1c5', '#ff8fc0'][i]} /><path d={`M${x} 25h36v13H${x}z`} fill="#fff" /></g>)}
     <circle cx="195" cy="46" r="36" fill="#ffffff22" /><circle cx="195" cy="46" r="28" fill="none" stroke="#fff" strokeWidth="3" /><path d="M167 46h56M195 18c-17 17-17 39 0 56M195 18c17 17 17 39 0 56" stroke="#fff" strokeWidth="3" fill="none" />

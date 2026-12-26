@@ -114,7 +114,7 @@ export function parseData(text: string): Data | null {
       && ['seats', 'queue', 'motions'].every(k => Array.isArray(d.chair?.[k])) && ['docs', 'log'].every(k => d.chair[k] === undefined || Array.isArray(d.chair[k]))
       && Array.isArray(d.conferences) && d.conferences.every((c: Conference) => c && typeof c.id === 'string' && ['hmun', 'una', 'thimun'].includes(c.ruleset)
         && ['name', 'country', 'committee', 'keywords', 'speech', 'start', 'end', 'deadline'].every(k => typeof c[k as keyof Conference] === 'string')
-        && [c.notes, c.paper, c.done, c.resolution?.clauses].every(Array.isArray) && (c.qtba === undefined || Array.isArray(c.qtba)))
+        && [c.notes, c.paper, c.done, c.resolution?.clauses].every(Array.isArray) && (c.qtba === undefined || Array.isArray(c.qtba)) && (c.orders === undefined || Array.isArray(c.orders)) && (c.bill === undefined || (Array.isArray(c.bill?.findings) && Array.isArray(c.bill.sections))))
     return ok ? d : null
   } catch { return null }
 }

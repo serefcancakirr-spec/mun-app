@@ -1,4 +1,5 @@
 import { lessonsFor, trackOf } from '../data/lessons'
+import { specialOf } from '../data/special'
 import { dayKey } from './daily'
 import { daysUntil } from './logic'
 import { basics, learningPath, type Item } from './path'
@@ -20,7 +21,7 @@ function tasksFor(d: Data, c: Conference | undefined, left: number, deadline: nu
   const done = ticks(d, c), track = trackOf(d.track, c?.ruleset), rule = lessonsFor(track).filter(l => l.ruleset).map(l => 'ders-' + l.id)
   const manual = (key: string, tick: string, title: string, why: string, href: string): Task => ({ key, tick, title, why, href, done: done.includes(tick) })
   const paper = !done.includes('paper') && (deadline === null ? left > 7 : deadline >= 0)
-  const urgent = ['ders-nedir', 'konu', 'ders-konusma', 'konusma'], soon = [...urgent, 'ders-arastirma', 'not', ...rule.slice(0, 2), 'durum']
+  const urgent = ['ders-nedir', 'ders-kriz', 'ders-senato', 'ders-roma', 'konu', 'ders-konusma', 'konusma'], soon = [...urgent, 'ders-arastirma', 'not', ...rule.slice(0, 2), 'durum', 'ders-directive', 'ders-tasari', 'belge', 'ozel']
   const wanted = (k: string) => (k === 'paper' || k === 'ders-paper' ? paper : left <= 2 ? urgent.includes(k) : left <= 7 ? soon.includes(k) : true) && !(d.intro?.level === 'some' && basics.includes(k))
   const list: Task[] = learningPath(d, c).flatMap(s => s.items).filter(i => wanted(i.key))
     // Az gün varken bir not bile işe yarar.
@@ -43,7 +44,7 @@ export function makePlan(d: Data, c?: Conference, now = new Date()): Plan | null
   const date = planDate(d, c), left = daysUntil(date, now)
   if (left === null) return null
   const end = daysUntil(planEnd(d, c), now), deadline = c ? daysUntil(c.deadline, now) : null
-  const sig = [date, c?.id, c?.deadline, trackOf(d.track, c?.ruleset), d.intro?.level].join('|')
+  const sig = [date, c?.id, specialOf(c?.committee), c?.deadline, trackOf(d.track, c?.ruleset), d.intro?.level].join('|')
   if (left <= 0) return { left, phase: Math.max(left, end ?? left + LONGEST - 1) < 0 ? 'sonra' : 'gun', short: false, today: [], later: [], sig, end }
   const { list, last, paper } = tasksFor(d, c, left, deadline), all = [...list, ...last]
   const kept = d.plan?.day === dayKey(now) && d.plan.sig === sig ? d.plan.keys : null

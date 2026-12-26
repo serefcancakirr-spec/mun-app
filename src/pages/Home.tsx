@@ -19,6 +19,7 @@ import { Bites, Rings } from '../play'
 import { UpcomingCard } from './Upcoming'
 import { DateAsk, Journey, Planner } from './Planner'
 import { isNew, Welcome } from './Welcome'
+import { roleHints, specialOf } from '../data/special'
 import { makePlan } from '../lib/plan'
 import { Area, Copy, Field, Select, Text } from '../ui'
 
@@ -31,6 +32,7 @@ const checklist: [string, string][] = [
 /** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
 const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
+  ['ogren/kriz', 'Senatoda ya da kriz komitesindeyim', 'Karakterini, directive’i, tasarıyı ve oylamayı öğren'],
   ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
   ['salon', 'Oturumda ne diyeceğimi bilmiyorum', 'İhtiyacına dokun, cümle büyük harflerle çıksın'],
@@ -50,9 +52,21 @@ const help: [string, string, string][] = [
   ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
 ]
 const helpList = (list: typeof help) => <ul className="links help">{list.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
-const Help = () => <>{helpList(help.slice(0, 7))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(7))}</details></>
+const Help = () => <>{helpList(help.slice(0, 8))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(8))}</details></>
 
 export const CountryField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => <Field label="Ülke">{id => <><input id={id} list="countries" required value={value} autoComplete="off" onChange={e => onChange(e.target.value)} /><datalist id="countries">{countries.map(x => <option key={x.code} value={getLang() === 'en' ? x.en : x.tr}>{getLang() === 'en' ? x.tr : x.en}</option>)}</datalist></>}</Field>
+
+/** Komite, temsil edilen ülke ya da kişi ve konu. Senato ve kriz komitelerinde ülke yerine karakter sorulur. */
+export function WhoFields({ c, set }: { c: Draft; set: (p: Partial<Draft>) => void }) {
+  const topic = topics.findIndex(t => t.tr === c.topic), sp = specialOf(c.committee)
+  const pick = (committee: string) => { const next = specialOf(committee); set({ committee, ...(next !== sp && { country: '', topic: next ? '' : topics[0].tr, keywords: next ? '' : topics[0].keywords[0] }) }) }
+  return <><Select label="Komite" value={c.committee} onChange={pick} options={committees.map(x => [x.id, x.name])} />
+    {sp ? <><Text label="Karakterin" hint={roleHints[sp]} required value={c.country} onChange={country => set({ country })} /><Text label="Konu ya da olay" value={c.topic} onChange={t => set({ topic: t })} /></>
+      : <><CountryField value={c.country} onChange={country => set({ country })} />
+        <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; set(t ? { topic: t.tr, keywords: t.keywords[0] } : { topic: '', keywords: '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
+        {topic < 0 && <Text label="Konunun adı" value={c.topic} onChange={t => set({ topic: t })} />}</>}
+    {(sp || topic < 0) && <Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => set({ keywords })} />}</>
+}
 
 type Draft = Omit<Conference, 'id'>
 export const blankConference = (): Draft => ({
@@ -66,12 +80,8 @@ export const withConference = (d: Data, c: Draft): Data => {
 }
 
 function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Conference>) => void }) {
-  const topic = topics.findIndex(t => t.tr === c.topic)
   return <><div className="grid2">
-    <CountryField value={c.country} onChange={country => set({ country })} />
-    <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; set(t ? { topic: t.tr, keywords: t.keywords[0] } : { topic: '', keywords: '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
-    {topic < 0 && <><Text label="Konunun adı" value={c.topic} onChange={t => set({ topic: t })} /><Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => set({ keywords })} /></>}
-    <Select label="Komite" value={c.committee} onChange={committee => set({ committee })} options={committees.map(x => [x.id, x.name])} />
+    <WhoFields c={c} set={set} />
     <Select label="Kurallar" value={c.ruleset} onChange={v => set({ ruleset: v as RulesetId })} options={rulesetOptions} />
   </div>
   <details><summary>Konferansın adını ve tarihlerini ekle (isteğe bağlı)</summary><div className="grid2">
@@ -132,13 +142,13 @@ export function Home() {
 
     <section className="home"><h2>Takıldığım yer</h2><p>Sana uyan cümleye dokun, doğru sayfa açılsın.</p><Help /></section>
 
-    <section className="home"><h2>Ülkem ve konum</h2>
+    <section className="home"><h2>{specialOf(c?.committee) ? 'Karakterim ve konum' : 'Ülkem ve konum'}</h2>
       {!c ? <><p>Ülkeni ve konunu seçersen aramalar ve yazma sayfaları sana göre hazırlanır. Bilmiyorsan boş bırak, dersler ve rehberler yine çalışır.</p><NewConference /></> : <>
         <div className="mine"><div className="placard"><p>{c.name}</p><h3>{c.country}</h3><p>{[com, c.topic].filter(Boolean).join(', ')}</p></div>
           <div>{g ? <><h3>Konu kısaca</h3><p>{g.summary}</p><a href={topicHref(c.topic)}>Rehberin tamamını oku</a></> : <><h3>Konu kısaca</h3><p>Bu konu için hazır rehber yok. Araştır sayfasındaki ilk soruyla başla.</p><a href="#arastir">Araştırmaya başla</a></>}</div></div>
         <div className="cols">{g && <div><h3>Temel kelimeler</h3><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></div>}
           <div><h3>Notlarım</h3>{c.notes.length ? <>{c.notes.slice(-3).reverse().map(n => <div className="note" key={n.id}><b>{n.title}</b><p>{n.claim}</p></div>)}<a href="#arastir">{c.notes.length > 3 ? `${c.notes.length} notun hepsini gör` : 'Not eklemeye devam et'}</a></> : <p>Henüz not yok. <a href="#arastir">İlk notunu al</a>, burada görünsün.</p>}</div></div>
-        <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Ülkeyi, konuyu ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>
+        <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Bilgilerimi ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>
         {edit && <div className="panel"><Details c={c} set={setConf} /><div className="row"><button onClick={() => remove(`${c.name} silindi.`, d => ({ ...d, conferences: d.conferences.filter(x => x.id !== c.id), room: d.room?.filter(n => n.conf !== c.id) }))}>Bu çalışmayı sil</button></div></div>}</>}</section>
 
     {c && <details><summary>Konferans tarihleri ve hazırlık listesi</summary>

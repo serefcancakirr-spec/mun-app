@@ -54,13 +54,14 @@ export function buildSearch(s: SearchInput, year: number): { query: string; tip:
 
 /* ---------- Not kontrolü ---------- */
 /** Bir nota bakıp eksiklerini söyler. Bilginin doğruluğunu bilemez. */
-export function noteHints(n: Note): string[] {
+export function noteHints(n: Note, role = false): string[] {
   const out: string[] = [], all = `${n.title} ${n.claim}`, count = n.claim.trim().split(/\s+/).filter(Boolean).length
   if (/wikipedia/i.test(n.title + n.url) || /vikipedi/i.test(n.title)) out.push('Vikipedi’yi kaynak gösterme. Sayfanın altındaki asıl kaynağı aç.')
   else if (!n.url.trim()) out.push('Bağlantı yok. Kaynağı sonra bulamayabilirsin.')
   if (!/\b(19|20)\d\d\b/.test(all)) out.push('Yıl yok. Kaynağın tarihini adının yanına ekle.')
   if (count < 5) out.push('Çok kısa. Üç hafta sonra okusan anlayacağın kadar yaz.')
   else if (count > 70) out.push('Uzun. Kopyaladıysan kendi cümlene çevir, iki üç cümleye indir.')
+  if (role) return out
   if (n.q === 1 && !/\d+\/\d+|\/RES\/|\b\d{3,4}\s*\((19|20)\d\d\)/i.test(all)) out.push('Karar numarası yok. Yazında kullanabilmek için numarayı ekle.')
   if (n.q === 4 && !/\d/.test(n.claim)) out.push('Sayı yok. Bu soru için ölçülmüş bir veri bul.')
   return out

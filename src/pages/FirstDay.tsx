@@ -1,3 +1,4 @@
+import { speak, specialOf } from '../data/special'
 import { findCountry } from '../data/countries'
 import { bag, daySteps, hmunDay } from '../data/firstday'
 import { trackOf } from '../data/lessons'
@@ -9,7 +10,7 @@ const useTrack = () => { const { data, conf } = useStore(); return trackOf(data.
 export function DayFlow() {
   const { conf } = useStore(), track = useTrack(), en = conf ? findCountry(conf.country).en : 'Kenya'
   return <ol className="path flowday">{daySteps.filter(s => !s.track || s.track === track).map((s, i) => <li key={s.t}><details open={i === 0}><summary><b>{i + 1}</b><span>{s.t}<small>{s.when}</small></span></summary>
-    <p>{s.what}</p><ul>{s.you.map(x => <li key={x}>{x}</li>)}</ul>{s.say && <dl className="list">{s.say.map(([a, b]) => <div key={a}><dt lang="en">{a.replace('Kenya', en)}</dt><dd>{b}</dd></div>)}</dl>}</details></li>)}</ol>
+    <p>{s.what}</p><ul>{s.you.map(x => <li key={x}>{x}</li>)}</ul>{s.say && <dl className="list">{s.say.map(([a, b]) => <div key={a}><dt lang="en">{speak(a, en, !!specialOf(conf?.committee))}</dt><dd>{b}</dd></div>)}</dl>}</details></li>)}</ol>
 }
 export const Hours = () => <><p>HMUN 2027’nin ilk günü, 28 Ocak Perşembe:</p><dl className="list hours">{hmunDay.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></>
 

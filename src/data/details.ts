@@ -1,3 +1,5 @@
+import { specialDetails } from './specialLessons'
+
 /** Derslerin ayrıntısı. Anahtarlar lessons.ts içindeki ders kimlikleridir. */
 export interface Detail {
   /** Bu dersi neden okumalı? */
@@ -12,6 +14,7 @@ export interface Detail {
 }
 
 export const details: Record<string, Detail> = {
+  ...specialDetails,
   nedir: {
     why: 'Diğer bütün dersler buradaki dört kelimeye dayanır: delege, komite, başkan ve karar.',
     heads: ['MUN ne demek?', 'Sen kimsin?', 'Komitede ne yaparsın?', 'Münazaradan farkı ne?'],

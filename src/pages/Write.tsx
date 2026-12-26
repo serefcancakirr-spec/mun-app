@@ -2,14 +2,22 @@ import { useState } from 'react'
 import { committees } from '../data/committees'
 import { findCountry } from '../data/countries'
 import { op, pre } from '../data/phrases'
-import { questions } from '../data/questions'
+import { questionsFor } from '../data/roles'
 import { rulesets } from '../data/rules'
 import { resolutionParts, resolutionText, submitterNames, speechSeconds, uid, words } from '../lib/logic'
 import { addSub, councilOnly } from '../lib/review'
 import { useStore } from '../lib/store'
 import type { Clause, Conference } from '../lib/types'
+import { specialOf } from '../data/special'
+import { BillWrite, Orders } from './SpecialWrite'
 import { Review } from './ResolutionTools'
 import { Area, Copy, Tabs, Text, Timer } from '../ui'
+
+const speechLines = {
+  kriz: ['Colleagues, we do not have much time.', 'I can offer [people / money / information] today.', 'If we wait, we will lose [place].', 'I ask this cabinet to act before [time].'],
+  senato: ['Madam President, I rise to speak on behalf of the people of [state].', 'This bill does one simple thing: [purpose].', 'It will help families in every state.', 'I urge my colleagues on both sides to vote yea, and I yield the floor.'],
+  roma: ['Conscript fathers, I speak for the safety of the Republic.', 'You all know what is happening in [place].', 'I propose that the Senate decree [action].', 'Those who agree, come to this side.'],
+}
 
 function Resolution({ c }: { c: Conference }) {
   const { setConf, remove } = useStore()
@@ -44,19 +52,21 @@ function Resolution({ c }: { c: Conference }) {
 export function Write() {
   const { conf, setConf } = useStore()
   const c = conf as Conference
-  const [tab, setTab] = useState<'paper' | 'speech' | 'res'>('paper')
+  const sp = specialOf(c.committee), questions = questionsFor(c.committee)
+  const [tab, setTab] = useState<'paper' | 'speech' | 'res' | 'order' | 'bill'>(sp === 'kriz' ? 'order' : sp ? 'bill' : 'paper')
   const rs = rulesets[c.ruleset], com = committees.find(x => x.id === c.committee), en = findCountry(c.country).en
   const setPaper = (i: number, v: string) => setConf({ paper: c.paper.map((x, n) => (n === i ? v : x)) })
   const count = words(c.paper.slice(0, 3).join(' '))
   return <><h1>Yaz</h1>
-    <Tabs value={tab} onChange={setTab} options={[['paper', 'Position paper'], ['speech', 'Konuşma'], ['res', 'Karar']]} />
-    <p>{tab === 'paper' ? <><a href="#rehber/paper">Örnek yazılara bak</a> ya da <a href="#rehber/kendin">kendi cümlelerinle yazmayı öğren</a>.</> : tab === 'speech' ? <><a href="#rehber/acilis">Üç örnek konuşmayı incele</a>.</> : <><a href="#rehber/karar">Örnek kararlara ve madde kurma aracına bak</a>.</>}</p>
+    <Tabs value={tab} onChange={setTab} options={sp === 'kriz' ? [['order', 'Directive ve notlar'], ['speech', 'Konuşma'], ['paper', 'Position paper']] : sp === 'senato' ? [['bill', 'Yasa tasarısı'], ['speech', 'Konuşma'], ['paper', 'Position paper'], ['res', 'Karar']] : sp ? [['bill', 'Senato kararı'], ['order', 'Gizli notlar'], ['speech', 'Konuşma'], ['paper', 'Position paper']] : [['paper', 'Position paper'], ['speech', 'Konuşma'], ['res', 'Karar']]} />
+    <p>{tab === 'order' ? <><a href="#ogren/directive">Directive nasıl yazılır, oku</a>.</> : tab === 'bill' ? <><a href={sp === 'roma' ? '#ogren/roma' : '#ogren/tasari'}>{sp === 'roma' ? 'Roma Senatosu dersini aç' : 'Tasarının bölümlerini öğren'}</a>.</> : tab === 'paper' ? <><a href="#rehber/paper">Örnek yazılara bak</a> ya da <a href="#rehber/kendin">kendi cümlelerinle yazmayı öğren</a>.</> : tab === 'speech' ? <><a href="#rehber/acilis">Üç örnek konuşmayı incele</a>.</> : <><a href="#rehber/karar">Örnek kararlara ve madde kurma aracına bak</a>.</>}</p>
     {tab === 'paper' && <div className="cols"><section>{rs.paper.map((p, i) => <Area key={p.title} label={p.title} hint={p.hint} value={c.paper[i] ?? ''} onChange={v => setPaper(i, v)} />)}<Area label="Kaynaklar" rows={4} value={c.paper[3] ?? ''} onChange={v => setPaper(3, v)} />
-      <p>{count} kelime. Tek satır aralıklı bir sayfa yaklaşık 500 kelimedir.</p><div className="row"><Copy main text={`Committee: ${com?.short}\nTopic: ${c.keywords}\nCountry: ${en}\n\n${c.paper.slice(0, 3).join('\n\n')}\n\nReferences\n${c.paper[3]}`}>Position paper’ı kopyala</Copy></div></section>
+      <p>{count} kelime. Tek satır aralıklı bir sayfa yaklaşık 500 kelimedir.</p><div className="row"><Copy main text={`Committee: ${com?.short}\nTopic: ${c.keywords}\n${sp ? 'Role' : 'Country'}: ${en}\n\n${c.paper.slice(0, 3).join('\n\n')}\n\nReferences\n${c.paper[3]}`}>Position paper’ı kopyala</Copy></div></section>
       <section><h2>Notların</h2>{c.notes.length ? [...c.notes].sort((a, b) => a.q - b.q).map(n => <div className="note" key={n.id}><small>{questions[n.q]?.short}</small><h3>{n.title}</h3><p>{n.claim}</p></div>) : <p>Henüz not yok. <a href="#arastir">Araştırmaya</a> başlarsan notların burada, yazdığın yerin yanında durur.</p>}</section></div>}
     {tab === 'speech' && <div className="cols"><section><Area label="Konuşman (İngilizce)" rows={13} value={c.speech} onChange={speech => setConf({ speech })} />
       <p>{words(c.speech)} kelime, yaklaşık {speechSeconds(c.speech)} saniye. Süren {rs.speechSeconds} saniye.{speechSeconds(c.speech) > rs.speechSeconds && <b> Biraz kısalt.</b>}</p>
-      <h3>Sıra</h3><ol><li>Dikkat çek: bir sayı, olay ya da soru.</li><li>Ülkenin tutumunu söyle.</li><li>En çok iki somut çözüm öner.</li><li>Kimlerle çalışmak istediğini söyle.</li></ol></section>
-      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><p><a href="#prova">Sesini kaydederek prova yap</a></p><h3>Kürsü kalıpları</h3><ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{c.ruleset === 'thimun' ? `${en} yields the floor to the Chair.` : `${en} yields the remainder of its time to the Chair.`}</li></ul></section></div>}
+      <h3>Sıra</h3><ol><li>Dikkat çek: bir sayı, olay ya da soru.</li><li>{sp ? 'Kim olduğunu ve ne istediğini söyle.' : 'Ülkenin tutumunu söyle.'}</li><li>En çok iki somut çözüm öner.</li><li>Kimlerle çalışmak istediğini söyle.</li></ol></section>
+      <section><Timer seconds={rs.speechSeconds}><p>Prova süresi</p></Timer><p><a href="#prova">Sesini kaydederek prova yap</a></p><h3>Kürsü kalıpları</h3>{sp ? <ul lang="en">{speechLines[sp].map(x => <li key={x}>{x}</li>)}</ul> : <ul lang="en"><li>Honorable Chair, distinguished delegates,</li><li>The delegation of {en} firmly believes that…</li><li>{en} would like to draw the committee’s attention to…</li><li>{c.ruleset === 'thimun' ? `${en} yields the floor to the Chair.` : `${en} yields the remainder of its time to the Chair.`}</li></ul>}</section></div>}
+    {tab === 'order' && <Orders c={c} />}{tab === 'bill' && <BillWrite c={c} />}
     {tab === 'res' && <Resolution c={c} />}</>
 }

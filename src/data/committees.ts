@@ -1,4 +1,4 @@
-export interface Committee { id: string; name: string; short: string; site: string; organ: string }
+export interface Committee { id: string; name: string; short: string; site: string; organ: string; /** Ülke yerine bir kişinin temsil edildiği komiteler */ special?: 'kriz' | 'senato' | 'roma' }
 
 export const committees: Committee[] = [
   {"id":"GA1","name":"Genel Kurul 1. Komite (DISEC)","short":"DISEC","site":"disarmament.unoda.org","organ":"General Assembly"},
@@ -18,5 +18,9 @@ export const committees: Committee[] = [
   {"id":"UNODC","name":"Uyuşturucu ve Suç (UNODC)","short":"UNODC","site":"unodc.org","organ":"Commission on Narcotic Drugs"},
   {"id":"NATO","name":"NATO","short":"NATO","site":"nato.int","organ":"North Atlantic Council"},
   {"id":"EU","name":"Avrupa Birliği","short":"Avrupa Birliği","site":"europa.eu","organ":"Council of the European Union"},
+  {"id":"CRISIS","name":"Kriz komitesi","short":"Kriz komitesi","site":"britannica.com","organ":"Crisis Committee","special":"kriz"},
+  {"id":"JCC","name":"Ortak kriz komitesi (JCC)","short":"JCC","site":"britannica.com","organ":"Joint Crisis Committee","special":"kriz"},
+  {"id":"SENATE","name":"Senato (ABD)","short":"ABD Senatosu","site":"congress.gov","organ":"United States Senate","special":"senato"},
+  {"id":"ROMA","name":"Senato (Roma)","short":"Roma Senatosu","site":"britannica.com","organ":"Senate of Rome","special":"roma"},
   {"id":"X","name":"Başka bir komite","short":"Başka bir komite","site":"un.org","organ":"Committee"},
 ]

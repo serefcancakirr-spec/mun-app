@@ -1,3 +1,6 @@
+import { billGaps, billText, newBill, newOrder, orderGaps, orderText, senateResult, shareResult } from './special'
+import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
+import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
@@ -390,5 +393,36 @@ describe('veri', () => {
     expect(splitQuestions('1. How can states\nact together?\n2) Who pays?\n- Why?')).toEqual(['How can states act together?', 'Who pays?', 'Why?'])
     const x = { id: 'a', q: 'Who pays?', stance: 'UNEP', why: '', who: 'fon', how: '', proof: '' }
     expect(missing(x)).toHaveLength(3); expect(qtbaText([x])).toBe('1. Who pays?\nÜlkemin cevabı: UNEP\nKim yapacak, kim ödeyecek? fon')
+  })
+})
+
+describe('senato ve kriz komiteleri', () => {
+  const conf = (committee: string, x: object = {}) => ({ id: 'c', ruleset: 'hmun', name: '', country: 'Minister of Defence', committee, topic: 'x', keywords: 'x', start: '', end: '', deadline: '', notes: [], speech: '', paper: ['', '', '', ''], resolution: { title: '', sponsors: '', signatories: '', clauses: [] }, done: [], ...x }) as unknown as Conference
+  it('eksik parçaları söyler, tamamsa susar', () => {
+    const o = { ...newOrder('a'), who: 'the Coast Guard', what: 'to move four rescue boats to the port.' }
+    expect(orderText(o, 'Minister of Defence')).toBe('PERSONAL DIRECTIVE\nFrom: Minister of Defence\n\nI order the Coast Guard to move four rescue boats to the port.')
+    expect(orderGaps(o)).toHaveLength(3)
+    expect(orderGaps({ ...o, how: 'With medics', when: 'by 18:00', backup: 'Use the pier' })).toEqual([])
+    expect(orderText({ ...newOrder('b', 'mesaj'), who: 'France', what: 'We want peace', goal: 'Please answer today' }, 'X')).toBe('COMMUNIQUÉ\nFrom: X\nTo: France\n\nWe want peace.\nPlease answer today.')
+  })
+  it('tasarının bölümlerini sırayla numaralar', () => {
+    const b = { ...newBill(), title: 'Water Act', purpose: 'protect water', sections: [{ id: 'a', head: 'Testing', text: 'The Secretary shall test water' }], start: '180 days after enactment' }
+    const t = billText(b); expect(t).toContain('SECTION 1. SHORT TITLE.'); expect(t).toContain('SEC. 2. TESTING.\nThe Secretary shall test water.'); expect(t).toContain('SEC. 3. EFFECTIVE DATE.')
+    expect(billGaps(b)).toHaveLength(2); expect(billText(b, true)).not.toContain('Congress')
+  })
+  it('gereken oyu hesaplar', () => {
+    expect(senateResult('cloture', 59).pass).toBe(false); expect(senateResult('cloture', 60).pass).toBe(true)
+    expect(senateResult('yasa', 50)).toEqual({ need: 51, pass: false, tie: true }); expect(senateResult('veto', 66).pass).toBe(false); expect(senateResult('anlasma', 67).pass).toBe(true)
+    expect(shareResult(6, 4, 'cloture').pass).toBe(true); expect(shareResult(5, 5, 'yasa').pass).toBe(false); expect(shareResult(6, 3, 'veto').pass).toBe(true); expect(shareResult(0, 0, 'yasa').pass).toBe(false)
+  })
+  it('yolu, soruları ve kaydı komiteye göre kurar', () => {
+    const none = specialDrills.filter(d => d.answer < 0 || d.answer >= d.options.length); expect(none).toEqual([])
+    for (const id of ['CRISIS', 'JCC', 'SENATE', 'ROMA']) {
+      const c = conf(id), d = parseData(JSON.stringify({ ...emptyData, conferences: [{ ...c, orders: [], bill: newBill() }], active: 'c' }))!
+      expect(questionsFor(id)).toHaveLength(questions.length); expect(d.conferences).toHaveLength(1)
+      const items = learningPath(d, c).flatMap(s => s.items); expect(new Set(items.map(i => i.key)).size).toBe(items.length); expect(items.some(i => i.key === 'belge')).toBe(true)
+      expect(items.some(i => i.key === 'paper')).toBe(false); expect(specialNeeds[specialOf(id)!].length).toBeGreaterThan(8)
+    }
+    expect(specialOf('UNEP')).toBeUndefined(); expect(speak('I represent Kenya.', 'Cicero', true)).toBe('I am Cicero.')
   })
 })

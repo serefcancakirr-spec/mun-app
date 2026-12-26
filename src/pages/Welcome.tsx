@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { committees } from '../data/committees'
 import { findCountry } from '../data/countries'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
-import { topics } from '../data/topics'
 import { dayKey } from '../lib/daily'
 import { daysUntil, formatDate } from '../lib/logic'
 import { readInvite } from '../lib/invite'
@@ -11,7 +9,7 @@ import { useStore } from '../lib/store'
 import type { Data, Intro } from '../lib/types'
 import { Bag, plateOf, Says } from '../art'
 import { Select, Text } from '../ui'
-import { blankConference, CountryField, withConference } from './Home'
+import { blankConference, WhoFields, withConference } from './Home'
 import { LiveAsk } from './Planner'
 
 /** Uygulamayı daha önce hiç kullanmamış mı? */
@@ -27,7 +25,7 @@ export function Welcome() {
   const [step, setStep] = useState(steps[0]), at = steps.indexOf(step), next = () => setStep(steps[at + 1]), [level, setLevel] = useState<Intro['level']>(data.intro?.level ?? 'new')
   const [date, setDate] = useState(inv?.start ?? planDate(data, conf)), [end, setEnd] = useState(inv?.end ?? planEnd(data, conf)), [live, setLive] = useState(false)
   const [c, setC] = useState(() => conf ?? { ...blankConference(), ...(inv && { name: inv.name, ruleset: inv.ruleset }) })
-  const head = useRef<HTMLHeadingElement>(null), topic = topics.findIndex(t => t.tr === c.topic), left = daysUntil(date), began = left !== null && left <= 0
+  const head = useRef<HTMLHeadingElement>(null), left = daysUntil(date), began = left !== null && left <= 0
   useEffect(() => { if (at > 0) head.current?.focus() }, [at])
   const finish = (d: string, e: string, l = level, country = false) => {
     update(x => {
@@ -54,12 +52,9 @@ export function Welcome() {
       <p className="lead">Planı kalan güne göre kurarız. Az gün varsa yalnızca en gerekli adımlar kalır.</p>
       <Text label="Konferansın ilk günü" type="date" min={dayKey()} value={date} onChange={setDate} />
       <div className="row"><button className="main" disabled={left === null || left < 0}>Devam et</button><button type="button" onClick={() => { setDate(''); setEnd(''); next() }}>Henüz belli değil</button></div></> })}</form>}
-    {step === 2 && <form onSubmit={e => { e.preventDefault(); finish(date, end, level, true) }}>{Step({ title: 'Ülken belli mi?', children: <>
-      <div className="plate"><Bag look={3} sign={c.country.trim() ? plateOf(c.country) : '?'} /><p>Ülkeni ve konunu yazarsan aramalar ve yazma sayfaları sana göre hazırlanır.</p></div>
-      <div className="grid2"><CountryField value={c.country} onChange={country => setC({ ...c, country })} />
-        <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; setC({ ...c, topic: t?.tr ?? '', keywords: t?.keywords[0] ?? '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
-        {topic < 0 && <><Text label="Konunun adı" value={c.topic} onChange={t => setC({ ...c, topic: t })} /><Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => setC({ ...c, keywords })} /></>}
-        <Select label="Komite" value={c.committee} onChange={committee => setC({ ...c, committee })} options={committees.map(x => [x.id, x.name])} />
+    {step === 2 && <form onSubmit={e => { e.preventDefault(); finish(date, end, level, true) }}>{Step({ title: 'Kimi temsil ediyorsun?', children: <>
+      <div className="plate"><Bag look={3} sign={c.country.trim() ? plateOf(c.country) : '?'} /><p>Önce komiteni seç. Senato ya da kriz komitesindeysen ülke yerine karakterini sorarız.</p></div>
+      <div className="grid2"><WhoFields c={c} set={p => setC({ ...c, ...p })} />
         <Select label="Kurallar (bilmiyorsan böyle bırak)" value={c.ruleset ?? defaultRuleset} onChange={v => setC({ ...c, ruleset: v as RulesetId })} options={rulesetOptions} /></div>
       <div className="row"><button className="main">{began ? 'Başla' : 'Planımı göster'}</button>{!(inv && data.conferences.length) && <button type="button" onClick={() => finish(date, end)}>{began ? 'Şimdilik geç' : 'Daha belli değil, planı göster'}</button>}</div></> })}</form>}
     <div className="row">{(at > 0 || live) && <button className="plain" onClick={() => { if (step === 1 && live) setLive(false); else setStep(steps[at - 1]) }}>Geri</button>}

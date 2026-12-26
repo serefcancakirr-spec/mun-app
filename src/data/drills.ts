@@ -2,7 +2,7 @@ import { others } from './drillNotes'
 import { more } from './moreDrills'
 import type { Track } from './lessons'
 
-export type SetId = 'durum' | 'cumle' | 'ikna' | 'madde' | 'kaynak' | 'yetki'
+export type SetId = 'durum' | 'cumle' | 'ikna' | 'madde' | 'kaynak' | 'yetki' | 'ozel'
 export interface Drill {
   id: string; set: SetId
   /** Yalnızca tek bir usulde geçerliyse */

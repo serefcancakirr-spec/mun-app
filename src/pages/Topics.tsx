@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { committees } from '../data/committees'
 import { committeeAngle, depth, topicGroups, topicHref } from '../data/depth'
 import { checkedAt, docUrl, guides } from '../data/guides'
+import { specialOf } from '../data/special'
 import { topics } from '../data/topics'
 import { useStore } from '../lib/store'
 import { Flips, Sides, Steps } from '../play'
@@ -26,8 +27,8 @@ function Terms({ list }: { list: [string, string][] }) {
 function Angle({ name }: { name: string }) {
   const { conf } = useStore()
   const own = Object.keys(depth[name].angle)
-  const [id, setId] = useState(conf && conf.committee !== 'X' ? conf.committee : own[0])
-  return <div className="panel"><Select label="Komiten" value={id} onChange={setId} options={committees.map(c => [c.id, c.name])} />
+  const [id, setId] = useState(conf && conf.committee !== 'X' && !specialOf(conf.committee) ? conf.committee : own[0])
+  return <div className="panel"><Select label="Komiten" value={id} onChange={setId} options={committees.filter(x => !x.special).map(c => [c.id, c.name])} />
     <p role="status">{depth[name].angle[id] ?? <>{committeeAngle[id]} <small>Bu konu bu komitede daha az görülür, o yüzden genel soruyu gösteriyoruz.</small></>}</p></div>
 }
 

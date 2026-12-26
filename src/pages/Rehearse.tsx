@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { rulesets } from '../data/rules'
 import { speechSamples } from '../data/samples'
 import { calm, checks, levels, rescue } from '../data/stage'
+import { speak, specialOf } from '../data/special'
 import { findCountry } from '../data/countries'
 import { dayKey } from '../lib/daily'
 import { clock, formatDate, speechSeconds, uid, words } from '../lib/logic'
@@ -111,7 +112,7 @@ export function Rehearse() {
       <p><small>Kayıt yalnızca bu cihazda durur, hiçbir yere gönderilmez. Sayfadan çıkınca silinir.</small></p>
       <div className="row"><button className="main" disabled={!text} onClick={begin}>Kürsüye çık</button></div></section>
     <section className="home"><h2>Heyecanlanıyorsan</h2><dl className="list">{calm.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section>
-    <section className="home"><h2>Takılırsan söyle</h2><p>Bu cümleleri cep kartına yaz. Kimse takıldığını fark etmeyebilir.</p><dl className="list">{rescue.map(([a, b]) => <div key={a}><dt lang="en">{a.replace('Kenya', en)}</dt><dd>{b}</dd></div>)}</dl></section>
+    <section className="home"><h2>Takılırsan söyle</h2><p>Bu cümleleri cep kartına yaz. Kimse takıldığını fark etmeyebilir.</p><dl className="list">{rescue.map(([a, b]) => <div key={a}><dt lang="en">{speak(a, en, !!specialOf(conf?.committee))}</dt><dd>{b}</dd></div>)}</dl></section>
     {list.length > 0 && <details><summary>Provalarım<small>{`${list.length} deneme`}</small></summary><ul className="how">{list.slice(-10).reverse().map((r, i) => <li key={i}>{formatDate(r.at)}: {levels.find(l => l.id === r.level)?.title}, {`${r.sec} saniye`}</li>)}</ul></details>}
     <p><small>Hız önerisi, topluluk önünde konuşma için sık verilen dakikada 125–150 kelime aralığına dayanır (<a href="https://open.lib.umn.edu/commpractice/chapter/vocal-delivery/" target="_blank" rel="noopener noreferrer">Minnesota Üniversitesi</a>). Kürsü önerileri THIMUN’un açılış konuşması kitapçığından özetlendi.</small></p></>
 }

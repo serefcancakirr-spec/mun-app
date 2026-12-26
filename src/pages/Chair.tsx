@@ -75,7 +75,7 @@ export function ChairPage() {
   const n = rollCount(ch.seats, rs.quorum), here = ch.seats.filter(s => s.status !== 'absent'), quiet = [...here].sort((a, b) => a.spoken - b.spoken)
   const bump = (who: string, k: 'spoken' | 'asked' | 'moved', by = 1) => ch.seats.map(s => (s.name === who ? { ...s, [k]: Math.max(0, (s[k] ?? 0) + by) } : s))
   const next = () => { const [who, ...queue] = ch.queue; set({ queue, seats: bump(who, 'spoken') }); setTurn(turn + 1) }
-  const kinds = thimun ? ['Resolution', 'Amendment'] : ['Working paper', 'Resolution', 'Amendment']
+  const kinds = thimun ? ['Resolution', 'Amendment', 'Directive', 'Bill'] : ['Working paper', 'Resolution', 'Amendment', 'Directive', 'Bill']
   const pick = <Select label="Kurallar" value={rules} onChange={v => { set({ ruleset: v as RulesetId }); if (v === 'thimun' && d.kind === 'Working paper') setD({ ...d, kind: 'Resolution' }) }} options={rulesetOptions} />
   const guide = <p><a href="#rehber/baskanlik">Başkanlık rehberi</a>: hazırlık, ilk oturum, zor anlar ve durum alıştırması.</p>
   if (!ch.seats.length) return <><h1>Başkan masası</h1><p className="lead">Komiteni gir. Yoklama, konuşmacılar, öneriler, belgeler ve oylama tek yerden yürüsün.</p>{guide}

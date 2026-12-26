@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { drills, drillsFor, type Drill } from '../data/drills'
-import { lessonsFor, trackOf, tracks, type Track } from '../data/lessons'
+import { drills, drillsFor as shared, type Drill } from '../data/drills'
+import { specialDrills } from '../data/special'
+import { lessons, lessonsFor, trackOf, tracks, type Track } from '../data/lessons'
 import { groups, orders, plans, sets, talks, topicsOf, type Order, type PracticeId, type PracticeSet, type Talk } from '../data/practice'
 import { findCountry } from '../data/countries'
 import { shuffle } from '../lib/logic'
@@ -9,6 +10,8 @@ import type { Data } from '../lib/types'
 import { makeVotes, type VoteQuestion } from '../lib/votes'
 import { Tabs, Timer } from '../ui'
 
+/** Bu sayfada senato ve kriz soruları da görünür. */
+const drillsFor = (t: Track) => [...shared(t), ...specialDrills]
 type Q = Drill | VoteQuestion
 const dot = (s: string) => s.replace(/([^.!?;,])$/, '$1.')
 const idsOf = (id: PracticeId, t: Track) => id === 'sirala' ? orders.filter(o => !o.track || o.track === t).map(o => o.id) : id === 'konus' ? talks.map(x => x.id) : drillsFor(t).filter(d => d.set === id).map(d => d.id)
@@ -53,7 +56,7 @@ function Guide({ s }: { s: PracticeSet }) {
   const track = useTrack()
   return <><div className="cols"><section><h2>Nasıl çalışılır?</h2><ol className="how">{s.how.map(x => <li key={x}>{x}</li>)}</ol></section>
     <section><h2>İpuçları</h2><dl className="list">{s.tips.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section></div>
-    <p><b>Takılırsan şu derslere bak:</b> {lessonsFor(track).filter(l => s.lessons.includes(l.id)).map((l, n) => <span key={l.id}>{n > 0 && ', '}<a href={`#ogren/${l.id}`}>{l.title}</a></span>)}</p></>
+    <p><b>Takılırsan şu derslere bak:</b> {(s.id === 'ozel' ? lessons : lessonsFor(track)).filter(l => s.lessons.includes(l.id)).map((l, n) => <span key={l.id}>{n > 0 && ', '}<a href={`#ogren/${l.id}`}>{l.title}</a></span>)}</p></>
 }
 const Head = ({ s }: { s: PracticeSet }) => <><Back /><h1>{s.title}</h1><p className="lead">{s.goal}</p><p><b>Neden gerekli?</b> {s.why}</p></>
 

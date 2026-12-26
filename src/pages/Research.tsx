@@ -3,7 +3,8 @@ import { committees } from '../data/committees'
 import { findCountry } from '../data/countries'
 import { topicHref } from '../data/depth'
 import { guides } from '../data/guides'
-import { questions } from '../data/questions'
+import { questionsFor } from '../data/roles'
+import { specialOf } from '../data/special'
 import { topics } from '../data/topics'
 import { uid } from '../lib/logic'
 import { noteHints } from '../lib/research'
@@ -25,7 +26,7 @@ function NoteForm({ start = blank, onSave, onCancel }: { start?: typeof blank; o
 
 export function Research() {
   const { conf, setConf, remove } = useStore()
-  const c = conf as Conference
+  const c = conf as Conference, sp = specialOf(c.committee), questions = questionsFor(c.committee)
   const [open, setOpen] = useState(() => Math.max(0, questions.findIndex((_, i) => !c.notes.some(n => n.q === i))))
   const [form, setForm] = useState<string | null>(null)
   const country = findCountry(c.country), com = committees.find(x => x.id === c.committee) ?? committees[0], k = c.keywords.trim()
@@ -33,10 +34,10 @@ export function Research() {
   const save = (id: string, n: typeof blank) => { setConf({ notes: id ? c.notes.map(x => (x.id === id ? { ...x, ...n } : x)) : [...c.notes, { ...n, id: uid(), q: open }] }); setForm(null) }
   const all = questions.map((q, i) => q.title + '\n' + (c.notes.filter(n => n.q === i).map(n => `- ${n.title}${n.url ? ` (${n.url})` : ''}\n  ${n.claim}`).join('\n') || '- Eksik')).join('\n\n')
   const q = questions[open], mine = c.notes.filter(n => n.q === open), covered = new Set(c.notes.map(n => n.q))
-  const row = (n: Note) => { const hints = noteHints(n); return form === n.id
+  const row = (n: Note) => { const hints = noteHints(n, !!sp); return form === n.id
     ? <NoteForm key={n.id} start={n} onSave={x => save(n.id, x)} onCancel={() => setForm(null)} />
     : <div className="note" key={n.id}><h3>{/^https?:\/\//i.test(n.url) ? <a href={n.url} target="_blank" rel="noopener noreferrer">{n.title}</a> : n.title}</h3><p>{n.claim}</p>{hints.length ? <ul className="hints">{hints.map(h => <li key={h}>{h}</li>)}</ul> : <p className="ok">✓ Kaynak, tarih ve bilgi tamam.</p>}<div className="row"><button onClick={() => setForm(n.id)}>Düzenle</button><button onClick={() => remove('Not silindi.', d => ({ ...d, conferences: d.conferences.map(x => (x.id === c.id ? { ...x, notes: x.notes.filter(y => y.id !== n.id) } : x)) }))}>Sil</button></div></div> }
-  return <><h1>Araştır</h1><p className="lead">{c.country}, {c.topic || 'konu'} için altı soru. Her birine en az bir kaynak bul.{guides[c.topic] && <> Konuyu bilmiyorsan önce <a href={topicHref(c.topic)}>konu rehberini</a> oku.</>} Study guide’ın varsa önce <a href="#rehber/guide">onu çalış</a> ve <a href="#rehber/qtba">sorularını cevapla</a>. Nasıl arayacağını <a href="#rehber/arastirma">araştırma rehberinde</a> bulursun.</p>
+  return <><h1>Araştır</h1><p className="lead">{c.country}, {c.topic || 'konu'} için altı soru. Her birine en az bir kaynak bul.{guides[c.topic] && <> Konuyu bilmiyorsan önce <a href={topicHref(c.topic)}>konu rehberini</a> oku.</>} {sp && <>Burada bir ülkeyi değil, bir kişiyi araştırıyorsun.</>} Study guide’ın varsa önce <a href="#rehber/guide">onu çalış</a> ve <a href="#rehber/qtba">sorularını cevapla</a>. Nasıl arayacağını <a href="#rehber/arastirma">araştırma rehberinde</a> bulursun.</p>
     <Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => setConf({ keywords })} />
     {alts.length > 1 && <div className="tabs">{alts.map(a => <button key={a} aria-pressed={a === k} onClick={() => setConf({ keywords: a })}>{a}</button>)}</div>}
     <div className="qnav">{questions.map((x, i) => { const n = c.notes.filter(y => y.q === i).length; return <button key={x.short} aria-pressed={i === open} className={n ? 'has' : ''} onClick={() => { setOpen(i); setForm(null) }}>{x.short}<small>{n ? `${n} not` : 'Eksik'}</small></button> })}</div>

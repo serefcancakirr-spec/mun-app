@@ -1,4 +1,5 @@
 import type { RulesetId } from './rules'
+import { specialLessons } from './specialLessons'
 
 export interface Question { q: string; options: string[]; answer: number; why: string }
 export interface Lesson {
@@ -16,9 +17,12 @@ export interface Lesson {
   questions: Question[]
   /** Yalnızca tek bir usulü anlatıyorsa */
   ruleset?: RulesetId
+  /** Senato ve kriz dersleri herkesin yoluna girmez. */
+  special?: 'kriz' | 'senato' | 'roma'
+  sources?: [string, string][]
 }
 
-export const lessons: Lesson[] = [
+const core: Lesson[] = [
   {
     id: 'nedir', title: 'MUN nedir?', goal: 'MUN’u bir arkadaşına iki cümleyle anlatabileceksin.',
     body: [
@@ -268,10 +272,12 @@ export const lessons: Lesson[] = [
   },
 ]
 
+export const lessons: Lesson[] = [...core, ...specialLessons]
+
 export type Track = 'hmun' | 'thimun'
 export const tracks: [Track, string][] = [['hmun', 'Harvard usulü'], ['thimun', 'THIMUN usulü']]
 /** Ortak dersler ve seçilen usulün dersleri. */
-export const lessonsFor = (t: Track) => lessons.filter(l => !l.ruleset || l.ruleset === t)
+export const lessonsFor = (t: Track) => core.filter(l => !l.ruleset || l.ruleset === t)
 /** Öğrencinin seçimi yoksa konferansının kuralları geçerlidir. UNA-USA için Harvard dersleri gösterilir. */
 export const trackOf = (chosen: unknown, rules?: RulesetId): Track =>
   chosen === 'hmun' || chosen === 'thimun' ? chosen : rules === 'thimun' ? 'thimun' : 'hmun'

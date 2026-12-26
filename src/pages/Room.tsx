@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { needsFor, type Need } from '../data/room'
+import { specialNeeds, specialOf, speak } from '../data/special'
+import { shareResult, type SenateVote } from '../lib/special'
 import { ruleDetails } from '../data/ruleDetails'
 import { defaultRuleset, rulesets, type RulesetId } from '../data/rules'
 import { getLang, locale, t as tr, tLines } from '../i18n'
@@ -19,7 +21,7 @@ const panes: [Pane, string, string][] = [['soyle', 'Söyle', 'M4 5h16v11h-9l-5 4
 function Say({ rules, toVote }: { rules: RulesetId; toVote: () => void }) {
   const { conf } = useStore(), en = conf ? findCountry(conf.country).en : 'Kenya'
   const [id, setId] = useState(''), [mins, setMins] = useState('10'), [each, setEach] = useState('45'), [topic, setTopic] = useState('')
-  const list = needsFor(rules), n = list.find(x => x.id === id)
+  const sp = specialOf(conf?.committee), list = sp ? specialNeeds[sp] : needsFor(rules), n = list.find(x => x.id === id)
   const open = (x: Need) => { if (x.tool === 'vote') return toVote(); setId(x.id); scrollTo(0, 0) }
   if (!n) return <><h2>Ne istiyorsun?</h2><ul className="needs">{list.map(x => <li key={x.id}><button onClick={() => open(x)}>{x.t}</button></li>)}</ul></>
   const d = n.rule ? ruleDetails[rules][n.rule] : undefined, mod = n.id === 'konu'
@@ -29,7 +31,7 @@ function Say({ rules, toVote }: { rules: RulesetId; toVote: () => void }) {
     {built && <div className="grid2">{mod && <Field label="Caucus konusu (İngilizce)">{i => <input id={i} value={topic} onChange={e => setTopic(e.target.value)} />}</Field>}
       <Select label="Toplam süre" value={mins} onChange={setMins} options={[5, 10, 15, 20].map(x => [String(x), `${x} dakika`])} />
       {mod && <Select label="Konuşma süresi" value={each} onChange={setEach} options={[['30', '30 saniye'], ['45', '45 saniye'], ['60', '1 dakika']]} />}</div>}
-    <ul className="cards">{lines.map(([a, b]) => <li key={b}><p lang="en">{built ? a : a.replace('Kenya', en)}</p><small>{b}</small></li>)}</ul>
+    <ul className="cards">{lines.map(([a, b]) => <li key={b}><p lang="en">{built ? a : speak(a, en, !!sp)}</p><small>{b}</small></li>)}</ul>
     {n.tip && <p>{n.tip}</p>}
     {d && <dl className="list"><div><dt>Ne zaman?</dt><dd>{d.when}</dd></div><div><dt>Başkan ne diyebilir?</dt><dd lang="en">{d.chair}</dd></div></dl>}
     <button className="main back" onClick={() => { setId(''); scrollTo(0, 0) }}>Geri dön</button></>
@@ -72,6 +74,20 @@ function Notes() {
 }
 
 const kinds: [VoteKind, string][] = [['usul', 'Bir öneri'], ['degisiklik', 'Bir değişiklik'], ['karar', 'Bir karar']]
+const senateKinds: [SenateVote, string][] = [['cloture', 'Tartışmayı bitirme'], ['yasa', 'Yasa ya da değişiklik'], ['veto', 'Anlaşma ya da veto aşma']]
+/** Senato ve kriz komitelerinin oylaması */
+function SpecialVote({ sp }: { sp: 'kriz' | 'senato' | 'roma' }) {
+  const { notes } = useNotes(), side = [...stances(notes).values()], [kind, setKind] = useState<SenateVote>('yasa')
+  const [yes, setYes] = useState(side.filter(x => x === 'evet').length), [no, setNo] = useState(side.filter(x => x === 'hayir').length), r = shareResult(yes, no, sp === 'senato' ? kind : 'yasa')
+  const step = (label: string, v: number, set: (n: number) => void) => <div className="stepper"><span>{label}</span><button aria-label={`${tr(label)} −1`} disabled={!v} onClick={() => set(v - 1)}>−</button><output>{v}</output><button aria-label={`${tr(label)} +1`} onClick={() => set(v + 1)}>+</button></div>
+  return <><h2>{sp === 'senato' ? 'Neye oy veriliyor?' : sp === 'kriz' ? 'Directive oylaması' : 'Senato oylaması'}</h2>{sp === 'senato' && <Tabs value={kind} onChange={setKind} options={senateKinds} />}
+    <div className="verdict"><b>{sp === 'senato' ? 'Yea ya da nay' : sp === 'kriz' ? 'Kişisel ve ortak directive oylanmaz' : 'Desteklediğin tarafa geç'}</b><p>{sp === 'senato' ? 'Yea evet, nay hayır demektir.' : sp === 'kriz' ? 'Yalnızca komite directive’i oylanır. Bazı konferanslar çoğunluğu yeterli bulur, bazıları herkesin kabul etmesini bekler. Başkana sor.' : 'Komiten plaka kaldırarak oyluyorsa başkanı izle. Tribün veto edebilir.'}</p></div>
+    <h3>Geçer mi?</h3>{step('Evet', yes, setYes)}{step('Hayır', no, setNo)}
+    <div role="status"><p className="say">{r.pass ? 'Yeterli oy var' : 'Şu an geçmez'}</p><p>{yes + no === 0 ? 'Oyları gir, gereken sayıyı hesaplayalım.' : `Verilen ${yes + no} oydan en az ${r.need} evet gerekir.`} {sp === 'senato' && kind === 'yasa' && yes === no && yes > 0 && 'Eşitlikte başkan yardımcısı belirler. Komitende bu rol kimde, sor.'}</p></div>
+    {sp === 'senato' && <p><small>Oranlar gerçek Senato’nun çoğunluklarından alındı: 60/100, yarıdan fazla ve üçte iki. Konferansın başka bir oran kullanıyorsa onu esas al.</small></p>}
+    {sp === 'kriz' && no > 0 && <p>Hayır diyenlere neyin değişmesi gerektiğini sor. Küçük bir düzeltme oybirliği getirebilir.</p>}</>
+}
+
 function Vote({ rules }: { rules: RulesetId }) {
   const { data, conf, update } = useStore(), { notes } = useNotes()
   const [kind, setKind] = useState<VoteKind>('karar'), roll: Roll = data.roll ?? ''
@@ -94,11 +110,12 @@ function Vote({ rules }: { rules: RulesetId }) {
 export function Room() {
   const { data, conf } = useStore(), [pane, setPane] = useState<Pane>('soyle')
   const rules = conf?.ruleset ?? (data.track === 'thimun' ? 'thimun' : defaultRuleset)
+  const sp = specialOf(conf?.committee)
   const go = (p: Pane) => { setPane(p); scrollTo(0, 0) }
-  return <div className="room"><div className="roomtop"><h1>Oturum modu</h1><p>{[conf?.country, rulesets[rules].name].filter(Boolean).map(x => tr(x!)).join(', ')}</p></div>
+  return <div className="room"><div className="roomtop"><h1>Oturum modu</h1><p>{[conf?.country, sp ? committees.find(x => x.id === conf?.committee)!.short : rulesets[rules].name].filter(Boolean).map(x => tr(x!)).join(', ')}</p></div>
     {/* Sayaç, başka bölüme geçilince de işlesin diye hepsi açık kalır. */}
     <div hidden={pane !== 'soyle'}><Say rules={rules} toVote={() => go('oy')} /></div><div hidden={pane !== 'sure'}><Time rules={rules} /></div>
-    <div hidden={pane !== 'not'}><Notes /></div>{pane === 'oy' && <Vote rules={rules} />}
+    <div hidden={pane !== 'not'}><Notes /></div>{pane === 'oy' && (sp ? <SpecialVote sp={sp} /> : <Vote rules={rules} />)}
     <p className="noprint"><small>Komitende telefon açılmıyorsa aynı cümleleri <a href="#kurallar">cep kartından</a> okuyabilirsin.</small></p>
     <nav className="roombar" aria-label="Oturum modu bölümleri">{panes.map(([p, n, icon]) => <button key={p} aria-pressed={p === pane} onClick={() => go(p)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{n}</button>)}<a href="#oturum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>Çık</a></nav></div>
 }
