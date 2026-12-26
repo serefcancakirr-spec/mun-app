@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.muncantasi.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Her mağaza yüklemesinde artmalı.
+        versionCode Integer.parseInt(System.getenv('SURUM_NO') ?: '1')
+        versionName System.getenv('SURUM_ADI') ?: '1.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +23,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Anahtar depoda durmaz, dört ortam değişkeniyle verilir.
+    def storeKey = System.getenv('ANAHTAR_DOSYASI')
+    signingConfigs {
+        if (storeKey) {
+            magaza {
+                storeFile file(storeKey)
+                storePassword System.getenv('ANAHTAR_PAROLASI')
+                keyAlias System.getenv('ANAHTAR_ADI') ?: 'mun'
+                keyPassword System.getenv('ANAHTAR_PAROLASI')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (storeKey) signingConfig signingConfigs.magaza
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

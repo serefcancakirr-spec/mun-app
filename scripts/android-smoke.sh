@@ -4,7 +4,9 @@ set -u
 P=com.muncantasi.app; bad=0
 ok() { echo "::notice::✓ $1"; }
 no() { echo "::error::✗ $1"; bad=1; }
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk || { no "kurulum"; exit 1; }
+adb uninstall $P >/dev/null 2>&1
+echo "::group::$1"
+adb install -r "$1" || { no "kurulum"; exit 1; }
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 sleep 12

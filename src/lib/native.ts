@@ -42,8 +42,15 @@ export async function giveFile(name: string, blob: Blob) {
     return
   }
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
-  const { uri } = await Filesystem.writeFile({ path: name, data: await base64(blob), directory: Directory.Cache })
+  const { uri } = await Filesystem.writeFile({ path: 'paylas/' + name, data: await base64(blob), directory: Directory.Cache, recursive: true })
   try { await Share.share({ files: [uri] }) } catch (e) { if (!/cancel/i.test(String((e as Error)?.message))) throw e }
+}
+
+/** Paylaşmak için yazılan geçici dosyaları siler. Paylaşılan uygulama hâlâ okuyor olabileceği için bir sonraki açılışta yapılır. */
+export async function clearShared() {
+  if (!isNative()) return
+  const { Filesystem, Directory } = await import('@capacitor/filesystem')
+  await Filesystem.rmdir({ path: 'paylas', directory: Directory.Cache, recursive: true })
 }
 
 /** Kaydın ikinci kopyası. Telefon tarayıcı alanını temizlerse uygulama buradan geri yükler. */

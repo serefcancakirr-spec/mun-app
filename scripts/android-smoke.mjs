@@ -34,7 +34,7 @@ await step('WebView sürümü', async () => ({ pass: true, more: await run('navi
 await step('ilk açılışta karşılama', () => until(`${text}.includes('Daha önce MUN')`))
 await step('bütün sayfalar açılıyor', async () => {
   const bad = []
-  for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'daha']) {
+  for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'gizlilik', 'daha']) {
     await run(`location.hash='#${h}'`); await wait(350)
     if (!await run(`!!document.querySelector('main h1') && ${text}.length > 80 && document.documentElement.scrollWidth <= innerWidth`)) bad.push(h)
   }

@@ -4,7 +4,7 @@ import '@fontsource-variable/archivo/standard.css'
 import './styles.css'
 import { savedLang, setLang } from './i18n'
 import { App } from './App'
-import { isNative, listenBack, restoreCopy } from './lib/native'
+import { clearShared, isNative, listenBack, restoreCopy } from './lib/native'
 import { listenReminders } from './lib/reminders'
 import { StoreProvider } from './lib/store'
 
@@ -13,6 +13,8 @@ const start = () => createRoot(document.getElementById('root')!).render(<StrictM
 const open = () => { if (savedLang() === 'en') setLang('en').then(start); else start() }
 if (isNative()) {
   restoreCopy().then(open)
+  // Klasör yoksa hata verir, sorun değildir.
+  clearShared().catch(() => {})
   listenBack().catch(() => {})
   listenReminders().catch(() => {})
 } else open()

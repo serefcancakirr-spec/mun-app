@@ -1,0 +1,36 @@
+name: Mağaza sürümü
+# Google Play'e yüklenecek imzalı dosyayı üretir. Hiçbir yere kendisi yüklemez.
+on:
+  workflow_dispatch:
+    inputs:
+      surum_no: { description: 'Sürüm numarası, her yüklemede bir artar (1, 2, 3…)', required: true, default: '1' }
+      surum_adi: { description: 'Görünen sürüm adı', required: true, default: '1.0' }
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      SURUM_NO: ${{ inputs.surum_no }}
+      SURUM_ADI: ${{ inputs.surum_adi }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm test
+      - run: npm run android
+      - name: İmzalı dosyayı üret
+        env:
+          ANAHTAR_B64: ${{ secrets.ANAHTAR_B64 }}
+          ANAHTAR_PAROLASI: ${{ secrets.ANAHTAR_PAROLASI }}
+          ANAHTAR_DOSYASI: ${{ runner.temp }}/mun.jks
+        run: |
+          [ -n "$ANAHTAR_B64" ] || { echo "::error::Önce ANAHTAR_B64 ve ANAHTAR_PAROLASI gizli değerlerini ekle."; exit 1; }
+          echo "$ANAHTAR_B64" | base64 -d > "$ANAHTAR_DOSYASI"
+          cd android && ./gradlew bundleRelease
+          rm "$ANAHTAR_DOSYASI"
+      - uses: actions/upload-artifact@v4
+        with: { name: mun-cantasi-magaza, path: android/app/build/outputs/bundle/release/app-release.aab, retention-days: 14 }

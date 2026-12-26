@@ -17,6 +17,7 @@ import { Write } from './pages/Write'
 import { Rehearse } from './pages/Rehearse'
 import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
+import { Privacy } from './pages/Privacy'
 import { Room } from './pages/Room'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
@@ -52,7 +53,8 @@ const tabs = [
 const hubs = [
   { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} /> },
   { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} /> },
-  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }]}>{isNative() && <Remind />}<Backup /></Hub> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
+  { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
 ]
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */

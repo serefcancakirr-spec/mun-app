@@ -21,6 +21,14 @@ jobs:
       - run: npm run android
       - run: ./gradlew assembleDebug
         working-directory: android
+      - name: Küçültülmüş sürümü de derle
+        # Mağazaya giden hâli dener. Anahtar burada üretilir ve saklanmaz. İnceleme yalnızca bu kopyada açıktır.
+        env: { ANAHTAR_PAROLASI: gecici-deneme, ANAHTAR_DOSYASI: '${{ runner.temp }}/gecici.jks' }
+        run: |
+          keytool -genkeypair -keystore "$ANAHTAR_DOSYASI" -storepass "$ANAHTAR_PAROLASI" -alias mun -keyalg RSA -keysize 2048 -validity 2 -dname CN=deneme
+          F=android/app/src/main/assets/capacitor.config.json
+          jq '.android.webContentsDebuggingEnabled = true' $F > yeni.json && mv yeni.json $F
+          cd android && ./gradlew assembleRelease
       - name: KVM iznini aç
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
@@ -29,7 +37,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Sanal telefonda aç
         uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash scripts/android-smoke.sh }
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: 'bash scripts/android-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk && bash scripts/android-smoke.sh android/app/build/outputs/apk/release/app-release.apk' }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: deneme-sonucu, path: "ekran.png\ngunluk.txt", retention-days: 7 }
