@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Bag, Hall, Icon, Road } from '../art'
+import { Bites, Rings } from '../play'
 import { catchUp, lateLines } from '../data/catchup'
 import { findCountry } from '../data/countries'
 import { topicHref } from '../data/depth'
@@ -8,6 +10,7 @@ import { dayKey } from '../lib/daily'
 import { daysUntil, formatDate } from '../lib/logic'
 import { planDate, planEnd, type Group, type Plan, type Task } from '../lib/plan'
 import { useStore } from '../lib/store'
+import { learningPath } from '../lib/path'
 import { Select, Text } from '../ui'
 
 const after = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
@@ -36,12 +39,21 @@ export function DateAsk({ label = 'Tarihi kaydet' }: { label?: string }) {
     <details><summary>Konferans başladı, şu an oradayım</summary><LiveAsk start={saved} end="" label="Bugünün sayfasını aç" onSave={save} /></details></>
 }
 
+/** İlk sayfanın üstü: yol ve sıradaki adım. Bir durağa dokununca o durağın adımları açılır. */
+export function Journey({ title, children }: { title: string; children: ReactNode }) {
+  const { data, conf } = useStore(), [open, setOpen] = useState('')
+  const path = learningPath(data, conf), at = path.findIndex(s => s.items.some(i => !i.done)), s = path.find(x => x.id === open), days = data.days?.length ?? 0
+  return <section className="today journey"><div className="sky"><div className="when">{conf?.name && <p translate="no">{conf.name}</p>}<h1>{title}</h1></div>{days > 0 && <a className="pill" href="#gorev"><Icon n="gorev" /><span>{`${days} gün`}</span></a>}
+      <Road stops={path.map(x => ({ id: x.id, title: x.title, done: x.items.every(i => i.done) }))} at={at < 0 ? path.length : at} open={open} onOpen={id => setOpen(open === id ? '' : id)} /></div>
+    <div className="sheet" role="status">{s ? <><h2>{s.title}</h2><p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul className="todo">{s.items.map(x => <li key={x.key} className={x.done ? 'done' : ''}><i aria-hidden="true">{x.done ? '✓' : ''}</i><div><a className="plainlink" href={x.href}>{x.title}</a>{x.done && <small className="ok">Yapıldı</small>}</div></li>)}</ul><button onClick={() => setOpen('')}>Bugünün adımına dön</button></> : children}</div></section>
+}
+
 /** Konferans sürerken ilk sayfa. İkinci günden sonra, geç katılanın yetişmesine yardım eder. */
 function During({ p }: { p: Plan }) {
   const { data, conf } = useStore(), [start, save] = useDate()
   const day = 1 - p.left, last = p.end === 0 && day > 1, track = trackOf(data.track, conf?.ruleset ?? data.intro?.ruleset), en = conf ? findCountry(conf.country).en : 'Kenya'
   const days = <LiveAsk key={start + p.end} start={start} end={planEnd(data, conf)} label="Kaydet" onSave={save} />
-  return <><section className="today"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></section>
+  return <><section className="today live"><Hall /><div className="sheet"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></div></section><Rings />
     {p.end === null && day > 1 && <section className="home"><h2>Konferans ne zaman bitiyor?</h2><p>Son günü bilirsek sana o güne uygun adımları gösteririz.</p>{days}</section>}
     {day > 1 && <><section className="home"><h2>{last ? 'Son gün için' : 'Buradan yetiş'}</h2><p>{last ? 'Çoğu komite son gün taslakları bitirir ve oylar. Senin komiten farklıysa başkanı dinle.' : 'Yeni başladıysan sırayla git. Her adım birkaç dakika sürer.'}</p>
       <ul className="hub">{catchUp[last ? 'son' : 'orta'].filter(x => !x.track || x.track === track).map(x => <li key={x.t}><a href={x.href === 'konu' ? topicHref(conf?.topic) : x.href}><b>{x.t}</b><span>{x.d}</span></a></li>)}</ul></section>
@@ -58,7 +70,7 @@ export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
   const tick = (t: Task) => { const flip = (l: string[]) => (l.includes(t.tick!) ? l.filter(x => x !== t.tick) : [...l, t.tick!]); if (conf) setConf({ done: flip(conf.done) }); else update(d => ({ ...d, ticks: flip(d.ticks ?? []) })) }
 
   if (p.phase === 'gun') return <During p={p} />
-  if (p.phase === 'sonra') return <><section className="today"><h1>Konferansın bitti</h1><h2>Eline sağlık</h2><p>Nerede zorlandığını bir yere yaz. Bir sonraki hazırlığın oradan başlasın.</p><a href="#alistirma">Alıştırma yap</a></section>
+  if (p.phase === 'sonra') return <><section className="today cheer"><Bag look={3} sign="MUN" /><h1>Konferansın bitti</h1><h2>Eline sağlık</h2><p>Nerede zorlandığını bir yere yaz. Bir sonraki hazırlığın oradan başlasın.</p><a href="#alistirma">Alıştırma yap</a></section>
     {conf ? <div className="row"><button className="main" onClick={onNew}>Yeni konferans ekle</button></div> : <DateAsk />}</>
 
   const item = (t: Task) => <li key={t.key} className={t.done ? 'done' : ''}>
@@ -66,11 +78,12 @@ export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
     <div><a href={t.href}>{t.title}</a>{t.done ? <small className="ok">Yapıldı</small> : <small>{t.why}</small>}</div></li>
   const now = p.today.find(t => !t.done), next = p.later[0]?.items[0], done = p.today.filter(t => t.done).length
   return <>
-    <section className="today"><h1>{p.left === 1 ? 'Konferans yarın' : `Konferansa ${p.left} gün kaldı`}</h1>
+    <Journey title={p.left === 1 ? 'Konferans yarın' : `Konferansa ${p.left} gün kaldı`}>
       {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></>
         : next ? <><h2>Bugünlük bu kadar</h2><p>Bugünün adımlarını bitirdin. İstersen sıradakine şimdiden başla.</p><a href={next.href}>{next.title}</a></>
-          : <><h2>Hazırsın</h2><p>Plandaki bütün adımları bitirdin. Kalan zamanda pratik yap.</p><a href="#alistirma">Pratik yap</a></>}</section>
+          : <><h2>Hazırsın</h2><p>Plandaki bütün adımları bitirdin. Kalan zamanda pratik yap.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings />
     {!!p.today.length && <section className="home"><h2>Bugünün adımları</h2><p>{`${done} / ${p.today.length} yapıldı.`}</p><ul className="todo">{p.today.map(item)}</ul></section>}
+    <Bites />
     <section className="home"><h2>Sonraki günler</h2>
       <p>{p.short ? 'Az gün kaldığı için yalnızca en gerekli adımları seçtik.' : 'Bir gün çalışamazsan sorun değil. Kalan adımlar ertesi gün yeniden bölünür.'}</p>
       {p.later.map((g, i) => <details className="day" key={g.from} open={i === 0}><summary>{groupName(g)}<small>{`${g.items.length} adım`}</small></summary><ul className="todo">{g.items.map(item)}</ul></details>)}

@@ -8,15 +8,16 @@ import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid } from '../lib/logic'
 import { earned } from '../data/badges'
 import { DailyCard } from './Daily'
-import { learningPath, today } from '../lib/path'
+import { today } from '../lib/path'
 import { makeStudy } from '../lib/study'
 import { getLang } from '../i18n'
 import { giveFile, isNative } from '../lib/native'
 import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
 import type { Conference, Data } from '../lib/types'
+import { Bites, Rings } from '../play'
 import { UpcomingCard } from './Upcoming'
-import { DateAsk, Planner } from './Planner'
+import { DateAsk, Journey, Planner } from './Planner'
 import { isNew, Welcome } from './Welcome'
 import { makePlan } from '../lib/plan'
 import { Area, Copy, Field, Select, Text } from '../ui'
@@ -117,17 +118,13 @@ export function Home() {
   const [me, setMe] = useState('')
   if (isNew(data)) return <Welcome />
   if (adding) return <><h1>Yeni çalışma</h1><NewConference onDone={() => setAdding(false)} /></>
-  const path = learningPath(data, c), now = today(data, c), at = path.find(s => s.items.some(i => !i.done))?.id
+  const now = today(data, c)
   const g = c && guides[c.topic], com = committees.find(x => x.id === c?.committee)?.short ?? ''
   const left = c ? daysUntil(c.start) : null, paper = c ? daysUntil(c.deadline) : null, done = c ? checklist.filter(l => c.done.includes(l[0])).map(l => l[0]) : []
-  const plan = makePlan(data, c), road = <ol className="path">{path.map((s, i) => { const n = s.items.filter(x => x.done).length; return <li key={s.id}><details open={s.id === at}><summary><b>{i + 1}</b><span>{s.title}<small className={n === s.items.length ? 'ok' : ''}>{n === s.items.length ? '✓ Tamam' : `${n} / ${s.items.length} yapıldı`}</small></span></summary>
-        <p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul>{s.items.map(x => <li key={x.title}><a href={x.href}>{x.title}</a>{x.done && <small className="ok">✓ Yapıldı</small>}</li>)}</ul></details></li> })}</ol>
+  const plan = makePlan(data, c)
   return <>
-    {plan ? <Planner plan={plan} onNew={() => setAdding(true)} /> : <><section className="today"><h1>Bugün ne yapayım?</h1>
-      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</section>
-      <DateAsk /></>}
-
-    {plan && plan.phase !== 'sonra' ? <details><summary>Bütün öğrenme yolunu gör</summary>{road}</details> : <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>{road}</section>}
+    {plan ? <Planner plan={plan} onNew={() => setAdding(true)} /> : <><Journey title="Bugün ne yapayım?">
+      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><DateAsk /><Bites /></>}
 
     <UpcomingCard />
 

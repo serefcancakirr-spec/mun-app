@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { defaultRuleset } from '../data/rules'
 import { findCountry } from '../data/countries'
-import { getLang } from '../i18n'
+import { getLang, locale } from '../i18n'
 import { inviteHash } from '../lib/invite'
 import { daysUntil, fold, formatDate } from '../lib/logic'
 import { useStore } from '../lib/store'
@@ -21,7 +21,8 @@ function When({ m }: { m: Mun }) {
 }
 const Row = ({ m, full }: { m: Mun; full?: boolean }) => {
   const apply = m.apply ? daysUntil(m.apply) : null
-  return <li><div><h3 translate="no">{m.name}</h3><p>{dates(m)}</p><p>{place(m)}</p>
+  const first = new Date(m.start + 'T12:00')
+  return <li><div className="leaf" aria-hidden="true"><span>{first.toLocaleDateString(locale(), { month: 'short' })}</span><b>{first.getDate()}</b></div><div><h3 translate="no">{m.name}</h3><p>{dates(m)}</p><p>{place(m)}</p>
     {full && apply !== null && <p>{apply >= 0 ? `Son başvuru: ${formatDate(m.apply!)}` : 'Başvuru günü geçti.'}</p>}
     {full && m.level && <p>{levels[m.level]}</p>}
     {full && <p>{m.ruleset === 'thimun' ? 'THIMUN usulü' : m.ruleset ? 'Harvard usulü' : 'Usulünü sitesinden kontrol et.'}</p>}

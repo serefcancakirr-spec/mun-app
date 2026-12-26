@@ -9,6 +9,7 @@ import { readInvite } from '../lib/invite'
 import { planDate, planEnd } from '../lib/plan'
 import { useStore } from '../lib/store'
 import type { Data, Intro } from '../lib/types'
+import { Bag, plateOf, Says } from '../art'
 import { Select, Text } from '../ui'
 import { blankConference, CountryField, withConference } from './Home'
 import { LiveAsk } from './Planner'
@@ -40,7 +41,7 @@ export function Welcome() {
   const Step = ({ title, children }: { title: string; children: ReactNode }) => <>{inv && <p className="stepno">{[inv.name, inv.start === inv.end ? formatDate(inv.start) : `${formatDate(inv.start)} – ${formatDate(inv.end)}`].filter(Boolean).join(', ')}</p>}{steps.length > 1 && <p className="stepno">{`Soru ${at + 1} / ${steps.length}`}</p>}<h1 ref={head} tabIndex={-1}>{title}</h1>{children}</>
   return <section className="welcome">
     {step === 0 && <>{Step({ title: 'Daha önce MUN’a katıldın mı?', children: <>
-      <p className="lead">Hoş geldin. Birkaç kısa sorudan sonra sana günlere bölünmüş bir hazırlık planı çıkar.</p>
+      <Says><p>Hoş geldin. Birkaç kısa sorudan sonra sana günlere bölünmüş bir hazırlık planı çıkar.</p></Says>
       <div className="picks">
         <button onClick={() => { setLevel('new'); next() }}><b>Hayır, ilk kez katılacağım</b><small>En baştan başlarız. Hiçbir şey bilmen gerekmiyor.</small></button>
         <button onClick={() => { setLevel('some'); next() }}><b>Evet, katıldım</b><small>Temel dersleri atlar, doğrudan konuna geçeriz.</small></button>
@@ -54,7 +55,7 @@ export function Welcome() {
       <Text label="Konferansın ilk günü" type="date" min={dayKey()} value={date} onChange={setDate} />
       <div className="row"><button className="main" disabled={left === null || left < 0}>Devam et</button><button type="button" onClick={() => { setDate(''); setEnd(''); next() }}>Henüz belli değil</button></div></> })}</form>}
     {step === 2 && <form onSubmit={e => { e.preventDefault(); finish(date, end, level, true) }}>{Step({ title: 'Ülken belli mi?', children: <>
-      <p className="lead">Ülkeni ve konunu yazarsan aramalar ve yazma sayfaları sana göre hazırlanır.</p>
+      <div className="plate"><Bag look={3} sign={c.country.trim() ? plateOf(c.country) : '?'} /><p>Ülkeni ve konunu yazarsan aramalar ve yazma sayfaları sana göre hazırlanır.</p></div>
       <div className="grid2"><CountryField value={c.country} onChange={country => setC({ ...c, country })} />
         <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; setC({ ...c, topic: t?.tr ?? '', keywords: t?.keywords[0] ?? '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
         {topic < 0 && <><Text label="Konunun adı" value={c.topic} onChange={t => setC({ ...c, topic: t })} /><Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => setC({ ...c, keywords })} /></>}

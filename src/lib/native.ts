@@ -94,5 +94,8 @@ export async function styleBars() {
   const reaches = probe.offsetHeight > 0
   probe.remove()
   const { SystemBars, SystemBarsStyle: S, SystemBarType: B } = await import('@capacitor/core')
+  // Üst çubuk açık renkli dünyalarda koyu, morda açık yazı ister.
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches || !!document.querySelector('[data-world=oturum]')
+  await SystemBars.setStyle({ style: reaches && !dark ? S.Light : S.Dark, bar: B.StatusBar })
   await SystemBars.setStyle({ style: reaches && !document.querySelector('.room') ? S.Light : S.Dark, bar: B.NavigationBar })
 }

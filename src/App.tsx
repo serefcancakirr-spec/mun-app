@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang, type Lang } from './i18n'
+import { Bag, Hall, Icon, Says } from './art'
 import { useStore } from './lib/store'
+import { Chat } from './play'
 import { Backup, Home, NewConference } from './pages/Home'
 import { Hub } from './pages/Hub'
 import { Welcome } from './pages/Welcome'
@@ -39,24 +41,25 @@ const pages = [
   { id: 'salon', tab: 'oturum', name: 'Oturum modu', about: 'Komitedeyken aç: ne diyeceğin, süre, hızlı not ve oylama', el: Room, conf: false },
   { id: 'kurallar', tab: 'oturum', name: 'Kurallar', about: 'Yapmak istediğini bul, İngilizcesini söyle', el: Session, conf: false },
   { id: 'alistirma', tab: 'oturum', name: 'Alıştırma', about: 'Oturumda yaşanacak anları önceden dene', el: Practice, conf: false },
+  { id: 'sohbet', tab: 'oturum', name: 'Caucus sohbeti', about: 'Mesajlaşır gibi gruba gir, destek topla', el: Chat, conf: false },
   { id: 'prova', tab: 'oturum', name: 'Kürsü provası', about: 'Konuşmanı sesini kaydederek dene, heyecanını yen', el: Rehearse, conf: false },
   { id: 'oyun', tab: 'oturum', name: 'Oyunlar', about: 'On dakikalık komite oyunu ve üç kriz', el: Game, conf: false },
   { id: 'baskan', tab: 'daha', name: 'Başkan masası', about: 'Başkanlar için yoklama, konuşmacılar ve oylama', el: ChairPage, conf: false },
   { id: 'takim', tab: 'daha', name: 'Takım', about: 'Danışmanlar için: kime nerede destek gerekiyor?', el: TeamPage, conf: false },
 ]
 const linksOf = (tab: string) => pages.filter(p => p.tab === tab)
-/** Telefonda alttaki beş düğme. İkonlar 24 birimlik kareye çizilir. */
+/** Telefonda alttaki beş düğme */
 const tabs = [
-  { id: 'panel', name: 'Bugün', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
-  { id: 'ogren', name: 'Öğren', icon: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14' },
-  { id: 'hazirlan', name: 'Hazırlan', icon: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4' },
-  { id: 'oturum', name: 'Oturum', icon: 'M4 5h16v11h-9l-5 4v-4H4z' },
-  { id: 'daha', name: 'Daha fazla', icon: 'M4 7h16M4 12h16M4 17h16' },
+  { id: 'panel', name: 'Bugün' },
+  { id: 'ogren', name: 'Öğren' },
+  { id: 'hazirlan', name: 'Hazırlan' },
+  { id: 'oturum', name: 'Oturum' },
+  { id: 'daha', name: 'Daha fazla' },
 ]
 const hubs = [
-  { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} /> },
-  { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} /> },
-  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
+  { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} art={<Says><p>Konunu bilmiyorsan <b>Konu rehberi</b> ile başla. Türkçe, kısa ve kaynağı hazır.</p></Says>} /> },
+  { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} art={<Hall />} /> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
   { id: 'oner', tab: 'panel', name: 'Konferans öner', conf: false, el: Suggest },
@@ -66,7 +69,7 @@ const hubs = [
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
 /** public/icon.svg ile aynı çizim, zeminsiz */
-const Logo = () => <svg className="logo" viewBox="50 86 412 338" aria-hidden="true"><path d="M186 176v-34a30 30 0 0 1 30-30h80a30 30 0 0 1 30 30v34" fill="none" stroke="#e3b8c1" strokeWidth="34" /><path d="M88 170H424a30 30 0 0 1 30 30V386a30 30 0 0 1 -30 30H88a30 30 0 0 1 -30 -30V200a30 30 0 0 1 30 -30zM96 364V222H130.68L158 287.32L185.32 222H220V364H186V281.64L158 344.12L130 281.64V364H96zM232 222H264V318a14 14 0 0 0 14 14H270a14 14 0 0 0 14 -14V222H316V324a40 40 0 0 1 -40 40H272a40 40 0 0 1 -40 -40zM328 364V222H360L386 304.36V222H418V364H386L360 281.64V364z" fill="#fff" fillRule="evenodd" /></svg>
+const Logo = () => <svg className="logo" viewBox="50 86 412 338" aria-hidden="true"><path d="M186 176v-34a30 30 0 0 1 30-30h80a30 30 0 0 1 30 30v34" fill="none" stroke="currentColor" strokeWidth="34" /><path d="M88 170H424a30 30 0 0 1 30 30V386a30 30 0 0 1 -30 30H88a30 30 0 0 1 -30 -30V200a30 30 0 0 1 30 -30zM96 364V222H130.68L158 287.32L185.32 222H220V364H186V281.64L158 344.12L130 281.64V364H96zM232 222H264V318a14 14 0 0 0 14 14H270a14 14 0 0 0 14 -14V222H316V324a40 40 0 0 1 -40 40H272a40 40 0 0 1 -40 -40zM328 364V222H360L386 304.36V222H418V364H386L360 281.64V364z" fill="currentColor" fillRule="evenodd" /></svg>
 
 /** Her sayfanın üstünde duran dil seçimi. Dil adları kendi dillerinde yazılır. */
 function LangSwitch() {
@@ -85,10 +88,10 @@ export function App() {
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   })
-  useEffect(() => { styleBars().catch(() => {}) }, [page.id])
+  useEffect(() => { styleBars().catch(() => {}); document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.querySelector('.side')!).backgroundColor) }, [page.id])
   const Page = page.el
-  const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}>{p.name}</a>
-  return <div className="app">
+  const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}><Icon n={p.id} />{p.name}</a>
+  return <div className="app" data-world={page.tab}>
     <header className="side">
       <div className="brand"><a href="#panel"><Logo /><span>MUN çantası</span></a><LangSwitch /></div>
       <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
@@ -100,7 +103,7 @@ export function App() {
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
-    {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.name}</a>)}</nav>}
+    {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><Icon n={t.id} />{t.name}</a>)}</nav>}
     <BadgeWatch /><RemindWatch />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
