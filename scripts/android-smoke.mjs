@@ -2,7 +2,8 @@
 import { execSync } from 'node:child_process'
 const P = 'com.muncantasi.app', sh = c => execSync(c, { encoding: 'utf8' }).trim(), wait = ms => new Promise(r => setTimeout(r, ms))
 let bad = 0
-const ok = (name, pass, more = '') => { if (!pass) bad = 1; console.log(`::${pass ? 'notice' : 'error'}::${pass ? '✓' : '✗'} ${name} ${String(more).slice(0, 300).replace(/\n/g, ' ')}`) }
+const good = []
+const ok = (name, pass, more = '') => { if (!pass) bad = 1; const line = `${name} ${String(more).slice(0, 300).replace(/\n/g, ' ')}`; if (pass) good.push(line); else console.log(`::error::✗ ${line}`) }
 let page
 for (let i = 0; i < 40 && !page; i++) {
   try {
@@ -46,14 +47,17 @@ await step('hatırlatmalar telefona kuruluyor', async () => {
 })
 await step('kaydın ikinci kopyası', async () => run(`Capacitor.Plugins.Preferences.get({ key: 'mun-app' }).then(x => JSON.parse(x.value).remind === '18:00')`))
 await step('ekranı açık tutma', async () => {
-  await run(`location.hash = '#salon'`); await wait(1500); const on = /KEEP_SCREEN_ON/.test(sh(`adb shell dumpsys window windows | grep -A25 ${P}/ || true`))
-  await run(`location.hash = '#daha'`); await wait(1500); const off = !/KEEP_SCREEN_ON/.test(sh(`adb shell dumpsys window windows | grep -A25 ${P}/ || true`))
-  return { pass: on && off, more: `${on} ${off}` }
+  const held = () => sh(`adb shell dumpsys window ${P} | grep -oE "KEEP_SCREEN_ON" | wc -l; adb shell dumpsys power | grep -E "SCREEN.*WAKE_LOCK" | cut -c1-120 || true`).replace(/\s+/g, ' ')
+  const before = held(); await run(`location.hash = '#salon'`); await wait(1500); const on = held()
+  await run(`location.hash = '#daha'`); await wait(1500); const off = held()
+  return { pass: on !== before && off === before, more: [before, on, off].join(' > ') }
 })
 await step('sesli okuma cevap veriyor', async () => ({ pass: true, more: await run(`Capacitor.Plugins.Device.speak({ text: 'Honorable Chair', lang: 'en-GB' }).then(() => 'okudu', e => 'yok: ' + e.message)`) }))
-await step('geri tuşu', async () => { await run(`location.hash = '#kurallar'`); await wait(800); sh('adb shell input keyevent 4'); return until(`location.hash === '#daha'`, 10) })
+await step('geri tuşu', async () => { await run(`location.hash = '#kurallar'`); await wait(800); sh('adb shell input keyevent 4'); return until(`['#daha', '#panel'].includes(location.hash)`, 10) })
 await step('mikrofon', async () => { sh(`adb shell pm grant ${P} android.permission.RECORD_AUDIO`); return run(`navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { const r = new MediaRecorder(s); return new Promise(k => { let n = 0; r.ondataavailable = e => n += e.data.size; r.onstop = () => { s.getTracks().forEach(t => t.stop()); k(n > 0) }; r.start(); setTimeout(() => r.stop(), 1500) }) })`) })
 await step('dosya paylaşma ekranı', async () => { await run(`document.querySelector('main').innerText; location.hash = '#daha'`); await wait(800); await run(`(() => { const d = [...document.querySelectorAll('details')].find(x => x.innerText.includes('Yedekle')); d.open = true; [...d.querySelectorAll('button')].find(b => b.innerText.includes('paylaş')).click() })()`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /[Cc]hooser|[Rr]esolver|intentresolver/.test(top), more: top } })
 await step('yazdırma ekranı', async () => { await run(`Capacitor.Plugins.Device.print({ name: 'MUN' }).then(() => true)`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /print/i.test(top), more: top } })
+// GitHub adım başına az sayıda not gösterdiği için geçenler tek notta toplanır.
+console.log(`::notice::✓ ${good.join(' | ')}`)
 ws.close()
 process.exit(bad)

@@ -67,9 +67,25 @@ export function saveCopy() {
   }, 400)
 }
 
-/** Geri tuşu: önceki sayfaya döner, ilk sayfadaysa uygulamadan çıkar. */
+/** Geri tuşu: önceki sayfaya döner. Dönülecek sayfa yoksa Bugün'e gider, oradaysa uygulamadan çıkar. */
 export async function listenBack() {
   if (!isNative()) return
   const { App } = await import('@capacitor/app')
-  await App.addListener('backButton', ({ canGoBack }) => { if (canGoBack) history.back(); else App.exitApp() })
+  await App.addListener('backButton', ({ canGoBack }) => {
+    if (['', '#', '#panel'].includes(location.hash)) App.exitApp()
+    else if (canGoBack) history.back()
+    else location.hash = '#panel'
+  })
+}
+
+/** Alt menü beyaz olduğu için, sayfa ekranın en altına kadar uzanıyorsa oradaki sistem düğmeleri koyu çizilir. */
+export async function styleBars() {
+  if (!isNative()) return
+  const probe = document.createElement('i')
+  probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom)'
+  document.body.append(probe)
+  const reaches = probe.offsetHeight > 0
+  probe.remove()
+  const { SystemBars, SystemBarsStyle: S, SystemBarType: B } = await import('@capacitor/core')
+  await SystemBars.setStyle({ style: reaches && !document.querySelector('.room') ? S.Light : S.Dark, bar: B.NavigationBar })
 }

@@ -15,7 +15,7 @@ import { Reader } from './pages/Reader'
 import { Translate } from './pages/Translate'
 import { Write } from './pages/Write'
 import { Rehearse } from './pages/Rehearse'
-import { isNative } from './lib/native'
+import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Room } from './pages/Room'
 import { Session } from './pages/Session'
@@ -78,6 +78,7 @@ export function App() {
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   })
+  useEffect(() => { styleBars().catch(() => {}) }, [page.id])
   const Page = page.el
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}>{p.name}</a>
   return <div className="app">

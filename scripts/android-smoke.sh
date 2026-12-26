@@ -7,8 +7,11 @@ no() { echo "::error::✗ $1"; bad=1; }
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk || { no "kurulum"; exit 1; }
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
-node scripts/android-smoke.mjs || bad=1
+sleep 12
 adb exec-out screencap -p > ekran.png
+node scripts/android-smoke.mjs || bad=1
+# Herkese açık günlükte görülebilsin diye küçük bir ekran görüntüsü
+echo "::notice title=ekran::$(ffmpeg -v error -i ekran.png -vf scale=270:-1 -q:v 8 -f mjpeg - | base64 -w0)"
 adb logcat -d > gunluk.txt
 grep -E "FATAL EXCEPTION|ANR in $P" gunluk.txt && no "uygulama çöktü"
 adb shell pidof $P >/dev/null && ok "uygulama ayakta" || no "uygulama kapandı"
