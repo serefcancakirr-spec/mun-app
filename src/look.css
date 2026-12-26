@@ -92,3 +92,5 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 @media print{.pocket{line-height:1.25}main{padding:0;max-width:none}.pocket h2{font-size:18pt}}
 @media print{.app{min-height:0;background:none}main>.learn:first-child{margin:0}}
 .brand>a span{white-space:nowrap}@media(max-width:350px){.brand>a span{font-size:20px}.brand .logo{width:32px}.tabbar a{font-size:12.500px}}
+.flowday details{padding-inline:14px}main>h1:first-child+.lead{box-shadow:0 -1px 0 var(--top)}html[lang=en] .stop:not(:first-of-type) span{max-width:108px}
+@media(max-width:350px){.journey .when h1{font-size:25px}}
