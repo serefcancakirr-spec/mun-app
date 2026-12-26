@@ -1,0 +1,15 @@
+{
+  "checked": "2026-12-26",
+  "list": [
+    {"name": "Istanbul International MUN 2027", "start": "2027-01-07", "end": "2027-01-10", "city": "İstanbul", "cityEn": "Istanbul", "url": "https://istanbulmun.com/"},
+    {"name": "MEFHIGHMUN 2027", "start": "2027-01-15", "end": "2027-01-17", "city": "İstanbul", "cityEn": "Istanbul", "url": "https://www.mefhighmun.com/", "ruleset": "thimun", "level": "lise"},
+    {"name": "Harvard Junior MUN Türkiye 2027", "start": "2027-01-19", "end": "2027-01-21", "city": "İstanbul", "cityEn": "Istanbul", "url": "https://leadupglobal.org.tr/en/urun/harvard-model-congress-conference-middle-scholl/", "level": "orta", "apply": "2026-12-10"},
+    {"name": "MUNBU’27", "start": "2027-01-25", "end": "2027-01-28", "city": "Ankara", "cityEn": "Ankara", "url": "https://munbu.bilkent.edu.tr/"},
+    {"name": "THIMUN The Hague 2027", "start": "2027-01-25", "end": "2027-01-29", "city": "Lahey, Hollanda", "cityEn": "The Hague, Netherlands", "url": "https://thehague.thimun.org/", "ruleset": "thimun"},
+    {"name": "Harvard MUN 2027", "start": "2027-01-28", "end": "2027-01-31", "city": "Boston, ABD", "cityEn": "Boston, USA", "url": "https://www.harvardmun.org/", "ruleset": "hmun", "level": "lise"},
+    {"name": "HOTMUN’27", "start": "2027-01-29", "end": "2027-01-31", "city": "Ankara", "cityEn": "Ankara", "url": "https://hotmun.org/", "ruleset": "hmun", "level": "karma"},
+    {"name": "HONEYMUN’27", "start": "2027-02-19", "end": "2027-02-21", "city": "İzmir", "cityEn": "İzmir", "url": "https://honeymun27.com/"},
+    {"name": "FWWMUN Istanbul 2027", "start": "2027-04-22", "end": "2027-04-25", "city": "İstanbul", "cityEn": "Istanbul", "url": "https://www.fwwmun-nyc.org/mun-istanbul"},
+    {"name": "Yale MUN Türkiye 2027", "start": "2027-05-28", "end": "2027-05-30", "city": "İstanbul", "cityEn": "Istanbul", "url": "https://leadupglobal.org.tr/en/urun/yale-mun-turkiye-2/", "level": "lise"}
+  ]
+}

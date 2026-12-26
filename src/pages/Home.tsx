@@ -15,6 +15,7 @@ import { giveFile, isNative } from '../lib/native'
 import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
 import type { Conference, Data } from '../lib/types'
+import { UpcomingCard } from './Upcoming'
 import { DateAsk, Planner } from './Planner'
 import { isNew, Welcome } from './Welcome'
 import { makePlan } from '../lib/plan'
@@ -127,6 +128,8 @@ export function Home() {
       <DateAsk /></>}
 
     {plan && plan.phase !== 'sonra' ? <details><summary>Bütün öğrenme yolunu gör</summary>{road}</details> : <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>{road}</section>}
+
+    <UpcomingCard />
 
     <DailyCard />
 

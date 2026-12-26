@@ -49,6 +49,7 @@ export function Welcome() {
       <LiveAsk start={date} end={end} label="Devam et" onSave={(s, x) => { setDate(s); setEnd(x); next() }} /></> })}</>}
     {step === 1 && !live && <form onSubmit={e => { e.preventDefault(); if (date !== planDate(data, conf)) setEnd(''); next() }}>{Step({ title: 'Konferansın ne zaman?', children: <>
       <div className="picks"><button type="button" onClick={() => setLive(true)}><b>Konferans başladı, şu an oradayım</b><small>Kaçıncı günde olursan ol, oradan başlarız.</small></button></div>
+      <p><a href="#munlar">Konferansını yaklaşan MUN’lar listesinden seç</a></p>
       <p className="lead">Planı kalan güne göre kurarız. Az gün varsa yalnızca en gerekli adımlar kalır.</p>
       <Text label="Konferansın ilk günü" type="date" min={dayKey()} value={date} onChange={setDate} />
       <div className="row"><button className="main" disabled={left === null || left < 0}>Devam et</button><button type="button" onClick={() => { setDate(''); setEnd(''); next() }}>Henüz belli değil</button></div></> })}</form>}

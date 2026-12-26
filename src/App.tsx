@@ -18,6 +18,7 @@ import { Rehearse } from './pages/Rehearse'
 import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
+import { Upcoming } from './pages/Upcoming'
 import { Room } from './pages/Room'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
@@ -26,6 +27,7 @@ import { TeamPage } from './pages/Team'
 const pages = [
   { id: 'panel', tab: 'panel', name: 'Bugün', about: 'Planın, bugünün adımları, ülken ve konun', el: Home, conf: false },
   { id: 'gorev', tab: 'panel', name: 'Günün görevi', about: 'Her gün üç kısa soru, bir cümle ve rozetler', el: Daily, conf: false },
+  { id: 'munlar', tab: 'panel', name: 'Yaklaşan MUN’lar', about: 'Konferans tarihleri ve sayfaları', el: Upcoming, conf: false },
   { id: 'ogren', tab: 'ogren', name: 'Öğren', about: 'Sıfırdan başlayan kısa dersler', el: Learn, conf: false },
   { id: 'konular', tab: 'hazirlan', name: 'Konu rehberi', about: 'Konunu, tarafları ve çözüm fikirlerini anla', el: Topics, conf: false },
   { id: 'arastir', tab: 'hazirlan', name: 'Araştır', about: 'Ülkene göre hazır aramalar ve notların', el: Research, conf: true },
