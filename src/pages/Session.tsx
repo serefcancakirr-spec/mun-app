@@ -3,6 +3,7 @@ import { fold, motionOrder, quorumFor, voteResult } from '../lib/logic'
 import { book, chairTalk, moments, procedures, ruleDetails, thimunDiffers, type Moment } from '../data/ruleDetails'
 import { defaultRuleset, rulesetOptions, rulesets, type Ruleset, type RulesetId } from '../data/rules'
 import { both } from '../i18n'
+import { printPage } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Select, Text } from '../ui'
 
@@ -33,7 +34,7 @@ function Votes({ rs }: { rs: Ruleset }) {
 }
 
 export function Session() {
-  const { conf } = useStore()
+  const { conf, say } = useStore()
   const [id, setId] = useState<RulesetId>(conf?.ruleset ?? defaultRuleset)
   const [find, setFind] = useState(''), [at, setAt] = useState<Moment | ''>('')
   const rs = rulesets[id], f = fold(find.trim()), details = ruleDetails[id], track = id === 'una' ? null : id
@@ -71,6 +72,6 @@ export function Session() {
 
       <section id="k-kart" className="pocket"><h2>Cep kartı: {rs.name}</h2><p className="noprint">Bu sayfayı yazdırınca kâğıda yalnızca bu kart çıkar.</p>
         <table><thead><tr><th>Ne istiyorsun?</th><th>Ne diyeceksin?</th><th>Karar</th></tr></thead><tbody>{rs.rules.filter(r => details[r.say].at.length).map(r => <tr key={r.say}><td>{r.want}</td><td lang="en">{r.say}</td><td>{r.vote}</td></tr>)}</tbody></table>
-        <div className="row noprint"><button className="main" onClick={() => print()}>Kartı yazdır</button><a href="#alistirma/durum">Oturum durumlarında pratik yap</a></div></section>
+        <div className="row noprint"><button className="main" onClick={() => { printPage().catch(() => say('Yazdırma açılamadı.')) }}>Kartı yazdır</button><a href="#alistirma/durum">Oturum durumlarında pratik yap</a></div></section>
     </article></div>
 }

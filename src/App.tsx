@@ -15,6 +15,8 @@ import { Reader } from './pages/Reader'
 import { Translate } from './pages/Translate'
 import { Write } from './pages/Write'
 import { Rehearse } from './pages/Rehearse'
+import { isNative } from './lib/native'
+import { Remind, RemindWatch } from './pages/Remind'
 import { Room } from './pages/Room'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
@@ -50,11 +52,14 @@ const tabs = [
 const hubs = [
   { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} /> },
   { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} /> },
-  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }]}><Backup /></Hub> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
 ]
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
+
+/** public/icon.svg ile aynı çizim, zeminsiz */
+const Logo = () => <svg className="logo" viewBox="84 88 344 332" aria-hidden="true"><path d="M196 206v-62a28 28 0 0 1 28-28h64a28 28 0 0 1 28 28v62" fill="none" stroke="#e3b8c1" strokeWidth="34" /><path d="M96 172h62l98 112 98-112h62v216a20 20 0 0 1-20 20h-46V262l-94 106-94-106v146h-46a20 20 0 0 1-20-20z" fill="#fff" /></svg>
 
 /** Her sayfanın üstünde duran dil seçimi. Dil adları kendi dillerinde yazılır. */
 function LangSwitch() {
@@ -77,18 +82,18 @@ export function App() {
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}>{p.name}</a>
   return <div className="app">
     <header className="side">
-      <div className="brand"><a href="#panel">MUN çantası</a><LangSwitch /></div>
+      <div className="brand"><a href="#panel"><Logo /><span>MUN çantası</span></a><LangSwitch /></div>
       <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>
     <main>
-      {!saved && <p className="warn">Tarayıcı kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
+      {!saved && <p className="warn">Bu cihaz kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
       {page.conf && !conf
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
     {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.name}</a>)}</nav>}
-    <BadgeWatch />
+    <BadgeWatch /><RemindWatch />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
 }

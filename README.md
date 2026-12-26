@@ -34,6 +34,21 @@ npm run build    # dist/ klasörüne derleme
 
 `main` dalına gönderilen her değişiklik test edilir ve GitHub Pages’te yayınlanır: https://serefcancakirr-spec.github.io/mun-app/
 
+## Android uygulaması
+
+Uygulama, `dist/` klasörünü Capacitor ile telefona taşır. Bütün sayfalar cihazdadır, internet yalnızca dış bağlantılar için gerekir. Node 24, Java 21 ve Android SDK 37 ister.
+
+```sh
+npm run android                       # siteyi derler ve Android projesine kopyalar
+cd android && ./gradlew assembleDebug # deneme APK’sı
+```
+
+- Tarayıcıda olmayan işler (yazdırma, sesli okuma, ekranı açık tutma, dosya paylaşma, kaydın ikinci kopyası) `src/lib/native.ts` içindedir. Sitede tarayıcı karşılıkları kullanılır.
+- Hatırlatmaları `src/lib/reminders.ts` hesaplar, telefon kendisi kurar. Günde en çok bir tanedir.
+- `android/` değişince GitHub Actions da deneme APK’sı derler.
+- Uygulama kimliği `com.muncantasi.app`. Mağazada ilk yayından sonra değiştirilemez.
+- Logo `public/icon.svg`. Değişirse `mipmap-*`, `icon-192.png`, `icon-512.png`, `ic_stat_mun.xml` ve `App.tsx` içindeki `Logo` da yenilenmeli.
+
 ## Metin ekleme ve İngilizcesi
 
 Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, anahtarı Türkçe metnin kendisidir. Yeni bir metin ekleyip İngilizcesini yazmazsan `npm test` hangisinin eksik olduğunu söyler. İki dilde aynı kalan metinler `scripts/same.json` listesindedir. `lang="tr"` yazan öğeler çevrilmez.
@@ -44,7 +59,7 @@ Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, a
 
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Prova kayıtları yalnızca sayfa açıkken bellekte durur, kaydedilmez ve gönderilmez. Cihazda yalnızca süre, kelime sayısı ve basamak saklanır.
-- Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
+- Sunucu ve hesap yoktur. Veriler kullanıcının cihazında durur. Android’in bulut yedeği kapalıdır, telefondan telefona doğrudan aktarım açıktır.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite, sayılar, biten dersler ve alıştırma sonuçlarını taşır, not içeriği taşımaz.
 - Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN usulü *THIMUN The Hague Student Officer Manual 2026* ile THIMUN Vakfı’nın *General Rules of Procedure* kitapçığına dayanır.
 - Bu proje Harvard MUN, UNA-USA ya da THIMUN ile bağlantılı değildir.

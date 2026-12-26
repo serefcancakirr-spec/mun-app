@@ -1,0 +1,75 @@
+/** Telefon uygulamasında tarayıcının yapamadığı işler. Sitede bu dosya tarayıcı karşılıklarını kullanır, eklentiler hiç indirilmez. */
+interface Cap { isNativePlatform?: () => boolean }
+export const isNative = () => (globalThis as { Capacitor?: Cap }).Capacitor?.isNativePlatform?.() ?? false
+
+/** Android tarafı: android/app/src/main/java/com/muncantasi/app/DevicePlugin.java */
+interface Device { print(o: { name: string }): Promise<void>; speak(o: { text: string; lang: string }): Promise<void>; awake(o: { on: boolean }): Promise<void> }
+let device: Promise<{ api: Device }> | null = null
+// Eklenti nesnesi sarmalanır: doğrudan döndürülürse await onu bir söz sanıp bekler.
+const dev = () => (device ??= import('@capacitor/core').then(m => ({ api: m.registerPlugin<Device>('Device') })))
+
+export async function printPage() {
+  if (!isNative()) return print()
+  await (await dev()).api.print({ name: document.title })
+}
+
+export const canSpeak = () => isNative() || 'speechSynthesis' in globalThis
+/** Okunamazsa hata verir. */
+export async function speak(text: string, lang: string) {
+  if (isNative()) return (await dev()).api.speak({ text, lang })
+  const u = new SpeechSynthesisUtterance(text)
+  u.lang = lang; u.rate = 0.9
+  speechSynthesis.cancel(); speechSynthesis.speak(u)
+}
+
+/** Ekranı açık tutar. Dönen işlev bunu bitirir. */
+export function keepAwake(): () => void {
+  if (isNative()) {
+    dev().then(d => d.api.awake({ on: true })).catch(() => {})
+    return () => { dev().then(d => d.api.awake({ on: false })).catch(() => {}) }
+  }
+  const lock = navigator.wakeLock?.request('screen').catch(() => null)
+  return () => { lock?.then(l => l?.release()).catch(() => {}) }
+}
+
+const base64 = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(b) })
+/** Sitede dosyayı indirir. Uygulamada paylaşma ekranını açar, öğrenci oradan nereye koyacağını seçer. */
+export async function giveFile(name: string, blob: Blob) {
+  if (!isNative()) {
+    const a = document.createElement('a'), url = URL.createObjectURL(blob)
+    a.href = url; a.download = name; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+    return
+  }
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
+  const { uri } = await Filesystem.writeFile({ path: name, data: await base64(blob), directory: Directory.Cache })
+  try { await Share.share({ files: [uri] }) } catch (e) { if (!/cancel/i.test(String((e as Error)?.message))) throw e }
+}
+
+/** Kaydın ikinci kopyası. Telefon tarayıcı alanını temizlerse uygulama buradan geri yükler. */
+const kept = ['mun-app', 'mun-app-dil']
+let wait: ReturnType<typeof setTimeout> | undefined
+export async function restoreCopy() {
+  if (!isNative()) return
+  try {
+    const { Preferences } = await import('@capacitor/preferences')
+    for (const key of kept) if (localStorage.getItem(key) === null) { const { value } = await Preferences.get({ key }); if (value !== null) localStorage.setItem(key, value) }
+  } catch { /* kopya okunamazsa uygulama yine açılır */ }
+}
+export function saveCopy() {
+  if (!isNative()) return
+  clearTimeout(wait)
+  wait = setTimeout(async () => {
+    try {
+      const { Preferences } = await import('@capacitor/preferences')
+      for (const key of kept) { const value = localStorage.getItem(key); if (value !== null) await Preferences.set({ key, value }) }
+    } catch { /* asıl kayıt yerinde durur */ }
+  }, 400)
+}
+
+/** Geri tuşu: önceki sayfaya döner, ilk sayfadaysa uygulamadan çıkar. */
+export async function listenBack() {
+  if (!isNative()) return
+  const { App } = await import('@capacitor/app')
+  await App.addListener('backButton', ({ canGoBack }) => { if (canGoBack) history.back(); else App.exitApp() })
+}

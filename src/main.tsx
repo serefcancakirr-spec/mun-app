@@ -4,12 +4,18 @@ import '@fontsource-variable/archivo/standard.css'
 import './styles.css'
 import { savedLang, setLang } from './i18n'
 import { App } from './App'
+import { isNative, listenBack, restoreCopy } from './lib/native'
+import { listenReminders } from './lib/reminders'
 import { StoreProvider } from './lib/store'
 
 const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><App /></StoreProvider></StrictMode>)
 // İngilizce seçiliyse önce sözlük yüklenir. Türkçede bekleme olmaz.
-if (savedLang() === 'en') setLang('en').then(start)
-else start()
+const open = () => { if (savedLang() === 'en') setLang('en').then(start); else start() }
+if (isNative()) {
+  restoreCopy().then(open)
+  listenBack().catch(() => {})
+  listenReminders().catch(() => {})
+} else open()
 
 async function enableOffline() {
   const sw = navigator.serviceWorker
@@ -21,4 +27,5 @@ async function enableOffline() {
   await (await caches.open('mun-1')).addAll(['./', ...new Set(urls)])
 }
 // Kısıtlı ortamlarda service worker kullanılamayabilir. Uygulama onsuz da çalışır.
-if (import.meta.env.PROD) enableOffline().catch(() => {})
+// Telefon uygulamasında bütün dosyalar zaten cihazdadır.
+if (import.meta.env.PROD && !isNative()) enableOffline().catch(() => {})

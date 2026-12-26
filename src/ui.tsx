@@ -18,7 +18,7 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
 }
 export function Copy({ text, children, main }: { text: string; children: ReactNode; main?: boolean }) {
   const { say } = useStore()
-  return <button type="button" className={main ? 'main' : ''} onClick={() => navigator.clipboard.writeText(text).then(() => say('Kopyalandı.'), () => say('Tarayıcı kopyalamaya izin vermedi.'))}>{children}</button>
+  return <button type="button" className={main ? 'main' : ''} onClick={() => navigator.clipboard.writeText(text).then(() => say('Kopyalandı.'), () => say('Kopyalanamadı. Metni seçip elle kopyalayabilirsin.'))}>{children}</button>
 }
 
 export function Timer({ seconds, children, buzz }: { seconds: number; children?: ReactNode; /** Son on saniyede ve süre dolunca telefonu titretir */ buzz?: boolean }) {

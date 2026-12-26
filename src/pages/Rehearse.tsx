@@ -6,6 +6,7 @@ import { findCountry } from '../data/countries'
 import { dayKey } from '../lib/daily'
 import { clock, formatDate, speechSeconds, uid, words } from '../lib/logic'
 import { firstSentence, pace, sentences, type Level } from '../lib/speech'
+import { giveFile, isNative, keepAwake } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Area, Select, Tabs } from '../ui'
 
@@ -14,7 +15,7 @@ const canRecord = () => 'MediaRecorder' in globalThis && !!navigator.mediaDevice
 const paceText = { hizli: 'Hızlı. Heyecanlanınca herkes hızlanır. Bir sonraki denemede cümle sonlarında dur.', rahat: 'Rahat anlaşılır bir hız.', yavas: 'Yavaş. Süren yetiyorsa sorun değil, uzun durakların yerini kontrol et.' }
 
 export function Rehearse() {
-  const { data, conf, setConf, update } = useStore()
+  const { data, conf, setConf, update, say } = useStore()
   const list = data.rehearsals ?? [], doneLevels = new Set(list.map(r => r.level))
   const [draft, setDraft] = useState(''), own = conf ? conf.speech : draft
   const [source, setSource] = useState(own.trim() ? 'own' : speechSamples[0].id)
@@ -38,7 +39,7 @@ export function Rehearse() {
         const s = await navigator.mediaDevices.getUserMedia({ audio: true })
         if (!alive.current) return s.getTracks().forEach(t => t.stop())
         stream.current = s
-      } catch { if (!alive.current) return; setNote('Mikrofon açılamadı, bu yüzden ses kaydedilmiyor. Tarayıcının mikrofon iznini kontrol edebilirsin.') }
+      } catch { if (!alive.current) return; setNote('Mikrofon açılamadı, bu yüzden ses kaydedilmiyor. Ayarlardan mikrofon iznini kontrol edebilirsin.') }
     }
     setN(3); setSec(0); setPhase('count'); scrollTo(0, 0)
   }
@@ -73,9 +74,9 @@ export function Rehearse() {
   const end = useRef(finish); end.current = finish
   useEffect(() => {
     if (phase !== 'talk') return
-    const lock = navigator.wakeLock?.request('screen').catch(() => null)
+    const sleep = keepAwake()
     const t = setInterval(() => { const s = Math.floor((Date.now() - began.current) / 1000); setSec(s); if (s >= max + 60) end.current() }, 200)
-    return () => { clearInterval(t); lock?.then(l => l?.release()).catch(() => {}) }
+    return () => { clearInterval(t); sleep() }
   }, [phase, max])
 
   if (phase === 'count') return <div className="podium" ref={box} tabIndex={-1}><p>{step.tip}</p><output className="big" role="status">{n}</output><p>Nefes al. Birazdan sıra sende.</p>{note && <p>{note}</p>}<button onClick={cancel}>Vazgeç</button></div>
@@ -84,7 +85,8 @@ export function Rehearse() {
     {note && <p>{note}</p>}<div className="lines" lang="en">{sentences(text).map((x, i) => <p key={i}>{x}</p>)}</div></div>
 
   const last = takes[takes.length - 1], p = last && last.level !== 'ilk' ? pace(last.text, last.sec) : null, miss = checks.find(c => !on.includes(c[0]))
-  const player = (t: Take, label: string) => t.url && <div className="take"><b>{label}</b><small>{`${t.sec} saniye`}</small><audio controls src={t.url} aria-label={label} /><a href={t.url} download={`prova-${dayKey()}.${t.type?.includes('mp4') ? 'm4a' : t.type?.includes('ogg') ? 'ogg' : 'webm'}`}>Cihazıma indir</a></div>
+  const save = async (t: Take) => { try { await giveFile(`prova-${dayKey()}.${t.type?.includes('mp4') ? 'm4a' : t.type?.includes('ogg') ? 'ogg' : 'webm'}`, await (await fetch(t.url!)).blob()) } catch { say('Dosya kaydedilemedi.') } }
+  const player = (t: Take, label: string) => t.url && <div className="take"><b>{label}</b><small>{`${t.sec} saniye`}</small><audio controls src={t.url} aria-label={label} /><button type="button" onClick={() => save(t)}>{isNative() ? 'Kaydet ya da paylaş' : 'Cihazıma indir'}</button></div>
   const next = levels[levels.findIndex(l => l.id === level) + 1]
   if (phase === 'done') return <div ref={box} tabIndex={-1} className="plainfocus"><h1>Konuştun</h1><p className="lead">En zor kısmı yaptın. Şimdi kendini bir kez dinle.</p>
     {!last || busy ? <p role="status">Kayıt hazırlanıyor.</p> : <>
@@ -105,7 +107,7 @@ export function Rehearse() {
         : <><div className="lines small" lang="en">{sentences(text).map(x => <p key={x}>{x}</p>)}</div><p><small>Örnekler yapay zekâ yardımıyla yazıldı ve yalnızca prova içindir. Kendi konuşmanı kendin yaz.</small></p></>}
       {text && <p>{`${words(text)} kelime, yaklaşık ${speechSeconds(text)} saniye.`}</p>}
       <div className="grid2"><Select label="Konuşma süresi" value={limit} onChange={setLimit} options={[['30', '30 saniye'], ['45', '45 saniye'], ['60', '1 dakika'], ['90', '90 saniye'], ['120', '2 dakika']]} /></div>
-      {canRecord() ? <label className="check"><input type="checkbox" checked={record} onChange={e => setRecord(e.target.checked)} />Sesimi kaydet</label> : <p>Bu tarayıcı ses kaydını desteklemiyor. Süre tutarak prova yapabilirsin.</p>}
+      {canRecord() ? <label className="check"><input type="checkbox" checked={record} onChange={e => setRecord(e.target.checked)} />Sesimi kaydet</label> : <p>Bu cihaz ses kaydını desteklemiyor. Süre tutarak prova yapabilirsin.</p>}
       <p><small>Kayıt yalnızca bu cihazda durur, hiçbir yere gönderilmez. Sayfadan çıkınca silinir.</small></p>
       <div className="row"><button className="main" disabled={!text} onClick={begin}>Kürsüye çık</button></div></section>
     <section className="home"><h2>Heyecanlanıyorsan</h2><dl className="list">{calm.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section>

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { emptyData, parseData } from './logic'
+import { saveCopy } from './native'
 import type { Conference, Data } from './types'
 
 const KEY = 'mun-app'
@@ -39,7 +40,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    try { localStorage.setItem(KEY, JSON.stringify(data)); setSaved(true) } catch { setSaved(false) }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); saveCopy(); setSaved(true) } catch { setSaved(false) }
   }, [data])
   useEffect(() => {
     // Başka sekmede yapılan değişikliği al, yoksa bu sekme onu ezer.

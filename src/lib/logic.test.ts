@@ -1,3 +1,4 @@
+import { blankConference } from '../pages/Home'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { dailyTask, dayNumber, turn, weekOf } from './daily'
@@ -34,6 +35,7 @@ import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
+import { makeReminders } from './reminders'
 import { needs, needsFor } from '../data/room'
 import { canAbstain, majority, stances } from './room'
 import { firstSentence, pace, sentences } from './speech'
@@ -261,6 +263,19 @@ describe('veri', () => {
     expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
     expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
     expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
+  })
+  it('hatırlatmalar: günde en çok bir tane, konferans sabahında biter', () => {
+    const now = new Date(2027, 0, 10, 12, 0), d = { ...emptyData, remind: '18:00', intro: { level: 'new' as const, date: '2027-01-20' } }
+    const l = makeReminders(d, undefined, now), days = l.map(r => r.at.toDateString())
+    expect(new Set(days).size).toBe(l.length); expect(new Set(l.map(r => r.id)).size).toBe(l.length); expect(l.every(r => r.at > now && r.href.startsWith('#'))).toBe(true)
+    expect(l[0].title).toBe('Konferansa 10 gün kaldı'); expect(l[0].at.getHours()).toBe(18); expect(l[0].step).toBeTruthy()
+    expect(l.at(-2)!.title).toBe('Yarın konferans var'); expect(l.at(-1)!.at).toEqual(new Date(2027, 0, 20, 7, 0))
+    expect(makeReminders(d, undefined, new Date(2027, 0, 10, 19, 0))[0].title).toBe('Konferansa 9 gün kaldı')
+    expect(makeReminders({ ...d, remind: undefined }, undefined, now)).toEqual([]); expect(makeReminders(d, undefined, new Date(2027, 0, 21))).toEqual([]); expect(makeReminders({ ...emptyData, remind: '18:00' }, undefined, now)).toEqual([])
+    expect(makeReminders({ ...d, intro: { level: 'new' as const, date: '2027-09-20' } }, undefined, now).length).toBeLessThanOrEqual(31)
+    const c = { ...blankConference(), id: 'c', country: 'Kenya', start: '2027-01-20', deadline: '2027-01-15' }
+    expect(makeReminders(d, c, now).find(r => r.at.getDate() === 14)!.body).toContain('Position paper'); expect(makeReminders(d, { ...c, done: ['paper'] }, now).some(r => r.body.startsWith('Position'))).toBe(false)
+    expect(parseData(JSON.stringify(d))?.remind).toBe('18:00'); expect(parseData(JSON.stringify({ ...d, remind: 'x' }))).toBeNull()
   })
   it('oturum modu: her usulde temel ihtiyaçlar var, bağlı kurallar bulunur', () => {
     expect(new Set(needs.map(n => n.id)).size).toBe(needs.length)

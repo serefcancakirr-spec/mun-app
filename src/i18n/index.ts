@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { countries } from '../data/countries'
+import { saveCopy } from '../lib/native'
 import { makeTranslator, type Translator } from './translate'
 
 export type Lang = 'tr' | 'en'
@@ -26,7 +27,7 @@ export async function setLang(to: Lang): Promise<boolean> {
   lang = to
   document.documentElement.lang = to
   document.title = t('MUN çantası')
-  try { localStorage.setItem(KEY, to) } catch { /* kayıt kapalıysa seçim bu açılış için geçerlidir */ }
+  try { localStorage.setItem(KEY, to); saveCopy() } catch { /* kayıt kapalıysa seçim bu açılış için geçerlidir */ }
   listeners.forEach(f => f())
   return true
 }

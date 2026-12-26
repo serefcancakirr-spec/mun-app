@@ -7,6 +7,7 @@ import { defaultRuleset, rulesets, type RulesetId } from '../data/rules'
 import { getLang, locale, t as tr, tLines } from '../i18n'
 import { uid, voteResult } from '../lib/logic'
 import { motion } from '../lib/motion'
+import { keepAwake } from '../lib/native'
 import { canAbstain, majority, stances, type Roll, type RoomNote, type Stance, type VoteKind } from '../lib/room'
 import { sentences } from '../lib/speech'
 import { useStore } from '../lib/store'
@@ -37,7 +38,7 @@ function Say({ rules, toVote }: { rules: RulesetId; toVote: () => void }) {
 function Time({ rules }: { rules: RulesetId }) {
   const { conf } = useStore(), [sec, setSec] = useState(String(rulesets[rules].speechSeconds)), [show, setShow] = useState(false)
   const speech = conf?.speech.trim() ?? ''
-  useEffect(() => { const lock = navigator.wakeLock?.request('screen').catch(() => null); return () => { lock?.then(l => l?.release()).catch(() => {}) } }, [])
+  useEffect(keepAwake, [])
   return <><h2>Konuşma sayacı</h2><Tabs value={sec} onChange={setSec} options={['30', '45', '60', '90', '120'].map(x => [x, `${x} sn`])} />
     <Timer seconds={+sec} buzz />
     <p>Son on saniyede renk değişir. Destekleyen telefonlar titrer.</p>

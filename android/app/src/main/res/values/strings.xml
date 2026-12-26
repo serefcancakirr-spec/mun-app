@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MUN çantası</string>
+    <string name="title_activity_main">MUN çantası</string>
+    <string name="package_name">com.muncantasi.app</string>
+    <string name="custom_url_scheme">com.muncantasi.app</string>
+</resources>

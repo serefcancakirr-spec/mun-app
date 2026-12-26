@@ -7,6 +7,7 @@ import { defaultRuleset, rulesets } from '../data/rules'
 import { topics } from '../data/topics'
 import { both } from '../i18n'
 import { fold } from '../lib/logic'
+import { canSpeak, speak } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Area, Copy, Tabs, Text } from '../ui'
 
@@ -49,9 +50,10 @@ interface OnDevice { translate(s: string): Promise<string> }
 interface Api { availability(o: object): Promise<string>; create(o: object): Promise<OnDevice> }
 const api = () => (globalThis as { Translator?: Api }).Translator
 
-const canSpeak = 'speechSynthesis' in globalThis
-function speak(text: string, lang: string) { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u) }
-const Listen = ({ text }: { text: string }) => canSpeak ? <button type="button" aria-label={`Dinle: ${text}`} onClick={() => speak(text, 'en-GB')}>Dinle</button> : null
+function Listen({ text }: { text: string }) {
+  const { say } = useStore()
+  return canSpeak() ? <button type="button" aria-label={`Dinle: ${text}`} onClick={() => { speak(text, 'en-GB').catch(() => say('Telefonunda İngilizce sesli okuma bulunamadı.')) }}>Dinle</button> : null
+}
 
 function Free() {
   const { say } = useStore()
@@ -65,7 +67,7 @@ function Free() {
     try {
       if (await T.availability(pair) === 'unavailable') { setState('none'); return }
       setOut(await (await T.create(pair)).translate(text)); setState('')
-    } catch { setState('none'); say('Tarayıcı çeviriyi yapamadı.') }
+    } catch { setState('none'); say('Çeviri yapılamadı.') }
   }
   const q = encodeURIComponent(text.trim())
   return <section><h2>Kendi metnini çevir</h2><p>Önce kısa cümleler yaz, sonra çevir. Kısa cümle hem daha doğru çevrilir hem kürsüde daha kolay söylenir.</p>
@@ -74,7 +76,7 @@ function Free() {
     {found.length > 0 && <><h3>Metnindeki MUN kelimeleri</h3><dl className="gloss">{found.map(e => <div key={e.kind + e.en}><dt lang={to}>{to === 'en' ? e.en : e.tr}</dt><dd lang={from}>{to === 'en' ? e.tr : e.en}</dd></div>)}</dl></>}
     <div className="row">{api() && <button className="main" disabled={!text.trim() || state === 'busy'} onClick={run}>{state === 'busy' ? 'Çevriliyor…' : 'Burada çevir'}</button>}
       {text.trim() && <><a href={`https://translate.google.com/?sl=${from}&tl=${to}&op=translate&text=${q}`} target="_blank" rel="noreferrer">Google Çeviri’de aç</a><a href={`https://www.deepl.com/translator#${from}/${to}/${q}`} target="_blank" rel="noreferrer">DeepL’de aç</a></>}</div>
-    <div role="status">{state === 'busy' && <p>İlk çeviride tarayıcı dil dosyasını indirir, biraz sürebilir.</p>}{state === 'none' && <p>Bu tarayıcı çeviriyi kendisi yapamıyor. Yandaki bağlantılardan birini kullan.</p>}</div>
+    <div role="status">{state === 'busy' && <p>İlk çeviride tarayıcı dil dosyasını indirir, biraz sürebilir.</p>}{state === 'none' && <p>Bu cihaz çeviriyi kendisi yapamıyor. Yandaki bağlantılardan birini kullan.</p>}</div>
     {out && <div className="example"><p lang={to}>{out}</p><div className="row"><Copy text={out}>Çeviriyi kopyala</Copy>{to === 'en' && <Listen text={out} />}</div></div>}
     <small>Bağlantıya dokunursan metnin o siteye gönderilir. Kişisel bilgi yazma.</small>
     <h3 className="bg">Çeviriyi aldıktan sonra</h3><ul><li>Bilmediğin kelimeyi yukarıdaki sözlükte ara. MUN terimleri çoğu zaman yanlış çevrilir.</li><li>Yüksek sesle oku. Takıldığın kelimeyi bildiğin bir kelimeyle değiştir.</li><li>Cümleyi kapat ve kendi kelimelerinle bir daha söyle.</li></ul></section>

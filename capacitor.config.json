@@ -1,0 +1,10 @@
+{
+  "appId": "com.muncantasi.app",
+  "appName": "MUN çantası",
+  "webDir": "dist",
+  "backgroundColor": "#ffffff",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" },
+    "LocalNotifications": { "smallIcon": "ic_stat_mun", "iconColor": "#641327" }
+  }
+}

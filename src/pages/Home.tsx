@@ -11,6 +11,8 @@ import { DailyCard } from './Daily'
 import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
 import { getLang } from '../i18n'
+import { giveFile, isNative } from '../lib/native'
+import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
 import type { Conference, Data } from '../lib/types'
 import { DateAsk, Planner } from './Planner'
@@ -92,16 +94,18 @@ export function NewConference({ onDone }: { onDone?: () => void }) {
 export function Backup() {
   const { data, update, remove, say } = useStore()
   const [text, setText] = useState('')
+  const load = (raw: string) => {
+    const d = parseData(raw.trim())
+    if (!d) return say('Bu geçerli bir yedek değil. Doğru dosyayı seçtiğinden ya da metnin tamamını kopyaladığından emin ol.')
+    setText('')
+    if (data === emptyData) update(() => d); else remove('Yedek yüklendi, önceki veriler değişti.', () => d)
+  }
   return <details><summary>Yedekle ya da başka cihaza taşı</summary>
-    <p>Her şey yalnızca bu cihazda durur. Yedeği kopyalayıp güvenli bir yere yapıştır. İçinde notların ve takım listen de bulunur.</p>
-    <div className="row"><Copy text={JSON.stringify(data)}>Yedeği kopyala</Copy></div>
-    <Area label="Yedeği buraya yapıştır" rows={3} value={text} onChange={setText} />
-    <div className="row"><button disabled={!text.trim()} onClick={() => {
-      const d = parseData(text)
-      if (!d) return say('Bu metin geçerli bir yedek değil. Tamamını kopyaladığından emin ol.')
-      setText('')
-      if (data === emptyData) update(() => d); else remove('Yedek yüklendi, önceki veriler değişti.', () => d)
-    }}>Yedeği yükle</button></div>
+    <p>Her şey yalnızca bu cihazda durur. Telefon değiştirmeden ya da uygulamayı silmeden önce yedek al. İçinde notların ve takım listen de bulunur.</p>
+    <div className="row"><button className="main" onClick={() => { giveFile(`mun-yedek-${dayKey()}.json`, new Blob([JSON.stringify(data)], { type: 'application/json' })).catch(() => say('Dosya kaydedilemedi.')) }}>{isNative() ? 'Yedeği kaydet ya da paylaş' : 'Yedeği indir'}</button><Copy text={JSON.stringify(data)}>Yedeği kopyala</Copy></div>
+    <Field label="Yedek dosyasını seç">{id => <input id={id} type="file" accept=".json,application/json,text/plain" onChange={e => { const f = e.target.files?.[0]; if (f) f.text().then(load, () => say('Dosya okunamadı.')); e.target.value = '' }} />}</Field>
+    <Area label="Ya da yedeği buraya yapıştır" rows={3} value={text} onChange={setText} />
+    <div className="row"><button disabled={!text.trim()} onClick={() => load(text)}>Yedeği yükle</button></div>
   </details>
 }
 
