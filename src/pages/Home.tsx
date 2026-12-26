@@ -12,7 +12,10 @@ import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
 import { getLang } from '../i18n'
 import { useStore } from '../lib/store'
-import type { Conference } from '../lib/types'
+import type { Conference, Data } from '../lib/types'
+import { DateAsk, Planner } from './Planner'
+import { isNew, Welcome } from './Welcome'
+import { makePlan } from '../lib/plan'
 import { Area, Copy, Field, Select, Text } from '../ui'
 
 const checklist: [string, string][] = [
@@ -26,6 +29,8 @@ const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
   ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
+  ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
+  ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
   ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
   ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
   ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
@@ -34,18 +39,30 @@ const help: [string, string, string][] = [
   ['rehber/paper', 'İyi bir position paper görmek istiyorum', 'Üç örnek yazı, paragraf paragraf açıklama'],
   ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
   ['rehber/karar', 'Karar maddesi yazamıyorum', 'Üç örnek karar ve maddeyi soru sorarak kuran araç'],
-  ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
-  ['kurallar', 'Oturumda ne diyeceğimi bilmiyorum', 'Yapmak istediğin şeyin İngilizcesi'],
   ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
   ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
   ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
 ]
-const Help = () => <ul className="links help">{help.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
+const helpList = (list: typeof help) => <ul className="links help">{list.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
+const Help = () => <>{helpList(help.slice(0, 5))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(5))}</details></>
+
+export const CountryField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => <Field label="Ülke">{id => <><input id={id} list="countries" required value={value} autoComplete="off" onChange={e => onChange(e.target.value)} /><datalist id="countries">{countries.map(x => <option key={x.code} value={getLang() === 'en' ? x.en : x.tr}>{getLang() === 'en' ? x.tr : x.en}</option>)}</datalist></>}</Field>
+
+type Draft = Omit<Conference, 'id'>
+export const blankConference = (): Draft => ({
+  name: '', start: '', end: '', deadline: '', ruleset: defaultRuleset, country: '', committee: 'GA1', topic: topics[0].tr, keywords: topics[0].keywords[0],
+  notes: [], paper: ['', '', '', ''], speech: '', resolution: { title: '', sponsors: '', signatories: '', clauses: [] }, done: [],
+})
+/** Çalışmayı ekler. İlk çalışma, ülke seçilmeden önce işaretlenen adımları da alır. */
+export const withConference = (d: Data, c: Draft): Data => {
+  const id = uid(), country = findCountry(c.country).tr
+  return { ...d, active: id, conferences: [...d.conferences, { ...c, id, country, name: c.name.trim() || `${country} çalışması`, done: d.conferences.length ? c.done : [...new Set([...c.done, ...(d.ticks ?? [])])] }] }
+}
 
 function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Conference>) => void }) {
   const topic = topics.findIndex(t => t.tr === c.topic)
   return <><div className="grid2">
-    <Field label="Ülke">{id => <><input id={id} list="countries" required value={c.country} autoComplete="off" onChange={e => set({ country: e.target.value })} /><datalist id="countries">{countries.map(x => <option key={x.code} value={getLang() === 'en' ? x.en : x.tr}>{getLang() === 'en' ? x.tr : x.en}</option>)}</datalist></>}</Field>
+    <CountryField value={c.country} onChange={country => set({ country })} />
     <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; set(t ? { topic: t.tr, keywords: t.keywords[0] } : { topic: '', keywords: '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
     {topic < 0 && <><Text label="Konunun adı" value={c.topic} onChange={t => set({ topic: t })} /><Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => set({ keywords })} /></>}
     <Select label="Komite" value={c.committee} onChange={committee => set({ committee })} options={committees.map(x => [x.id, x.name])} />
@@ -60,20 +77,17 @@ function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Confe
 }
 
 export function NewConference({ onDone }: { onDone?: () => void }) {
-  const { update } = useStore()
-  const [c, setC] = useState<Omit<Conference, 'id'>>({
-    name: '', start: '', end: '', deadline: '', ruleset: defaultRuleset, country: '', committee: 'GA1', topic: topics[0].tr, keywords: topics[0].keywords[0],
-    notes: [], paper: ['', '', '', ''], speech: '', resolution: { title: '', sponsors: '', signatories: '', clauses: [] }, done: [],
-  })
+  const { data, update } = useStore()
+  const [c, setC] = useState<Draft>(() => ({ ...blankConference(), start: data.conferences.length ? '' : data.intro?.date ?? '' }))
   const set = (p: Partial<Conference>) => setC(x => ({ ...x, ...p }))
-  return <form className="panel" onSubmit={e => { e.preventDefault(); const id = uid(); update(d => ({ ...d, active: id, conferences: [...d.conferences, { ...c, id, name: c.name.trim() || `${findCountry(c.country).tr} çalışması`, country: findCountry(c.country).tr }] })); onDone?.() }}>
+  return <form className="panel" onSubmit={e => { e.preventDefault(); update(d => withConference(d, c)); onDone?.() }}>
     <h2>Ülkeni ve konunu seç</h2>
     <Details c={c} set={set} />
     <div className="row"><button className="main">Çalışmaya başla</button>{onDone && <button type="button" onClick={onDone}>Vazgeç</button>}</div>
   </form>
 }
 
-function Backup() {
+export function Backup() {
   const { data, update, remove, say } = useStore()
   const [text, setText] = useState('')
   return <details><summary>Yedekle ya da başka cihaza taşı</summary>
@@ -94,17 +108,19 @@ export function Home() {
   const [adding, setAdding] = useState(false)
   const [edit, setEdit] = useState(false)
   const [me, setMe] = useState('')
+  if (isNew(data)) return <Welcome />
   if (adding) return <><h1>Yeni çalışma</h1><NewConference onDone={() => setAdding(false)} /></>
   const path = learningPath(data, c), now = today(data, c), at = path.find(s => s.items.some(i => !i.done))?.id
   const g = c && guides[c.topic], com = committees.find(x => x.id === c?.committee)?.short ?? ''
   const left = c ? daysUntil(c.start) : null, paper = c ? daysUntil(c.deadline) : null, done = c ? checklist.filter(l => c.done.includes(l[0])).map(l => l[0]) : []
+  const plan = makePlan(data, c), road = <ol className="path">{path.map((s, i) => { const n = s.items.filter(x => x.done).length; return <li key={s.id}><details open={s.id === at}><summary><b>{i + 1}</b><span>{s.title}<small className={n === s.items.length ? 'ok' : ''}>{n === s.items.length ? '✓ Tamam' : `${n} / ${s.items.length} yapıldı`}</small></span></summary>
+        <p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul>{s.items.map(x => <li key={x.title}><a href={x.href}>{x.title}</a>{x.done && <small className="ok">✓ Yapıldı</small>}</li>)}</ul></details></li> })}</ol>
   return <>
-    <section className="today"><h1>Bugün ne yapayım?</h1>
+    {plan ? <Planner plan={plan} onNew={() => setAdding(true)} /> : <><section className="today"><h1>Bugün ne yapayım?</h1>
       {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</section>
+      <DateAsk /></>}
 
-    <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>
-      <ol className="path">{path.map((s, i) => { const n = s.items.filter(x => x.done).length; return <li key={s.id}><details open={s.id === at}><summary><b>{i + 1}</b><span>{s.title}<small className={n === s.items.length ? 'ok' : ''}>{n === s.items.length ? '✓ Tamam' : `${n} / ${s.items.length} yapıldı`}</small></span></summary>
-        <p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul>{s.items.map(x => <li key={x.title}><a href={x.href}>{x.title}</a>{x.done && <small className="ok">✓ Yapıldı</small>}</li>)}</ul></details></li> })}</ol></section>
+    {plan && plan.phase !== 'sonra' ? <details><summary>Bütün öğrenme yolunu gör</summary>{road}</details> : <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>{road}</section>}
 
     <DailyCard />
 
@@ -125,6 +141,5 @@ export function Home() {
     {c && <details><summary>Danışmanından destek iste</summary><p>İstersen danışmanına bir kod gönder, nerede zorlandığını görüp sana yardım etsin. Kod adını, ülkeni, komiteni, hazırlık sayılarını, bitirdiğin dersleri, alıştırmadaki doğru ve yanlışlarını ve rozetlerini taşır. Notların ve yazıların gitmez.</p>
       <Text label="Adın" value={me} onChange={setMe} />
       <div className="row">{me.trim() ? <Copy main text={encodeProgress(me.trim(), { ...c, done }, com, checklist.length, makeStudy(data, c.ruleset), earned(data).map(b => b.id))}>İlerleme kodunu kopyala</Copy> : <button disabled>İlerleme kodunu kopyala</button>}</div></details>}
-    <Backup />
   </>
 }

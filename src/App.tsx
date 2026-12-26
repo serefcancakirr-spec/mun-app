@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang, type Lang } from './i18n'
 import { useStore } from './lib/store'
-import { Home, NewConference } from './pages/Home'
+import { Backup, Home, NewConference } from './pages/Home'
+import { Hub } from './pages/Hub'
+import { Welcome } from './pages/Welcome'
 import { Learn } from './pages/Learn'
 import { Practice } from './pages/Practice'
 import { Game } from './pages/Game'
@@ -17,23 +19,38 @@ import { ChairPage } from './pages/Chair'
 import { TeamPage } from './pages/Team'
 
 const pages = [
-  { id: 'panel', name: 'Panel', el: Home, conf: false },
-  { id: 'gorev', name: 'Günün görevi', el: Daily, conf: false },
-  { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
-  { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
-  { id: 'oyun', name: 'Oyunlar', el: Game, conf: false },
-  { id: 'rehber', name: 'Yazma ve usul', el: Handbook, conf: false },
-  { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
-  { id: 'arastir', name: 'Araştır', el: Research, conf: true },
-  { id: 'anla', name: 'Metni anla', el: Reader, conf: false },
-  { id: 'ceviri', name: 'Çeviri', el: Translate, conf: false },
-  { id: 'yaz', name: 'Yaz', el: Write, conf: true },
-  { id: 'kurallar', name: 'Kurallar', el: Session, conf: false },
-  { id: 'baskan', name: 'Başkan masası', el: ChairPage, conf: false },
-  { id: 'takim', name: 'Takım', el: TeamPage, conf: false },
+  { id: 'panel', tab: 'panel', name: 'Bugün', about: 'Planın, bugünün adımları, ülken ve konun', el: Home, conf: false },
+  { id: 'gorev', tab: 'panel', name: 'Günün görevi', about: 'Her gün üç kısa soru, bir cümle ve rozetler', el: Daily, conf: false },
+  { id: 'ogren', tab: 'ogren', name: 'Öğren', about: 'Sıfırdan başlayan kısa dersler', el: Learn, conf: false },
+  { id: 'konular', tab: 'hazirlan', name: 'Konu rehberi', about: 'Konunu, tarafları ve çözüm fikirlerini anla', el: Topics, conf: false },
+  { id: 'arastir', tab: 'hazirlan', name: 'Araştır', about: 'Ülkene göre hazır aramalar ve notların', el: Research, conf: true },
+  { id: 'rehber', tab: 'hazirlan', name: 'Yazma ve usul', about: 'Study guide, position paper, karar ve konuşma için örnekli rehberler', el: Handbook, conf: false },
+  { id: 'yaz', tab: 'hazirlan', name: 'Yaz', about: 'Position paper’ını, konuşmanı ve kararını yaz', el: Write, conf: true },
+  { id: 'anla', tab: 'hazirlan', name: 'Metni anla', about: 'BM metnini yapıştır, kalıpların Türkçesini gör', el: Reader, conf: false },
+  { id: 'ceviri', tab: 'hazirlan', name: 'Çeviri', about: 'MUN sözlüğü, hazır cümleler ve metin çevirisi', el: Translate, conf: false },
+  { id: 'kurallar', tab: 'oturum', name: 'Kurallar', about: 'Yapmak istediğini bul, İngilizcesini söyle', el: Session, conf: false },
+  { id: 'alistirma', tab: 'oturum', name: 'Alıştırma', about: 'Oturumda yaşanacak anları önceden dene', el: Practice, conf: false },
+  { id: 'oyun', tab: 'oturum', name: 'Oyunlar', about: 'On dakikalık komite oyunu ve üç kriz', el: Game, conf: false },
+  { id: 'baskan', tab: 'daha', name: 'Başkan masası', about: 'Başkanlar için yoklama, konuşmacılar ve oylama', el: ChairPage, conf: false },
+  { id: 'takim', tab: 'daha', name: 'Takım', about: 'Danışmanlar için: kime nerede destek gerekiyor?', el: TeamPage, conf: false },
+]
+const linksOf = (tab: string) => pages.filter(p => p.tab === tab)
+/** Telefonda alttaki beş düğme. İkonlar 24 birimlik kareye çizilir. */
+const tabs = [
+  { id: 'panel', name: 'Bugün', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
+  { id: 'ogren', name: 'Öğren', icon: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14' },
+  { id: 'hazirlan', name: 'Hazırlan', icon: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4' },
+  { id: 'oturum', name: 'Oturum', icon: 'M4 5h16v11h-9l-5 4v-4H4z' },
+  { id: 'daha', name: 'Daha fazla', icon: 'M4 7h16M4 12h16M4 17h16' },
+]
+const hubs = [
+  { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} /> },
+  { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} /> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }]}><Backup /></Hub> },
+  { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
 ]
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
-const pageOf = (hash: string) => pages.find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
+const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
 /** Her sayfanın üstünde duran dil seçimi. Dil adları kendi dillerinde yazılır. */
 function LangSwitch() {
@@ -47,17 +64,17 @@ export function App() {
   const { data, conf, update, notice, dismiss, saved } = useStore()
   const [hash, setHash] = useState(location.hash)
   const page = pageOf(hash)
-  const [menu, setMenu] = useState(false)
   useEffect(() => {
-    const on = () => { setHash(location.hash); setMenu(false); dismiss(); scrollTo(0, 0) }
+    const on = () => { setHash(location.hash); dismiss(); scrollTo(0, 0) }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   })
   const Page = page.el
+  const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}>{p.name}</a>
   return <div className="app">
     <header className="side">
-      <div className="brand"><a href="#panel">MUN çantası</a><LangSwitch /><button className="menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? 'Kapat' : 'Menü'}</button></div>
-      <nav id="nav" className={menu ? 'open' : ''}>{pages.map(p => <a key={p.id} href={'#' + p.id} aria-current={p === page ? 'page' : undefined} onClick={() => setMenu(false)}>{p.name}</a>)}</nav>
+      <div className="brand"><a href="#panel">MUN çantası</a><LangSwitch /></div>
+      <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>
     <main>
@@ -66,6 +83,7 @@ export function App() {
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
+    <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon} /></svg>{t.name}</a>)}</nav>
     <BadgeWatch />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>

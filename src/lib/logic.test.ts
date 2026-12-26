@@ -34,6 +34,8 @@ import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
+import { makePlan } from './plan'
+import { dayKey } from './daily'
 import type { Conference } from './types'
 
 const conf: Conference = {
@@ -256,6 +258,32 @@ describe('veri', () => {
     expect(today(d)!.href).toBe('#konular'); expect(today({ ...d, read: ['x'] }, conf)!.href).toBe('#ogren/arastirma')
     expect(today(d, conf, new Date(2027, 0, 12))!.why).toContain('3 gün'); expect(today(d, { ...conf, done: ['paper'] }, new Date(2027, 0, 12))!.href).toBe('#konular')
     expect(learningPath(d, { ...conf, ruleset: 'thimun' }).flatMap(s => s.items).some(i => i.href === '#ogren/t-lobi')).toBe(true)
+  })
+  it('plan kalan güne göre değişir ve teslim gününü geçmez', () => {
+    const now = new Date(2027, 0, 1), at = (n: number) => dayKey(new Date(2027, 0, 1 + n)), c = (n: number, dl = '') => ({ ...conf, start: at(n), end: '', deadline: dl, done: [], notes: [], paper: ['', '', '', ''], speech: '' })
+    expect(makePlan(emptyData, undefined, now)).toBeNull()
+    expect(makePlan(emptyData, c(0), now)!.phase).toBe('gun'); expect(makePlan(emptyData, c(-1), now)!.phase).toBe('sonra'); expect(makePlan(emptyData, { ...c(-1), end: at(1) }, now)!.phase).toBe('gun')
+    let sizes: number[] = []
+    for (const n of [1, 2, 3, 5, 7, 8, 14, 15, 30, 90]) for (const dl of ['', at(0), at(2), at(n)]) {
+      const p = makePlan(emptyData, c(n, dl), now)!, all = [...p.today, ...p.later.flatMap(g => g.items)], where = (k: string) => (p.today.some(t => t.key === k) ? 0 : p.later.find(g => g.items.some(t => t.key === k))?.from)
+      expect(p.today.length, `${n} ${dl}`).toBeGreaterThan(0); expect(p.today[0].key).toBe('ders-nedir'); expect(new Set(all.map(t => t.key)).size).toBe(all.length)
+      for (const g of p.later) { expect(g.from).toBeGreaterThan(0); expect(g.to).toBeLessThan(n); expect(g.to).toBeGreaterThanOrEqual(g.from) }
+      expect(p.later.map(g => g.from)).toEqual(p.later.map(g => g.from).sort((a, b) => a - b))
+      expect(where('kiyafet')).toBe(n - 1)
+      if (dl) expect(where('paper'), `${n} ${dl}`).toBeLessThanOrEqual(Math.max(0, Math.round((+new Date(dl + 'T00:00') - +now) / 864e5)))
+      if (!dl) sizes.push(all.length)
+    }
+    expect(sizes).toEqual([...sizes].sort((a, b) => a - b)); expect(sizes[0]).toBeLessThan(8)
+  })
+  it('bugünün adımları gün içinde sabit kalır, ertesi gün yeniden bölünür', () => {
+    const now = new Date(2027, 0, 1), d = { ...emptyData, intro: { level: 'new' as const, date: '2027-01-11' } }, p = makePlan(d, undefined, now)!
+    const kept = { ...d, plan: { day: dayKey(now), sig: p.sig, keys: p.today.map(t => t.key) } }
+    const after = makePlan({ ...kept, learned: ['nedir'] }, undefined, now)!
+    expect(after.today.map(t => t.key)).toEqual(p.today.map(t => t.key)); expect(after.today[0].done).toBe(true)
+    const next = makePlan({ ...kept, learned: ['nedir'] }, undefined, new Date(2027, 0, 2))!
+    expect(next.today.some(t => t.key === 'ders-nedir')).toBe(false); expect(next.today.length).toBeGreaterThan(0)
+    expect(makePlan({ ...d, intro: { level: 'some', date: '2027-01-11' } }, undefined, now)!.today[0].key).toBe('konu')
+    expect(parseData(JSON.stringify({ ...kept, ticks: ['dress'] }))).not.toBeNull(); expect(parseData(JSON.stringify({ ...d, intro: {} }))).toBeNull()
   })
   it('her dersin eksiksiz ayrıntısı var', () => {
     expect(Object.keys(details).sort()).toEqual(lessons.map(l => l.id).sort())

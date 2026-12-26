@@ -6,6 +6,8 @@ const KEY = 'mun-app'
 interface Store {
   data: Data
   update: (fn: (d: Data) => Data) => void
+  /** Uygulamanın kendi kaydı: açık geri alma düğmesini kapatmaz. */
+  keep: (fn: (d: Data) => Data) => void
   /** Silme işlemleri için: geri alma düğmesi gösterir. */
   remove: (label: string, fn: (d: Data) => Data) => void
   conf?: Conference
@@ -59,5 +61,5 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const update: Store['update'] = fn => { setNotice(n => (n?.undo ? null : n)); setData(fn) }
   const patchConf: Store['setConf'] = p => { setNotice(n => (n?.undo ? null : n)); setConf(p) }
 
-  return <Ctx.Provider value={{ data, update, remove, conf, setConf: patchConf, notice, say: text => setNotice({ text }), dismiss: () => setNotice(null), saved }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ data, update, keep: setData, remove, conf, setConf: patchConf, notice, say: text => setNotice({ text }), dismiss: () => setNotice(null), saved }}>{children}</Ctx.Provider>
 }

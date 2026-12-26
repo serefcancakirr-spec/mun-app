@@ -4,7 +4,8 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 
 | Bölüm | Kim için | Ne yapar |
 |---|---|---|
-| Panel | Delege | Günün önerisi, beş adımlı öğrenme yolu, takılınan yere göre yönlendirme, ülke ve konu |
+| Karşılama | Yeni başlayan | Üç kısa soru: deneyim, konferans tarihi, ülke ve konu |
+| Bugün | Delege | Konferansa kalan güne bölünmüş plan, bugünün adımları, takılınan yere göre yönlendirme, ülke ve konu. Tarih yoksa beş adımlı öğrenme yolu |
 | Günün görevi | Delege | Her gün üç soru ve bir cümle, 20 rozet |
 | Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |
 | Alıştırma | Delege | Dokuz alıştırma: oturum durumları, sıralama, oy hesabı, cümle seçme, sesli konuşma, müzakere, kaynak, yetki ve karar maddesi |
@@ -37,6 +38,7 @@ Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, a
 
 ## Bilinmesi gerekenler
 
+- Plan `src/lib/plan.ts` içinde hesaplanır. 2 gün ve daha az, 7 gün ve daha az, daha uzun süre için ayrı adım listesi vardır. Position paper son günü yazılmışsa yazma adımları o günü geçmez. Bugünün listesi gün içinde sabit kalır, kalan adımlar ertesi gün yeniden bölünür.
 
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.
