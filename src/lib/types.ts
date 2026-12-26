@@ -9,11 +9,18 @@ export interface Conference {
   notes: Note[]; paper: string[]; speech: string
   resolution: { title: string; sponsors: string; signatories: string; clauses: Clause[] }
   done: string[]
+  /** Eski kayıtlarda bulunmaz. */
+  qtba?: Qtba[]
 }
 export type Presence = 'absent' | 'present' | 'voting'
-export interface Seat { name: string; status: Presence; spoken: number }
-export interface Motion { id: string; type: string; by: string; detail: string }
-export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[]; /** Seçilmezse konferansın kuralları geçerlidir. */ ruleset?: RulesetId }
+export interface Seat { name: string; status: Presence; spoken: number; /** Konuşmacıya sorduğu sorular */ asked?: number; /** Verdiği öneriler */ moved?: number }
+export interface Motion { id: string; type: string; by: string; detail: string; /** dakika */ mins?: number; /** saniye */ each?: number }
+export interface Caucus { kind: 'mod' | 'unmod'; topic: string; /** dakika */ total: number; /** saniye */ each: number; done: number; /** Uzatma, dakika */ ext?: number; speaker?: string }
+export type DocStatus = 'Geldi' | 'Düzeltilecek' | 'Onaylandı' | 'Tanıtıldı' | 'Geçti' | 'Düştü'
+export interface Doc { id: string; kind: 'Working paper' | 'Resolution' | 'Amendment'; name: string; by: string; status: DocStatus }
+/** Study guide sorusuna verilen cevap */
+export interface Qtba { id: string; q: string; stance: string; why: string; who: string; how: string; proof: string }
+export interface Chair { seats: Seat[]; queue: string[]; motions: Motion[]; /** Seçilmezse konferansın kuralları geçerlidir. */ ruleset?: RulesetId; caucus?: Caucus; docs?: Doc[]; log?: { id: string; at: string; text: string }[] }
 export interface Report { notes: number; covered: number; paperWords: number; speechWords: number; done: number; total: number; at: string; /** Eski kodlarda bulunmaz. */ study?: Study; /** Kazanılan rozetler. Eski kodlarda bulunmaz. */ badges?: string[] }
 /** Seçili usulde biten dersler ve alıştırmadaki son cevaplar */
 export interface Study { track: 'hmun' | 'thimun'; learned: string[]; right: string[]; wrong: string[] }

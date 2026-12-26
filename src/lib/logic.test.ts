@@ -5,6 +5,9 @@ import { badges, newBadges } from '../data/badges'
 import { rulesets } from '../data/rules'
 import { book, moments, ruleDetails } from '../data/ruleDetails'
 import { quorumFor, voteResult } from './logic'
+import { chairCases } from '../data/chairing'
+import { isPermanent, motionIssues, outcome, slots, tallyText } from './chair'
+import { analyse, missing, qtbaText, splitQuestions } from './qtba'
 import { motion, motionKinds } from './motion'
 import { classBadges, memberBadges } from './study'
 import { forLesson, handbooks } from '../data/handbook'
@@ -275,5 +278,28 @@ describe('veri', () => {
     expect(voteResult(23, 12, 'twoThirds')).toEqual({ pass: false, need: 24, gap: -1 })
     expect(voteResult(0, 0, 'twoThirds')).toEqual({ pass: false, need: 1, gap: -1 })
     expect(quorumFor(50, 4)).toEqual({ open: 13, vote: 26 }); expect(quorumFor(51, 3)).toEqual({ open: 17, vote: 26 })
+  })
+  it('başkan masası hesapları', () => {
+    const cau = { kind: 'mod' as const, topic: 'x', total: 10, each: 45, done: 0 }, m = (x: object) => motionIssues({ type: 'Moderated caucus', by: '', detail: 'x', mins: 10, each: 60, ...x }, cau)
+    expect(slots(cau)).toBe(13); expect(slots({ ...cau, ext: 5 })).toBe(19)
+    expect(m({})).toEqual([]); expect(m({ detail: '' })).toHaveLength(1); expect(m({ each: 45 })[0]).toContain('bölünmüyor')
+    expect(m({ type: 'Extension', mins: 5 })).toEqual([]); expect(m({ type: 'Extension', mins: 6 })[0]).toContain('5 dakika'); expect(motionIssues({ type: 'Extension', by: '', detail: '', mins: 1 })).toHaveLength(1)
+    expect(outcome(8, 0, 'council').pass).toBe(false); expect(outcome(14, 1, 'council', ['Rusya']).pass).toBe(false); expect(outcome(9, 6, 'council').pass).toBe(true)
+    expect(outcome(20, 10, 'twoThirds').pass).toBe(true); expect(outcome(5, 5, 'simple').why).toContain('Eşitlik')
+    expect(['Amerika Birleşik Devletleri', 'Birleşik Krallık', 'Fransa', 'Rusya', 'Çin'].every(isPermanent)).toBe(true); expect(isPermanent('Almanya')).toBe(false)
+    const old = { ...emptyData, chair: { seats: [{ name: 'Kenya', status: 'present', spoken: 2 }], queue: [], motions: [] } }
+    expect(parseData(JSON.stringify(old))?.chair.seats[0].spoken).toBe(2); expect(tallyText(old.chair as never, false)).toContain('Kenya: 2 konuşma, 0 soru, 0 öneri')
+    for (const l of Object.values(chairCases)) for (const c of l) { expect(c.options).toHaveLength(3); expect(c.options[c.best]).toBeTruthy() }
+  })
+  it('QTBA soruları çözülür', () => {
+    const t = (q: string) => analyse(q)!.type.id
+    expect(t('1. Should the agreement limit plastic production?')).toBe('karar'); expect(t('How can waste collection be financed?')).toBe('yontem')
+    expect(t('How can compliance be monitored without harming small economies?')).toBe('denge'); expect(t('Who should finance it?')).toBe('sorumluluk')
+    expect(t('To what extent should states regulate AI?')).toBe('derece'); expect(t('What are the root causes of displacement?')).toBe('neden')
+    expect(t('How should terrorism be defined?')).toBe('tanim'); expect(t('What measures can be taken to prevent it?')).toBe('yontem'); expect(analyse('  ')).toBeNull()
+    expect(analyse('Who should pay, and how should funds be managed?')!.many).toBe(true)
+    expect(splitQuestions('1. How can states\nact together?\n2) Who pays?\n- Why?')).toEqual(['How can states act together?', 'Who pays?', 'Why?'])
+    const x = { id: 'a', q: 'Who pays?', stance: 'UNEP', why: '', who: 'fon', how: '', proof: '' }
+    expect(missing(x)).toHaveLength(3); expect(qtbaText([x])).toBe('1. Who pays?\nÜlkemin cevabı: UNEP\nKim yapacak, kim ödeyecek? fon')
   })
 })

@@ -10,13 +10,13 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Alıştırma | Delege | Dokuz alıştırma: oturum durumları, sıralama, oy hesabı, cümle seçme, sesli konuşma, müzakere, kaynak, yetki ve karar maddesi |
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |
 | Kriz anı | Delege | Süreli üç hayalî kriz. Haberler, directive yazma ve üç göstergeyi ayakta tutma |
-| Yazma ve usul | Delege | Araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion ve GSL rehberleri |
+| Yazma ve usul | Delege | Study guide çalışma, QTBA cevaplama ve cevap defteri, araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion, GSL ve başkanlık rehberleri |
 | Konu rehberi | Delege | 17 konu: nedenler, terimler, taraflar, gerçek örnek, öneriler, zor sorular ve komiteye göre bakış |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
 | Kurallar | Delege | Harvard, THIMUN ve UNA-USA. Kural başına ayrıntı, anlara göre süzme, örnek diyaloglar, oy hesabı, kural kitabı özeti, cep kartı |
-| Başkan masası | Chair | Yoklama, konuşmacı listesi, öneriler, oylama |
+| Başkan masası | Chair | Yoklama, konuşmacı listesi, öneri denetimi, caucus sayacı, belge takibi, üç sayım yöntemi, veto, katılım kaydı, kürsü cümleleri |
 | Takım | Danışman | Öğrencilerin ilerleme kodlarını toplama, ders ve alıştırma eksikleri |
 
 ## Çalıştırma

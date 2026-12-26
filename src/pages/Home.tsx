@@ -15,7 +15,7 @@ import type { Conference } from '../lib/types'
 import { Area, Copy, Field, Select, Text } from '../ui'
 
 const checklist: [string, string][] = [
-  ['guide', 'Background guide’ı okudum'], ['rules', 'Kural kitabını okudum'], ['allies', 'Müttefik ve rakip ülkeleri listeledim'],
+  ['guide', 'Study guide’ı okudum'], ['rules', 'Kural kitabını okudum'], ['allies', 'Müttefik ve rakip ülkeleri listeledim'],
   ['paper', 'Position paper’ı gönderdim'], ['speech', 'Açılış konuşmamı süre tutarak prova ettim'], ['solutions', 'İki somut çözüm önerim hazır'],
   ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim hazır'],
 ]
@@ -25,6 +25,8 @@ const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
   ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
+  ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
+  ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
   ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
   ['anla', 'İngilizce metni anlamıyorum', 'Diplomatik kalıpların Türkçesi'],
   ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
