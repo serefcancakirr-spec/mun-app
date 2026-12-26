@@ -95,4 +95,4 @@ article .rules>div{grid-template-columns:minmax(0,3fr) minmax(0,6fr) minmax(0,2f
 .dict{list-style:none;padding:0;margin:10px 0}.dict li{display:flex;gap:16px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:11px 0}.dict b,.dict span{display:block}.dict span{color:var(--soft)}.dict button{flex:none}.compare p span{display:block}
 summary>small{font-weight:400}
 html[lang=en] .path summary::after{content:"Open"}html[lang=en] .path details[open]>summary::after{content:"Close"}
-main>section{margin-top:48px}.compare h3{grid-column:1/-1;margin:0}.compare h3+p:first-of-type b{color:var(--bad)}
+main>section{margin-top:48px}.compare h3{grid-column:1/-1;margin:0}.compare h3+p:first-of-type b{color:var(--bad)}.compare p+p b{color:var(--ok)}
