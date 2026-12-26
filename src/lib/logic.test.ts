@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
+import { dailyTask, dayNumber, turn, weekOf } from './daily'
+import { badges, newBadges } from '../data/badges'
 import * as game from './game'
 import * as kriz from './crisis'
 import { crises } from '../data/crisis'
@@ -96,6 +98,23 @@ describe('veri', () => {
     expect(new Set([...orders, ...talks, ...drills].map(x => x.id)).size).toBe(orders.length + talks.length + drills.length)
     orders.forEach(o => expect(new Set(o.items).size).toBe(o.items.length))
     expect(shuffle(drills).map(d => d.id).sort()).toEqual(drills.map(d => d.id).sort())
+  })
+  it('günün görevi: aynı gün aynı, her gün farklı ve geçerli', () => {
+    const start = dayNumber('2026-12-26'), keys = Array.from({ length: 400 }, (_, i) => new Date((start + i) * 864e5).toISOString().slice(0, 10))
+    for (const t of ['hmun', 'thimun'] as const) for (const k of keys) {
+      const x = dailyTask(k, t); expect(dailyTask(k, t)).toEqual(x); expect(x.questions).toHaveLength(3); expect(x.phrase.en).toBeTruthy()
+      for (const q of x.questions) { expect(new Set(q.options).size, k + q.id).toBe(3); expect(q.options[q.answer]).toBeTruthy() }
+    }
+    expect(new Set(keys.slice(0, 25).map(k => dailyTask(k, 'hmun').questions[1].id)).size).toBe(25)
+    for (let n = 1; n < 60; n++) { const l = Array.from({ length: n }, (_, i) => i); expect(new Set(l.map(i => turn(l, i + 1000))).size).toBe(n) }
+    expect(weekOf('2026-12-26')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']); expect(weekOf('2026-12-27')[0]).toBe('2026-12-21'); expect(weekOf('2026-12-28')[0]).toBe('2026-12-28')
+  })
+  it('rozetler: boş veride yok, emekle gelir', () => {
+    expect(newBadges(emptyData)).toEqual([]); expect(new Set(badges.map(b => b.id)).size).toBe(badges.length)
+    expect(newBadges({ ...emptyData, learned: ['nedir'] }).map(b => b.id)).toEqual(['ilk-ders']); expect(newBadges({ ...emptyData, learned: ['nedir'], badges: ['ilk-ders'] })).toEqual([])
+    const full = { ...emptyData, learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
+      conferences: [{ ...conf, notes: Array.from({ length: 6 }, (_, q) => ({ ...conf.notes[0], q })), paper: ['a '.repeat(150), '', '', ''], speech: 'a '.repeat(60), resolution: { ...conf.resolution, clauses: Array(4).fill(conf.resolution.clauses[0]) } }] }
+    expect(newBadges(full as never)).toHaveLength(badges.length)
   })
   it('krizler: iyi kararlar kurtarır, süreyi kaçırmak kurulu dağıtır', () => {
     for (const c of crises) {

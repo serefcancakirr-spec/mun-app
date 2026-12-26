@@ -5,6 +5,7 @@ import { guides } from '../data/guides'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid } from '../lib/logic'
+import { DailyCard } from './Daily'
 import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
 import { useStore } from '../lib/store'
@@ -94,6 +95,8 @@ export function Home() {
     <section className="home"><h2>Öğrenme yolum</h2><p>Sırayla gitmen önerilir, ama istediğin adımı açabilirsin.</p>
       <ol className="path">{path.map((s, i) => { const n = s.items.filter(x => x.done).length; return <li key={s.id}><details open={s.id === at}><summary><b>{i + 1}</b><span>{s.title}<small className={n === s.items.length ? 'ok' : ''}>{n === s.items.length ? '✓ Tamam' : `${n} / ${s.items.length} yapıldı`}</small></span></summary>
         <p>{s.learn}</p><p><b>Neden gerekli?</b> {s.why}</p><ul>{s.items.map(x => <li key={x.title}><a href={x.href}>{x.title}</a>{x.done && <small className="ok">✓ Yapıldı</small>}</li>)}</ul></details></li> })}</ol></section>
+
+    <DailyCard />
 
     <section className="home"><h2>Takıldığım yer</h2><p>Sana uyan cümleye dokun, doğru sayfa açılsın.</p><Help /></section>
 

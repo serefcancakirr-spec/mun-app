@@ -5,6 +5,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Bölüm | Kim için | Ne yapar |
 |---|---|---|
 | Panel | Delege | Günün önerisi, beş adımlı öğrenme yolu, takılınan yere göre yönlendirme, ülke ve konu |
+| Günün görevi | Delege | Her gün üç soru ve bir cümle, 20 rozet |
 | Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |
 | Alıştırma | Delege | Dokuz alıştırma: oturum durumları, sıralama, oy hesabı, cümle seçme, sesli konuşma, müzakere, kaynak, yetki ve karar maddesi |
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |

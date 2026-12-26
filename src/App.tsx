@@ -4,6 +4,7 @@ import { Home, NewConference } from './pages/Home'
 import { Learn } from './pages/Learn'
 import { Practice } from './pages/Practice'
 import { Game } from './pages/Game'
+import { BadgeWatch, Daily } from './pages/Daily'
 import { Topics } from './pages/Topics'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
@@ -14,6 +15,7 @@ import { TeamPage } from './pages/Team'
 
 const pages = [
   { id: 'panel', name: 'Panel', el: Home, conf: false },
+  { id: 'gorev', name: 'Günün görevi', el: Daily, conf: false },
   { id: 'ogren', name: 'Öğren', el: Learn, conf: false },
   { id: 'alistirma', name: 'Alıştırma', el: Practice, conf: false },
   { id: 'oyun', name: 'Oyunlar', el: Game, conf: false },
@@ -51,6 +53,7 @@ export function App() {
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
+    <BadgeWatch />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
 }
