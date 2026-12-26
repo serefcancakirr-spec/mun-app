@@ -3,6 +3,7 @@ import { axes, clause, countries, endings, news, openers, roles, scenes, type Ax
 import { lessons, trackOf, tracks, type Track } from '../data/lessons'
 import { answerAmend, betterClause, endingOf, mandate, newRun, next, opinion, pickNews, pickScene, replies, roleOf, speak, stageOf, stages, talk, tally, validRun, write, type Run, type Stage, type Vote } from '../lib/game'
 import { shuffle } from '../lib/logic'
+import { tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import { CrisisGame } from './CrisisGame'
 import { Copy, Tabs } from '../ui'
@@ -108,7 +109,7 @@ function Result({ r, set }: { r: Run; set: (r: Run | null) => void }) {
       {r.review.length > 0 && <p><b>Şu dersler işine yarar:</b> {r.review.map((id, i) => <span key={id}>{i > 0 && ', '}<a href={`#ogren/${id}`}>{lessons.find(l => l.id === id)?.title}</a></span>)}</p>}</section>
     <section className="home"><h2>Kim neden böyle oy verdi?</h2><dl className="list">{t.votes.map(v => <div key={v.c.id}><dt>{v.c.id}: {voteName[v.vote]}</dt><dd>{v.why.join(' ')}</dd></div>)}</dl></section>
     <section className="home"><h2>Kararının metni</h2><ol lang="en">{axes.map((a, i) => <li key={a.id}>{i < 3 ? clause(a.id, r.draft![a.id]).en : clause(a.id, r.draft![a.id]).en.replace(/;$/, '.')}</li>)}</ol></section>
-    <div className="row"><button className="main" onClick={() => set(null)}>Yeniden oyna</button><Copy text={text}>Sonucu arkadaşına gönder</Copy></div></>
+    <div className="row"><button className="main" onClick={() => set(null)}>Yeniden oyna</button><Copy text={tLines(text)}>Sonucu arkadaşına gönder</Copy></div></>
 }
 
 function Play({ r, set, finish, quit }: { quit: () => void; r: Run; set: (r: Run | null) => void; finish: (r: Run) => void }) {

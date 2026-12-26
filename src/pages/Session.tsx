@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fold, motionOrder, quorumFor, voteResult } from '../lib/logic'
 import { book, chairTalk, moments, procedures, ruleDetails, thimunDiffers, type Moment } from '../data/ruleDetails'
 import { defaultRuleset, rulesetOptions, rulesets, type Ruleset, type RulesetId } from '../data/rules'
+import { both } from '../i18n'
 import { useStore } from '../lib/store'
 import { Select, Text } from '../ui'
 
@@ -37,7 +38,7 @@ export function Session() {
   const [find, setFind] = useState(''), [at, setAt] = useState<Moment | ''>('')
   const rs = rulesets[id], f = fold(find.trim()), details = ruleDetails[id], track = id === 'una' ? null : id
   const moment = moments[id].find(m => m[0] === at)
-  const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].join(' ')).includes(f)) })
+  const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].map(both).join(' ')).includes(f)) })
   const go = (x: string) => document.getElementById(x)?.scrollIntoView({ behavior: 'smooth' })
   const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
   return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>

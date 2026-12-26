@@ -1,8 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { findCountry } from '../data/countries'
 import { scripts, type Desk } from '../data/chairing'
 import { defaultRuleset, rulesetOptions, rulesets, type RulesetId } from '../data/rules'
 import { activity, isPermanent, maxExtension, motionIssues, outcome, slots, tallyText, type Vote, type VoteKind } from '../lib/chair'
 import { canAbstain, emptyChair, motionOrder, parseSeats, rollCount, sortMotions, uid } from '../lib/logic'
+import { getLang, locale, tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Chair, Doc, DocStatus, Motion, Presence, Seat } from '../lib/types'
 import { Area, Copy, Select, Tabs, Text, Timer } from '../ui'
@@ -13,7 +15,7 @@ const thimunStates: [Presence, string][] = [['absent', 'Yok'], ['present', 'Bura
 const docStates: DocStatus[] = ['Geldi', 'Düzeltilecek', 'Onaylandı', 'Tanıtıldı', 'Geçti', 'Düştü']
 const speeches: [string, string][] = [['30', '30 saniye'], ['45', '45 saniye'], ['60', '1 dakika'], ['90', '1 dakika 30 saniye'], ['120', '2 dakika']]
 const eachName = (s: number) => speeches.find(x => +x[0] === s)?.[1] ?? `${s} saniye`
-const now = () => new Date().toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' })
+const now = () => new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 3)
 type Tab = 'roll' | 'list' | 'motion' | 'docs' | 'vote' | 'log'
 
@@ -77,7 +79,7 @@ export function ChairPage() {
   const pick = <Select label="Kurallar" value={rules} onChange={v => { set({ ruleset: v as RulesetId }); if (v === 'thimun' && d.kind === 'Working paper') setD({ ...d, kind: 'Resolution' }) }} options={rulesetOptions} />
   const guide = <p><a href="#rehber/baskanlik">Başkanlık rehberi</a>: hazırlık, ilk oturum, zor anlar ve durum alıştırması.</p>
   if (!ch.seats.length) return <><h1>Başkan masası</h1><p className="lead">Komiteni gir. Yoklama, konuşmacılar, öneriler, belgeler ve oylama tek yerden yürüsün.</p>{guide}
-    <form className="panel" onSubmit={e => { e.preventDefault(); set({ seats: parseSeats(names) }) }}>{pick}<Area label="Ülkeler" hint="Her satıra bir ülke yaz ya da virgülle ayır." rows={8} value={names} onChange={setNames} /><div className="row"><button className="main" disabled={!parseSeats(names).length}>Komiteyi kur</button><button type="button" onClick={() => setNames(g20.split(', ').join('\n'))}>Örnek olarak G20 ülkelerini doldur</button></div></form></>
+    <form className="panel" onSubmit={e => { e.preventDefault(); set({ seats: parseSeats(names) }) }}>{pick}<Area label="Ülkeler" hint="Her satıra bir ülke yaz ya da virgülle ayır." rows={8} value={names} onChange={setNames} /><div className="row"><button className="main" disabled={!parseSeats(names).length}>Komiteyi kur</button><button type="button" onClick={() => setNames(g20.split(', ').map(x => (getLang() === 'en' ? findCountry(x).en : x)).join('\n'))}>Örnek olarak G20 ülkelerini doldur</button></div></form></>
 
   const caucusKind = ['Moderated caucus', 'Unmoderated caucus', 'Extension'].includes(m.type), needsEach = ['Moderated caucus', 'Speaking time'].includes(m.type)
   const draft: Omit<Motion, 'id'> = { type: m.type, by: m.by, detail: m.detail, ...(caucusKind && { mins: +m.mins }), ...(needsEach && { each: +m.each }) }
@@ -133,12 +135,12 @@ export function ChairPage() {
     {tab === 'docs' && <><Script desk="docs" track={track} /><div className="cols"><form onSubmit={e => { e.preventDefault(); set({ docs: [...docs, { ...d, name: d.name.trim(), id: uid(), status: 'Geldi' }] }); setD({ ...d, name: '', by: '' }) }}><h2>Belge ekle</h2>
       <Select label="Belge türü" value={d.kind} onChange={kind => setD({ ...d, kind: kind as Doc['kind'] })} options={kinds.map(x => [x, x])} /><Text label="Numarası ya da adı" placeholder="Örneğin 1.1" value={d.name} onChange={name => setD({ ...d, name })} /><Text label={d.kind === 'Amendment' ? 'Kim verdi?' : thimun ? 'Main submitter' : 'Sponsorlar'} value={d.by} onChange={by => setD({ ...d, by })} /><div className="row"><button className="main" disabled={!d.name.trim()}>Belgeyi ekle</button></div></form>
       <section><h2>Onaylamadan önce</h2><ul>{(thimun ? ['Konu gündemde ve komitenin yetkisi içinde.', 'Yeterli sayıda co-submitter var.', 'Uzunluk ve biçim konferansın kuralına uyuyor.', 'Başka bir metinden kopyalanmamış.', 'Değişiklikse tek bir maddeyle ilgili ve söz almadan önce gelmiş.'] : ['Sponsor ve signatory sayısı yeterli.', 'Metin konuyla ve komitenin yetkisiyle uyumlu.', 'Her karar maddesi kimin ne yapacağını söylüyor.', 'Metin oturumda yazılmış, hazır getirilmemiş.', 'Karar için authors’ panel isimleri teslim edilmiş.']).map(x => <li key={x}>{x}</li>)}</ul></section></div>
-      <h2>Gelen belgeler</h2>{docs.length ? <ul className="seats">{docs.map(x => <li key={x.id}><div><b>{x.kind} {x.name}</b>{x.by && <><br /><small>{x.by}</small></>}</div><div className="row"><select aria-label={`${x.kind} ${x.name} durumu`} value={x.status} onChange={e => set({ docs: docs.map(y => (y.id === x.id ? { ...y, status: e.target.value as DocStatus } : y)) })}>{docStates.map(s => <option key={s}>{s}</option>)}</select><button onClick={() => remove('Belge silindi.', z => ({ ...z, chair: { ...z.chair, docs: docs.filter(y => y.id !== x.id) } }))}>Sil</button></div></li>)}</ul> : <p>Henüz belge yok.</p>}</>}
+      <h2>Gelen belgeler</h2>{docs.length ? <ul className="seats">{docs.map(x => <li key={x.id}><div><b>{x.kind} {x.name}</b>{x.by && <><br /><small>{x.by}</small></>}</div><div className="row"><select aria-label={`${x.kind} ${x.name} durumu`} value={x.status} onChange={e => set({ docs: docs.map(y => (y.id === x.id ? { ...y, status: e.target.value as DocStatus } : y)) })}>{docStates.map(s => <option key={s} value={s}>{s}</option>)}</select><button onClick={() => remove('Belge silindi.', z => ({ ...z, chair: { ...z.chair, docs: docs.filter(y => y.id !== x.id) } }))}>Sil</button></div></li>)}</ul> : <p>Henüz belge yok.</p>}</>}
 
     <div hidden={tab !== 'vote'}><Script desk="vote" track={track} /><Votes key={rules} here={here} thimun={thimun} canVote={n.canVote} docs={docs} total={ch.seats.length} onSave={(text, ok, id) => { set({ log: line(text), docs: id ? docs.map(x => (x.id === id ? { ...x, status: ok ? 'Geçti' : 'Düştü' } : x)) : docs }); say('Sonuç kayda eklendi.') }} /></div>
 
     {tab === 'log' && <><h2>Kim ne kadar katıldı?</h2><p>Konuşmalar kendiliğinden sayılır. Yanlış sayıyı artı ve eksiyle düzelt. Hiç konuşmayanlara söz vermeyi unutma.</p>
       <ul className="seats tally">{[...here].sort((a, b) => activity(a) - activity(b)).map(s => <li key={s.name}><b>{s.name}</b><div>{([['spoken', 'konuşma'], ['asked', 'soru'], ['moved', thimun ? 'değişiklik ya da öneri' : 'öneri']] as const).map(([k, t]) => <span key={k}><button aria-label={`${s.name}, ${t} azalt`} disabled={!s[k]} onClick={() => set({ seats: bump(s.name, k, -1) })}>−</button>{s[k] ?? 0} {t}<button aria-label={`${s.name}, ${t} artır`} onClick={() => set({ seats: bump(s.name, k) })}>+</button></span>)}</div></li>)}</ul>{!here.length && <p>Önce yoklama al.</p>}
       <h2>Oturum kaydı</h2>{log.length ? <ol className="queue">{log.map(l => <li key={l.id}><b>{l.at}</b> {l.text}</li>)}</ol> : <p>Öneriler ve oylama sonuçları burada birikir.</p>}
-      <div className="row"><Copy main text={tallyText(ch, thimun)}>Kaydı kopyala</Copy><button onClick={() => { remove('Yeni oturum açıldı.', x => ({ ...x, chair: { ...x.chair, queue: [], motions: [], caucus: undefined, log: [], seats: x.chair.seats.map(s => ({ ...s, status: 'absent' as const })) } })); setTab('roll') }}>Yeni oturum başlat</button></div><p>Yeni oturumda yoklama, sıra ve kayıt temizlenir. Katılım sayıları ve belgeler kalır. Önce kaydı kopyala.</p></>}</>
+      <div className="row"><Copy main text={tLines(tallyText(ch, thimun))}>Kaydı kopyala</Copy><button onClick={() => { remove('Yeni oturum açıldı.', x => ({ ...x, chair: { ...x.chair, queue: [], motions: [], caucus: undefined, log: [], seats: x.chair.seats.map(s => ({ ...s, status: 'absent' as const })) } })); setTab('roll') }}>Yeni oturum başlat</button></div><p>Yeni oturumda yoklama, sıra ve kayıt temizlenir. Katılım sayıları ve belgeler kalır. Önce kaydı kopyala.</p></>}</>
 }

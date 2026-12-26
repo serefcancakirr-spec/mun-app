@@ -7,6 +7,7 @@ import { questions } from '../data/questions'
 import { topics } from '../data/topics'
 import { uid } from '../lib/logic'
 import { noteHints } from '../lib/research'
+import { tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Conference, Note } from '../lib/types'
 import { Area, Copy, Text } from '../ui'
@@ -45,5 +46,5 @@ export function Research() {
       <section><h2>Notların</h2>{mine.map(row)}{!mine.length && form !== 'new' && <p>Bu soru için henüz not yok. Bir bağlantı aç, bulduğunu buraya yaz.</p>}
         {form === 'new' ? <NoteForm key={open} onSave={x => save('', x)} onCancel={() => setForm(null)} /> : <button className="main" onClick={() => setForm('new')}>Not ekle</button>}</section></div>
     {covered.size === questions.length && <p className="ok">✓ Altı sorunun hepsi için notun var. Sıra yazmakta: <a href="#yaz">notlarını metne çevir</a>.</p>}
-    {c.notes.length > 0 && <div className="row"><Copy text={all}>Bütün notları kopyala</Copy></div>}</>
+    {c.notes.length > 0 && <div className="row"><Copy text={tLines(all)}>Bütün notları kopyala</Copy></div>}</>
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { crises, crisisEndings, crisisWords, meters, type Crisis, type Directive, type Effect } from '../data/crisis'
 import { crisisEnding, decide, directiveText, drift, eventFor, finished, order, startPlay, type Play } from '../lib/crisis'
 import { clock, shuffle } from '../lib/logic'
+import { tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import { Copy, Tabs } from '../ui'
 
@@ -55,7 +56,7 @@ function Report({ c, p, pace, again, exit }: { c: Crisis; p: Play; pace: Pace; a
     <p>En çok yıpranan alan: <b>{low[1]}</b>. Bir sonraki denemede bu alanı koruyan seçenekleri ara.</p>
     <section className="home"><h2>Krizin günlüğü</h2><ol className="how">{p.log.map((l, i) => <li key={i}><b>{l.from}:</b> <span lang={l.en ? 'en' : undefined}>{l.choice}</span><small>{l.after} {effectText(l.eff)}.</small></li>)}</ol></section>
     <section className="home"><h2>Sınıfta konuşun</h2><ul>{c.talk.map(x => <li key={x}>{x}</li>)}</ul></section>
-    <div className="row"><button className="main" onClick={again}>Aynı krizi yeniden dene</button><button onClick={exit}>Başka kriz seç</button><Copy text={`Kriz anı: “${c.title}” krizini “${e.title}” sonuyla bitirdim. ${meters.map(([m, n]) => `${n} ${p.levels[m]}`).join(', ')}. Sen ne yapardın?`}>Sonucu arkadaşına gönder</Copy></div></>
+    <div className="row"><button className="main" onClick={again}>Aynı krizi yeniden dene</button><button onClick={exit}>Başka kriz seç</button><Copy text={tLines(`Kriz anı: “${c.title}” krizini “${e.title}” sonuyla bitirdim. ${meters.map(([m, n]) => `${n} ${p.levels[m]}`).join(', ')}. Sen ne yapardın?`)}>Sonucu arkadaşına gönder</Copy></div></>
 }
 
 function Run({ c, pace, again, exit }: { c: Crisis; pace: Pace; again: () => void; exit: () => void }) {

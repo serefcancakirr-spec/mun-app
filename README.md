@@ -1,6 +1,6 @@
 # MUN çantası
 
-Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması. Arayüz Türkçedir.
+Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması. Arayüz Türkçe ve İngilizcedir. Dil, her sayfanın üstündeki TR ve EN düğmeleriyle değişir.
 
 | Bölüm | Kim için | Ne yapar |
 |---|---|---|
@@ -14,6 +14,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Konu rehberi | Delege | 17 konu: nedenler, terimler, taraflar, gerçek örnek, öneriler, zor sorular ve komiteye göre bakış |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
+| Çeviri | Delege | MUN terimleri, cümleler, ülkeler ve komiteler için iki dilli sözlük, hazır cümle çiftleri, sık çeviri hataları ve serbest metin çevirisi |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
 | Kurallar | Delege | Harvard, THIMUN ve UNA-USA. Kural başına ayrıntı, anlara göre süzme, örnek diyaloglar, oy hesabı, kural kitabı özeti, cep kartı |
 | Başkan masası | Chair | Yoklama, konuşmacı listesi, öneri denetimi, caucus sayacı, belge takibi, üç sayım yöntemi, veto, katılım kaydı, kürsü cümleleri |
@@ -30,7 +31,12 @@ npm run build    # dist/ klasörüne derleme
 
 `main` dalına gönderilen her değişiklik test edilir ve GitHub Pages’te yayınlanır: https://serefcancakirr-spec.github.io/mun-app/
 
+## Metin ekleme ve İngilizcesi
+
+Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, anahtarı Türkçe metnin kendisidir. Yeni bir metin ekleyip İngilizcesini yazmazsan `npm test` hangisinin eksik olduğunu söyler. İki dilde aynı kalan metinler `scripts/same.json` listesindedir. `lang="tr"` yazan öğeler çevrilmez.
+
 ## Bilinmesi gerekenler
+
 
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Sunucu ve hesap yoktur. Veriler kullanıcının tarayıcısında durur.

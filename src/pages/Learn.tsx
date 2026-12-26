@@ -4,6 +4,7 @@ import { forLesson, handbooks } from '../data/handbook'
 import { sets } from '../data/practice'
 import { lessons, lessonsFor, trackOf, tracks, type Lesson, type Question } from '../data/lessons'
 import { fold, readingMinutes } from '../lib/logic'
+import { both } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Data } from '../lib/types'
 import { Tabs, Text } from '../ui'
@@ -31,7 +32,7 @@ function Ask({ list }: { list: Lesson[] }) {
   const [find, setFind] = useState('')
   const f = fold(find.trim())
   const faq = list.flatMap(l => details[l.id].faq.map(([q, a]) => ({ q, a, l }))), words = list.flatMap(l => l.words.map(([w, m]) => ({ q: w, a: m, l })))
-  const hit = (x: { q: string; a: string }) => fold(`${x.q} ${x.a}`).includes(f)
+  const hit = (x: { q: string; a: string }) => fold(both(x.q) + ' ' + both(x.a)).includes(f)
   const found = f ? [...words.filter(hit), ...faq.filter(hit)] : list.map(l => faq.find(x => x.l === l)!)
   return <section className="home"><h2>Aklına takılan ne?</h2><p>Bir kelime yaz ya da sık sorulanlardan birini aç.</p>
     <Text label="Derslerde ara" hint="Örnek: veto, çekimser, heyecan" type="search" value={find} onChange={setFind} />

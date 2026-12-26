@@ -7,6 +7,7 @@ import { decodeProgress, formatDate, mergeMember, uid } from '../lib/logic'
 import { badgeGroups, badges } from '../data/badges'
 import { BadgeIcon } from './Daily'
 import { classBadges, classGaps, memberBadges, studyDetail } from '../lib/study'
+import { tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import { Area, Copy, Select, Text } from '../ui'
 
@@ -58,6 +59,6 @@ export function TeamPage() {
     {team.map(t => <div className="member" key={t.id}><div><h3>{t.name}</h3><small>{[t.country, t.committee].filter(Boolean).join(', ')}</small></div>
       {t.report ? <div className="bars">{([['Araştırma', t.report.covered / 6, `${t.report.covered}/6`], ['Position paper', t.report.paperWords / 400, `${t.report.paperWords} kelime`], ['Liste', t.report.total ? t.report.done / t.report.total : 0, `${t.report.done}/${t.report.total}`], ...(t.report.study ? studyBars(t.report.study) : [])] as [string, number, string][]).map(([l, v, s]) => <div key={l}><span>{l}</span><i><em style={{ width: `${Math.min(100, v * 100)}%` }} /></i><span>{s}</span></div>)}<small>Son kod: {formatDate(new Date(t.report.at).toLocaleDateString('en-CA'))}{!t.report.study && '. Bu eski bir kod, ders sonuçları için yenisini iste.'}</small>{t.report.study && <StudyDetails s={t.report.study} />}<MemberBadges m={t} /></div> : <p>İlerleme kodu gelmedi.</p>}
       <button onClick={() => remove(`${t.name} silindi.`, d => ({ ...d, team: d.team.filter(x => x.id !== t.id) }))}>Sil</button></div>)}
-    {team.length > 0 && <div className="row"><Copy text={summary}>Özeti kopyala</Copy></div>}
+    {team.length > 0 && <div className="row"><Copy text={tLines(summary)}>Özeti kopyala</Copy></div>}
     <p>Liste yalnızca bu cihazda durur.</p></>
 }

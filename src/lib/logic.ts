@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 import type { Chair, Clause, Conference, Data, Member, Motion, Presence, Report, Seat, Study } from './types'
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -17,7 +18,7 @@ export function daysUntil(date: string, now = new Date()): number | null {
 }
 export function formatDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString('tr', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 }
 
 /** Çekimserler sayılmaz. */

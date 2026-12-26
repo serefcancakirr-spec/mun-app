@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { setLang, useLang, type Lang } from './i18n'
 import { useStore } from './lib/store'
 import { Home, NewConference } from './pages/Home'
 import { Learn } from './pages/Learn'
@@ -9,6 +10,7 @@ import { Topics } from './pages/Topics'
 import { Handbook } from './pages/Handbook'
 import { Research } from './pages/Research'
 import { Reader } from './pages/Reader'
+import { Translate } from './pages/Translate'
 import { Write } from './pages/Write'
 import { Session } from './pages/Session'
 import { ChairPage } from './pages/Chair'
@@ -24,6 +26,7 @@ const pages = [
   { id: 'konular', name: 'Konu rehberi', el: Topics, conf: false },
   { id: 'arastir', name: 'Araştır', el: Research, conf: true },
   { id: 'anla', name: 'Metni anla', el: Reader, conf: false },
+  { id: 'ceviri', name: 'Çeviri', el: Translate, conf: false },
   { id: 'yaz', name: 'Yaz', el: Write, conf: true },
   { id: 'kurallar', name: 'Kurallar', el: Session, conf: false },
   { id: 'baskan', name: 'Başkan masası', el: ChairPage, conf: false },
@@ -32,7 +35,15 @@ const pages = [
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
 const pageOf = (hash: string) => pages.find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
+/** Her sayfanın üstünde duran dil seçimi. Dil adları kendi dillerinde yazılır. */
+function LangSwitch() {
+  const lang = useLang(), { say } = useStore(), [busy, setBusy] = useState(false)
+  const pick = async (l: Lang) => { setBusy(true); if (!await setLang(l)) say('İngilizce yüklenemedi. Bağlantını kontrol edip yeniden dene.'); setBusy(false) }
+  return <div className="lang" role="group" aria-label="Dil">{([['tr', 'TR', 'Türkçe'], ['en', 'EN', 'English']] as [Lang, string, string][]).map(([l, short, name]) => <button key={l} lang={l} title={name} aria-pressed={lang === l} disabled={busy} onClick={() => pick(l)}>{short}</button>)}</div>
+}
+
 export function App() {
+  useLang()
   const { data, conf, update, notice, dismiss, saved } = useStore()
   const [hash, setHash] = useState(location.hash)
   const page = pageOf(hash)
@@ -45,7 +56,7 @@ export function App() {
   const Page = page.el
   return <div className="app">
     <header className="side">
-      <div className="brand"><a href="#panel">MUN çantası</a><button className="menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? 'Kapat' : 'Menü'}</button></div>
+      <div className="brand"><a href="#panel">MUN çantası</a><LangSwitch /><button className="menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? 'Kapat' : 'Menü'}</button></div>
       <nav id="nav" className={menu ? 'open' : ''}>{pages.map(p => <a key={p.id} href={'#' + p.id} aria-current={p === page ? 'page' : undefined} onClick={() => setMenu(false)}>{p.name}</a>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>

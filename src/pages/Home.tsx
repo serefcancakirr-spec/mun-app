@@ -10,6 +10,7 @@ import { earned } from '../data/badges'
 import { DailyCard } from './Daily'
 import { learningPath, today } from '../lib/path'
 import { makeStudy } from '../lib/study'
+import { getLang } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Conference } from '../lib/types'
 import { Area, Copy, Field, Select, Text } from '../ui'
@@ -44,7 +45,7 @@ const Help = () => <ul className="links help">{help.map(([id, t, d]) => <li key=
 function Details({ c, set }: { c: Omit<Conference, 'id'>; set: (p: Partial<Conference>) => void }) {
   const topic = topics.findIndex(t => t.tr === c.topic)
   return <><div className="grid2">
-    <Field label="Ülke">{id => <><input id={id} list="countries" required value={c.country} autoComplete="off" onChange={e => set({ country: e.target.value })} /><datalist id="countries">{countries.map(x => <option key={x.code} value={x.tr}>{x.en}</option>)}</datalist></>}</Field>
+    <Field label="Ülke">{id => <><input id={id} list="countries" required value={c.country} autoComplete="off" onChange={e => set({ country: e.target.value })} /><datalist id="countries">{countries.map(x => <option key={x.code} value={getLang() === 'en' ? x.en : x.tr}>{getLang() === 'en' ? x.tr : x.en}</option>)}</datalist></>}</Field>
     <Select label="Konu" value={String(topic)} onChange={v => { const t = topics[+v]; set(t ? { topic: t.tr, keywords: t.keywords[0] } : { topic: '', keywords: '' }) }} options={[...topics.map((t, i) => [String(i), t.tr] as [string, string]), ['-1', 'Başka bir konu']]} />
     {topic < 0 && <><Text label="Konunun adı" value={c.topic} onChange={t => set({ topic: t })} /><Text label="İngilizce arama kelimeleri" value={c.keywords} onChange={keywords => set({ keywords })} /></>}
     <Select label="Komite" value={c.committee} onChange={committee => set({ committee })} options={committees.map(x => [x.id, x.name])} />

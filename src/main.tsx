@@ -2,10 +2,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/archivo/standard.css'
 import './styles.css'
+import { savedLang, setLang } from './i18n'
 import { App } from './App'
 import { StoreProvider } from './lib/store'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><App /></StoreProvider></StrictMode>)
+const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><App /></StoreProvider></StrictMode>)
+// İngilizce seçiliyse önce sözlük yüklenir. Türkçede bekleme olmaz.
+if (savedLang() === 'en') setLang('en').then(start)
+else start()
 
 async function enableOffline() {
   const sw = navigator.serviceWorker

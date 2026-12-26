@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { glossary } from '../data/glossary'
 import { lower } from '../data/countries'
+import { both } from '../i18n'
 import { Area, Text } from '../ui'
 
 const norm = (s: string) => s.toLowerCase().replace(/[-\s]+/g, ' ')
@@ -19,7 +20,7 @@ export function Reader() {
     out.push(text.slice(p)); return { out, seen: [...seen] }
   }, [text])
   const pick = glossary.find(g => g.en === on), f = lower(find)
-  const list = glossary.filter(g => !f || lower(`${g.en} ${g.tr} ${g.note}`).includes(f) || g.en.includes(find.toLowerCase().trim()))
+  const list = glossary.filter(g => !f || lower(both(g.tr) + ' ' + both(g.note) + ' ' + g.en).includes(f) || g.en.includes(find.toLowerCase().trim()))
   return <><h1>Metni anla</h1><p className="lead">BM kararını ya da konuşmayı yapıştır. Diplomatik kalıplar işaretlensin, dokununca Türkçesini gör.</p>
     <Area label="İngilizce metin" rows={7} value={text} onChange={v => { setText(v); setOn('') }} />
     {text.trim() && <><div className="answer" role="status">{pick ? <><b>{pick.en}: {pick.tr}</b><p>{pick.note}</p></> : seen.length ? `${seen.length} kalıp bulundu. Açıklaması için işaretli kelimeye dokun.` : 'Sözlükteki kalıplardan hiçbiri bu metinde yok.'}</div><div className="marked" lang="en">{out}</div></>}

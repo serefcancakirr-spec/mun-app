@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { badgeGroups, badges, earned, newBadges, type Badge, type Group } from '../data/badges'
 import { trackOf } from '../data/lessons'
 import { dailyTask, dayKey, weekOf } from '../lib/daily'
+import { locale, tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import { Copy } from '../ui'
 
@@ -13,7 +14,7 @@ const icons: Record<Group, string> = {
   gun: 'M14 9a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2 2M20.5 20.5l2 2M5.5 22.5l2-2M20.5 7.5l2-2',
 }
 export const BadgeIcon = ({ g }: { g: Group }) => <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={icons[g]} /></svg>
-const dayName = (key: string) => new Date(key + 'T12:00').toLocaleDateString('tr', { weekday: 'short' })
+const dayName = (key: string) => new Date(key + 'T12:00').toLocaleDateString(locale(), { weekday: 'short' })
 export const useDays = () => { const { data } = useStore(); return Array.isArray(data.days) ? data.days : [] }
 
 /** Hak edilen rozeti kaydeder ve haber verir. Kazanılan rozet geri alınmaz. */
@@ -75,7 +76,7 @@ export function Daily() {
     {done && <div className="row"><button onClick={() => setAgain(true)}>Bugünün sorularına yeniden bak</button></div>}
     <section className="home" id="rozetler"><h2>Rozetlerin: {got.length} / {badges.length}</h2><p>Yanlış cevap rozet kaybettirmez, denemek yeter. Yalnızca “Usta diplomat” ve “Soğukkanlı” rozetleri oyunda iyi bir sonuç ister.</p>
       {badgeGroups.map(([g, t]) => <div key={g}><h3 className="bg">{t}</h3><ul className="badges">{badges.filter(b => b.group === g).map(b => <BadgeCard key={b.id} b={b} />)}</ul></div>)}
-      {got.length > 0 && <div className="row"><Copy text={`MUN çantası’nda ${badges.length} rozetten ${got.length} tanesini kazandım: ${got.map(b => b.title).join(', ')}.`}>Rozetlerimi paylaş</Copy></div>}</section></>
+      {got.length > 0 && <div className="row"><Copy text={tLines(`MUN çantası’nda ${badges.length} rozetten ${got.length} tanesini kazandım: ${got.map(b => b.title).join(', ')}.`)}>Rozetlerimi paylaş</Copy></div>}</section></>
 }
 
 /** Panel’deki kısa özet */

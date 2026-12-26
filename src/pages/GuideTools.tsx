@@ -4,6 +4,7 @@ import { guideSample, qtbaSample } from '../data/guideSample'
 import { trackOf } from '../data/lessons'
 import { uid } from '../lib/logic'
 import { analyse, missing, qtbaParts, qtbaText, splitQuestions } from '../lib/qtba'
+import { tLines } from '../i18n'
 import { useStore } from '../lib/store'
 import type { Qtba } from '../lib/types'
 import { Area, Copy, Text } from '../ui'
@@ -37,7 +38,7 @@ export function QtbaNotes() {
     {list.length > 0 && <><p role="status"><b>{list.length} sorudan {full} tanesi tamam.</b></p><div className="faq">{list.map((x, i) => { const r = analyse(x.q), gaps = missing(x); return <details key={x.id}><summary>{i + 1}. {x.q} {gaps.length ? `(${5 - gaps.length}/5)` : '✓'}</summary>
       {r && <p><b>{r.type.name}.</b> {r.type.asks}</p>}{qtbaParts.map(([k, t, h]) => <Area key={k} label={t} hint={h} rows={2} value={x[k]} onChange={v => set(list.map(y => (y.id === x.id ? { ...y, [k]: v } : y)))} />)}
       <p role="status">{gaps.length ? `Eksik: ${gaps.join(', ')}` : 'Beş parça da var. Şimdi yüksek sesle 30 saniyede anlatmayı dene.'}</p><div className="row"><button onClick={() => drop(x)}>Soruyu sil</button></div></details> })}</div>
-      <div className="row"><Copy main text={qtbaText(list)}>Cevaplarımı kopyala</Copy></div></>}</>
+      <div className="row"><Copy main text={tLines(qtbaText(list))}>Cevaplarımı kopyala</Copy></div></>}</>
 }
 
 export function ChairCases() {
