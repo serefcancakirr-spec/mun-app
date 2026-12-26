@@ -20,6 +20,8 @@ import { makeVotes } from './votes'
 import { orders, sets, talks, topicsOf } from '../data/practice'
 import { drills, drillsFor } from '../data/drills'
 import { guides } from '../data/guides'
+import { committeeAngle, depth, topicGroups, topicHref } from '../data/depth'
+import { committees } from '../data/committees'
 import { topics } from '../data/topics'
 import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
@@ -138,6 +140,17 @@ describe('veri', () => {
     for (const s of speechSamples) expect(speechSeconds(s.lines.map(l => l[1]).join(' ')), s.id).toBeLessThanOrEqual(60)
     for (const s of paperSamples) expect(words(s.parts.map(x => x.en).join(' ')), s.id).toBeLessThanOrEqual(500)
     for (const h of handbooks) for (const t of ['hmun', 'thimun']) { const list = h.sections.filter(s => !s.track || s.track === t).map(s => s.h); expect(list.length).toBeGreaterThan(0); expect(new Set(list).size).toBe(list.length) }
+  })
+  it('konu rehberlerinin ayrıntısı tam', () => {
+    const names = topics.map(t => t.tr).sort(), ids = committees.map(c => c.id)
+    expect(Object.keys(depth).sort()).toEqual(names); expect(topicGroups.flatMap(g => g[2]).sort()).toEqual(names)
+    expect(new Set(Object.values(depth).map(d => d.slug)).size).toBe(names.length); expect(topicHref('yok')).toBe('#konular'); expect(topicHref(names[0])).toMatch(/^#konular\/[a-z-]+$/)
+    expect(Object.keys(committeeAngle).sort()).toEqual([...ids].sort())
+    for (const [n, d] of Object.entries(depth)) {
+      expect([d.why.length, d.ideas.length, d.hard.length, d.caucus.length, d.wrong.length], n).toEqual([3, 3, 3, 4, 2]); expect(d.sides.length, n).toBeGreaterThan(2)
+      for (const k of Object.keys(d.angle)) expect(ids, n).toContain(k)
+      for (const l of [d.why, d.sides, d.ideas, d.hard, d.caucus, d.wrong]) { expect(new Set(l.map(x => x[0])).size, n).toBe(l.length); for (const x of l) for (const s of x) expect(s.trim().length, n).toBeGreaterThan(3) }
+    }
   })
   it('BM belge kodları', () => {
     const t = (s: string) => decodeSymbol(s)?.parts.map(p => p[1]).join(' | ')

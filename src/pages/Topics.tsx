@@ -1,21 +1,70 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { committees } from '../data/committees'
+import { committeeAngle, depth, topicGroups, topicHref } from '../data/depth'
 import { checkedAt, docUrl, guides } from '../data/guides'
 import { topics } from '../data/topics'
 import { useStore } from '../lib/store'
 import { Select } from '../ui'
 
-export function Topics() {
+const google = (q: string) => 'https://www.google.com/search?udm=14&q=' + encodeURIComponent(q)
+const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+
+/** Terimi doğru açıklamayla eşleştirme */
+function Terms({ list }: { list: [string, string][] }) {
+  const [i, setI] = useState(0), [pick, setPick] = useState(-1)
+  if (i >= list.length) return <div className="panel"><p className="ok">✓ {list.length} terimi de gözden geçirdin.</p><button onClick={() => { setI(0); setPick(-1) }}>Baştan bak</button></div>
+  // Seçenekler hep aynı sırada durur, doğru cevap terime göre yer değiştirir.
+  const order = list.map((_, k) => list[(k * 3 + 1) % list.length]).filter((x, k, a) => a.indexOf(x) === k), options = order.length === list.length ? order : [...list].reverse()
+  const right = options.indexOf(list[i])
+  return <div className="panel quiz"><p><small>{i + 1}/{list.length}</small></p><h3 lang="en">{list[i][0]}</h3><p>Hangi açıklama buna ait?</p>
+    <div className="opts">{options.map((o, k) => <button key={o[0]} aria-pressed={pick === k} onClick={() => setPick(k)}>{o[1]}</button>)}</div>
+    <div role="status">{pick >= 0 && (pick === right ? <p className="ok">✓ Doğru.</p> : <p>Bu, <b lang="en">{options[pick][0]}</b> teriminin açıklaması. Bir daha dene.</p>)}</div>
+    {pick === right && <button className="main" onClick={() => { setI(i + 1); setPick(-1) }}>Devam et</button>}</div>
+}
+
+function Angle({ name }: { name: string }) {
+  const { conf } = useStore()
+  const own = Object.keys(depth[name].angle)
+  const [id, setId] = useState(conf && conf.committee !== 'X' ? conf.committee : own[0])
+  return <div className="panel"><Select label="Komiten" value={id} onChange={setId} options={committees.map(c => [c.id, c.name])} />
+    <p role="status">{depth[name].angle[id] ?? <>{committeeAngle[id]} <small>Bu konu bu komitede daha az görülür, o yüzden genel soruyu gösteriyoruz.</small></>}</p></div>
+}
+
+function TopicPage({ name }: { name: string }) {
   const { data, update, conf, setConf, say } = useStore()
-  const [name, setName] = useState(conf && guides[conf.topic] ? conf.topic : topics[0].tr)
-  const g = guides[name], t = topics.find(x => x.tr === name)!
-  return <><h1>Konu rehberi</h1><p className="lead">Araştırmaya başlamadan önce konuyu on dakikada kavra.</p>
-    <Select label="Konu" value={name} onChange={setName} options={topics.map(x => [x.tr, x.tr])} />
-    <div className="topic"><div><h2>{name}</h2><p>{g.summary}</p></div><div className="stat"><b>{g.stat.value}</b><p>{g.stat.text}</p><small>{g.stat.source}</small></div></div>
-    <div className="cols"><section><h2>Bilmen gereken terimler</h2><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></section>
-      <section><h2>Ülkeler neyi tartışıyor?</h2><dl className="list">{g.debate.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section></div>
-    <h2>Bugüne kadar ne yapıldı?</h2><ol className="steps">{g.steps.map(s => <li key={s.year + s.text}><b>{s.year}</b><p>{s.text}{s.doc && <> <a href={docUrl(s.doc)} target="_blank" rel="noopener noreferrer">{s.doc}</a></>}</p></li>)}</ol>
-    <div className="cols"><section><h2>Ülken için cevapla</h2><ol>{g.asks.map(a => <li key={a}>{a}</li>)}</ol></section>
-      <section><h2>Buradan başla</h2><ul className="links">{g.starts.map(([a, q]) => <li key={a}><a href={'https://www.google.com/search?udm=14&q=' + encodeURIComponent(q)} target="_blank" rel="noopener noreferrer">{a}</a><small>{q}</small></li>)}</ul></section></div>
-    <div className="row">{data.read?.includes(name) ? <span className="ok">✓ Bu rehberi okudun</span> : <button onClick={() => update(d => ({ ...d, read: [...(d.read ?? []), name] }))}>Okudum</button>}{!conf || conf.topic === name ? <a className="next" href="#arastir">Bu konuyu araştır</a> : <button className="main" onClick={() => { setConf({ topic: name, keywords: t.keywords[0] }); say(`Konun “${name}” oldu.`) }}>Konferans konum yap</button>}</div>
-    <p>Sayılar ve gelişmeler {checkedAt} itibarıyladır. Bu sayfa başlangıç içindir: konuşmanda kullanmadan önce asıl kaynağı aç ve onu kaynak göster.</p></>
+  const g = guides[name], d = depth[name], t = topics.find(x => x.tr === name)!, order = topicGroups.flatMap(x => x[2]), after = order[(order.indexOf(name) + 1) % order.length]
+  const dl = (list: [string, string][], en = false) => <dl className="list">{list.map(([a, b]) => <div key={a}><dt lang={en ? 'en' : undefined}>{a}</dt><dd>{b}</dd></div>)}</dl>
+  const sections: [string, ReactNode][] = [
+    ['Neden böyle?', dl(d.why)],
+    ['Kimi etkiliyor?', <p>{d.who}</p>],
+    ['Bilmen gereken terimler', <>{dl(g.concepts, true)}<details><summary>Terimleri yokla</summary><Terms list={g.concepts} /></details></>],
+    ['Bugüne kadar ne yapıldı?', <ol className="steps">{g.steps.map(s => <li key={s.year + s.text}><b>{s.year}</b><p>{s.text}{s.doc && <> <Ext href={docUrl(s.doc)}>{s.doc}</Ext></>}</p></li>)}</ol>],
+    ['Ülkeler neyi tartışıyor?', dl(g.debate)],
+    ['Kim nerede duruyor?', <><div className="sides">{d.sides.map(([a, b, c]) => <div key={a}><h3>{a}</h3><p>{b}</p><p className="say" lang="en">{c}</p></div>)}</div><p>Bu genel bir tablodur. Grubundaki her ülke aynı düşünmeyebilir, kendi ülkeni ayrıca araştır. İngilizce cümleler ülkelerin gerçek sözü değildir, tutumu duyman için yazıldı.</p></>],
+    ['Dünyadan bir örnek', <><h3>{d.example.title}</h3><p>{d.example.what}</p>{dl([['Ne işe yaradı?', d.example.worked], ['Sınırı ne?', d.example.limit]])}<p><Ext href={google(d.example.find)}>Bu örneğin kaynaklarını ara</Ext></p></>],
+    ['Masaya getirebileceğin üç öneri', <><div className="ideas">{d.ideas.map(([a, b, c]) => <div key={a}><h3>{a}</h3><p>{b}</p><p><b>İtiraz ve cevap:</b> {c}</p></div>)}</div><p>Bunları olduğu gibi alma. Ülkenin çıkarına göre değiştir ve <a href="#rehber/karar">karar maddesine çevir</a>.</p></>],
+    ['Sana sorulabilecek zor sorular', <div className="faq">{d.hard.map(([q, a]) => <details key={q}><summary lang="en">{q}</summary><p>{a}</p></details>)}</div>],
+    ['Moderated caucus için alt konular', <><dl className="list">{d.caucus.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl><p>Birini seç ve <a href="#rehber/motion">motion cümleni kur</a>. THIMUN’da bunları lobbying’de taslağının başlıkları olarak kullan.</p></>],
+    ['Komiten konuya nasıl bakar?', <Angle name={name} />],
+    ['Sık yapılan yanlışlar', dl(d.wrong)],
+    ['Ülken için cevapla', <ol className="how">{g.asks.map(a => <li key={a}>{a}</li>)}</ol>],
+    ['Kaynağa buradan başla', <><ul className="links">{g.starts.map(([a, q]) => <li key={a}><Ext href={google(q)}>{a}</Ext><small>{q}</small></li>)}</ul><p><b>İngilizce arama kelimeleri:</b> <span lang="en">{t.keywords.join(', ')}</span></p></>],
+  ]
+  return <div className="learn"><div className="toc"><a href="#konular">Bütün konular</a><h3>Bu rehberde</h3><ul>{sections.map(([h], n) => <li key={h}><button onClick={() => document.getElementById('t' + n)?.scrollIntoView()}>{h}</button></li>)}</ul></div>
+    <article><h1>{name}</h1><div className="topic"><p>{g.summary}</p><div className="stat"><b>{g.stat.value}</b><p>{g.stat.text}</p><small>{g.stat.source}</small></div></div>
+      {sections.map(([h, x], n) => <section id={'t' + n} key={h}><h2>{h}</h2>{x}</section>)}
+      <div className="row">{data.read?.includes(name) ? <span className="ok">✓ Bu rehberi okudun</span> : <button onClick={() => update(x => ({ ...x, read: [...(x.read ?? []), name] }))}>Okudum</button>}{!conf || conf.topic === name ? <a className="next" href="#arastir">Bu konuyu araştır</a> : <button className="main" onClick={() => { setConf({ topic: name, keywords: t.keywords[0] }); say(`Konun “${name}” oldu.`) }}>Konferans konum yap</button>}</div>
+      <p>Sayılar ve gelişmeler {checkedAt} itibarıyladır. Rehber yapay zekâ yardımıyla hazırlandı, öneriler ve cevap yolları tartışma içindir. Konuşmanda kullanmadan önce asıl kaynağı aç ve onu kaynak göster.</p>
+      <div className="row turn"><span /><a href={topicHref(after)}>Sonraki: {after}</a></div></article></div>
+}
+
+export function Topics() {
+  const { data, conf } = useStore()
+  const slug = location.hash.split('/')[1], name = topics.find(t => depth[t.tr].slug === slug)?.tr
+  if (name) return <TopicPage key={name} name={name} />
+  const mine = conf && depth[conf.topic] ? conf.topic : ''
+  return <><h1>Konu rehberi</h1><p className="lead">Konuyu, tarafları ve çözüm fikirlerini Türkçe öğren. Araştırmaya hazır başla.</p>
+    {mine && <div className="panel"><h2>Senin konun: {mine}</h2><p>{guides[mine].summary}</p><p><a className="next" href={topicHref(mine)}>Rehberi aç</a></p></div>}
+    {topicGroups.map(([t, about, list]) => <section className="stage" key={t}><div><h2>{t}</h2><p>{about}</p></div><ul className="lessons">{list.map(x => <li key={x}><a href={topicHref(x)}>{x}</a>{data.read?.includes(x) && <span className="ok"> ✓ Okundu</span>}<p>{depth[x].caucus.map(c => c[1]).slice(0, 3).join(', ')}</p></li>)}</ul></section>)}
+    <p>Konun listede yoksa <a href="#rehber/arastirma">araştırma rehberindeki</a> yöntemle başla.</p></>
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
+import { topicHref } from '../data/depth'
 import { guides } from '../data/guides'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
@@ -22,7 +23,7 @@ const checklist: [string, string][] = [
 /** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
 const help: [string, string, string][] = [
   ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
-  ['konular', 'Konumu anlamadım', '17 konu için Türkçe özet, kavramlar ve tartışmalar'],
+  ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
   ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
   ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
   ['anla', 'İngilizce metni anlamıyorum', 'Diplomatik kalıpların Türkçesi'],
@@ -109,7 +110,7 @@ export function Home() {
     <section className="home"><h2>Ülkem ve konum</h2>
       {!c ? <><p>Ülkeni ve konunu seçersen aramalar ve yazma sayfaları sana göre hazırlanır. Bilmiyorsan boş bırak, dersler ve rehberler yine çalışır.</p><NewConference /></> : <>
         <div className="mine"><div className="placard"><p>{c.name}</p><h3>{c.country}</h3><p>{[com, c.topic].filter(Boolean).join(', ')}</p></div>
-          <div>{g ? <><h3>Konu kısaca</h3><p>{g.summary}</p><a href="#konular">Rehberin tamamını oku</a></> : <><h3>Konu kısaca</h3><p>Bu konu için hazır rehber yok. Araştır sayfasındaki ilk soruyla başla.</p><a href="#arastir">Araştırmaya başla</a></>}</div></div>
+          <div>{g ? <><h3>Konu kısaca</h3><p>{g.summary}</p><a href={topicHref(c.topic)}>Rehberin tamamını oku</a></> : <><h3>Konu kısaca</h3><p>Bu konu için hazır rehber yok. Araştır sayfasındaki ilk soruyla başla.</p><a href="#arastir">Araştırmaya başla</a></>}</div></div>
         <div className="cols">{g && <div><h3>Temel kelimeler</h3><dl className="list">{g.concepts.map(([a, b]) => <div key={a}><dt lang="en">{a}</dt><dd>{b}</dd></div>)}</dl></div>}
           <div><h3>Notlarım</h3>{c.notes.length ? <>{c.notes.slice(-3).reverse().map(n => <div className="note" key={n.id}><b>{n.title}</b><p>{n.claim}</p></div>)}<a href="#arastir">{c.notes.length > 3 ? `${c.notes.length} notun hepsini gör` : 'Not eklemeye devam et'}</a></> : <p>Henüz not yok. <a href="#arastir">İlk notunu al</a>, burada görünsün.</p>}</div></div>
         <div className="row"><button onClick={() => setEdit(!edit)}>{edit ? 'Düzenlemeyi kapat' : 'Ülkeyi, konuyu ya da tarihleri değiştir'}</button><button onClick={() => setAdding(true)}>Başka ülke ya da konu ekle</button></div>

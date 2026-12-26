@@ -83,3 +83,4 @@ section+h2{margin-top:44px}.versus>div{align-items:start}
 .sample.res>div{gap:4px 28px}.sample.res p{margin:0 0 4px}.sample.res ul{list-style:none;margin:4px 0;padding-inline-start:28px;font:17px/1.6 "Times New Roman",serif}.paper p,.paper li{white-space:pre-line}
 .hints{margin:4px 0;padding-inline-start:20px;font-size:15px}code{overflow-wrap:anywhere;font-size:.92em}
 .gloss.one{columns:1;grid-template-columns:1fr}
+article>.topic{margin-top:18px}.sides>div,.ideas>div{border-top:1px solid var(--line);padding:14px 0}.sides h3,.ideas h3{margin:0 0 4px}.sides p,.ideas p{margin:4px 0}.sides .say{font-size:18px}.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:start}

@@ -1,3 +1,4 @@
+import { topicHref } from '../data/depth'
 import { lessonsFor, trackOf } from '../data/lessons'
 import { drillsFor } from '../data/drills'
 import { questions } from '../data/questions'
@@ -17,7 +18,7 @@ export function learningPath(d: Data, c?: Conference): Step[] {
       lesson('nedir', 'Her şeyin başı bu. MUN’un ne olduğunu ve komitede ne yapacağını öğrenirsin.'),
       lesson('komite', 'Komitenin yetkisini bilirsen önerilerin gerçekçi olur.')] },
     { id: 'konu', title: 'Konunu anla', learn: 'Sorunu, temel kelimeleri ve ülkelerin neyi tartıştığını öğrenirsin.', why: 'Konuyu bilmeden aranan kaynak zor bulunur, zor anlaşılır.', items: [
-      { title: c?.topic ? `“${c.topic}” rehberini oku` : 'Bir konu rehberi oku', why: 'Türkçe özetle başlarsan İngilizce kaynakları çok daha rahat okursun.', href: '#konular', done: c?.topic ? !!d.read?.includes(c.topic) : !!d.read?.length }] },
+      { title: c?.topic ? `“${c.topic}” rehberini oku` : 'Bir konu rehberi oku', why: 'Türkçe özetle başlarsan İngilizce kaynakları çok daha rahat okursun.', href: topicHref(c?.topic), done: c?.topic ? !!d.read?.includes(c.topic) : !!d.read?.length }] },
     { id: 'ulke', title: 'Ülkeni araştır', learn: 'Doğru kaynağı bulmayı ve ülkenin ne düşündüğünü çıkarmayı öğrenirsin.', why: 'Konuşman da yazın da ülkenin gerçek tutumuna dayanır.', items: [
       lesson('arastirma', 'Nasıl arayacağını bilirsen saatlerce boşuna aramazsın.'),
       { title: covered ? `Araştırma sorularına devam et (${covered}/${questions.length})` : 'İlk araştırma notunu al', why: 'Aramalar ülken ve konunla hazır gelir. Her soru için tek not yeter.', href: '#arastir', done: covered >= questions.length }] },

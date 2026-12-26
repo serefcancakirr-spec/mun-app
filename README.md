@@ -11,7 +11,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |
 | Kriz anı | Delege | Süreli üç hayalî kriz. Haberler, directive yazma ve üç göstergeyi ayakta tutma |
 | Yazma ve usul | Delege | Araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion ve GSL rehberleri |
-| Konu rehberi | Delege | 17 konuda özet, terimler, tartışma, BM adımları, kaynaklar |
+| Konu rehberi | Delege | 17 konu: nedenler, terimler, taraflar, gerçek örnek, öneriler, zor sorular ve komiteye göre bakış |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
