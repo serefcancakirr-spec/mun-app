@@ -34,7 +34,7 @@ import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { catchUp } from '../data/catchup'
 import { inviteHash, readInvite } from './invite'
-import { allMuns, upcoming } from './upcoming'
+import { allMuns, near, places, upcoming } from './upcoming'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
@@ -283,7 +283,9 @@ describe('veri', () => {
   it('yaklaşan MUN listesi geçerli ve biten konferansı göstermez', () => {
     expect(new Set(allMuns.map(m => m.name)).size).toBe(allMuns.length)
     for (const m of allMuns) { expect(readInvite(inviteHash({ ...m, ruleset: m.ruleset ?? 'hmun' })), m.name).toMatchObject({ start: m.start, end: m.end, name: m.name }); expect(m.url, m.name).toMatch(/^https:\/\//); expect(m.city, m.name).toBeTruthy(); expect(m.url, m.name).not.toMatch(/gavelling|mymun|munpoint/); if (m.apply) expect(m.apply <= m.end, m.name).toBe(true) }
-    const m = (name: string, start: string, end: string) => ({ name, start, end, city: 'x', url: '' })
+    const m = (name: string, start: string, end: string) => ({ name, start, end, country: 'x', city: 'x', url: '' })
+    expect(places(allMuns, 'country')[0][0]).toBe('Türkiye'); expect(near(allMuns, { country: 'Türkiye', city: 'Ankara' }).length).toBeGreaterThan(1); expect(near(allMuns, undefined)).toHaveLength(allMuns.length); for (const x of allMuns) expect(findCountry(x.country).code, x.country).toBeTruthy()
+    expect(parseData(JSON.stringify({ ...emptyData, near: { country: 'Türkiye', city: '' } }))).not.toBeNull(); expect(parseData(JSON.stringify({ ...emptyData, near: 1 }))).toBeNull()
     expect(upcoming(new Date(2027, 0, 3, 22), [m('c', '2027-02-01', '2027-02-02'), m('a', '2027-01-01', '2027-01-02'), m('b', '2027-01-02', '2027-01-03')]).map(x => x.name)).toEqual(['b', 'c'])
   })
   it('davet bağlantısı gidip gelir, bozuk olan açılmaz', () => {
