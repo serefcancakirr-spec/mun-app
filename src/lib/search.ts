@@ -8,13 +8,14 @@ import { glossary } from '../data/glossary'
 import { guides } from '../data/guides'
 import { handbooks, type Block } from '../data/handbook'
 import { help } from '../data/help'
+import { tasks, type Task } from '../data/howto'
 import { lessons, type Track } from '../data/lessons'
 import { pairs } from '../data/pairs'
 import { sets } from '../data/practice'
 import { needsFor } from '../data/room'
 import { book, chairTalk, ruleDetails } from '../data/ruleDetails'
 import { rulesets, type RulesetId } from '../data/rules'
-import { emptyWords, searchWords } from '../data/searchWords'
+import { emptyWords, searchWords, taskExtra, taskWords } from '../data/searchWords'
 import { specialNeeds, type Special } from '../data/special'
 import { calm, rescue } from '../data/stage'
 import { topics } from '../data/topics'
@@ -51,6 +52,7 @@ export function buildDocs({ rules, track, special }: Scope): Doc[] {
   const rs = rulesets[rules], extra = ruleDetails[rules], kit = rules === 'una' ? null : rules
   return [
     ...places.filter(p => p.about && p.id !== 'ara').map(p => ({ kind: 'sayfa' as const, title: p.name, text: p.about, href: '#' + p.id, keys: searchWords[p.id] })),
+    ...tasks.map(x => ({ kind: 'sayfa' as const, title: x.title, text: 'Adım adım ne yapacağını gör.', href: '#nasil/' + x.id })),
     ...help.map(([id, title, text]) => ({ kind: 'sayfa' as const, title, text, href: '#' + id, keys: id.includes('/') ? searchWords[id] : undefined })),
     ...sets.map(s => ({ kind: 'sayfa' as const, title: s.title, text: s.goal, href: '#alistirma/' + s.id, body: many(s.why) })),
     ...lessons.filter(l => !l.ruleset || l.ruleset === track).flatMap((l): Doc[] => { const d = details[l.id], href = '#ogren/' + l.id; return [
@@ -155,6 +157,14 @@ export function search(ix: Index, query: string): Doc[] {
   out.sort((a, b) => b[1] - a[1] || a[0] - b[0])
   const top = out[0]?.[1] ?? 0, seen = new Set<string>()
   return out.filter(x => x[1] > top * 0.08).map(x => ix.docs[x[0]]).filter(d => { const k = d.kind + plain(d.title); return !seen.has(k) && !!seen.add(k) })
+}
+const taskSets = tasks.map(t => new Set(wordsOf(taskWords[t.id]))), extraWords = new Set(taskExtra.flatMap(wordsOf))
+/** Aranan şey bir iş ise (“resolution yazma”) o işin adımları. Yazılan kelimelerin hepsi aynı işe uymalıdır. */
+export function taskFor(query: string): Task | undefined {
+  const tokens = wordsOf(query).filter(w => !emptyWords.includes(w) && !extraWords.has(w))
+  if (!tokens.length || tokens.some(q => q.length < 3)) return
+  const fits = (loose: boolean) => tasks.find((_, i) => tokens.every(q => [...taskSets[i]].some(w => w === q || q.length > 3 && w.startsWith(q) || loose && q.length > 5 && close(q, w, q.length > 7 ? 2 : 1))))
+  return fits(false) ?? fits(true)
 }
 /** Türlere ayırır. Sıra, her türün en iyi sonucuna göredir. */
 export function grouped(list: Doc[]): [Kind, Doc[]][] {

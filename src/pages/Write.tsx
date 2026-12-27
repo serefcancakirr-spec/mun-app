@@ -4,7 +4,7 @@ import { findCountry } from '../data/countries'
 import { op, pre } from '../data/phrases'
 import { questionsFor } from '../data/roles'
 import { rulesets } from '../data/rules'
-import { resolutionParts, resolutionText, submitterNames, speechSeconds, uid, words } from '../lib/logic'
+import { resolutionParts, resolutionText, submitterNames, speechSeconds, uid, words, hashPart } from '../lib/logic'
 import { addSub, councilOnly } from '../lib/review'
 import { useStore } from '../lib/store'
 import type { Clause, Conference } from '../lib/types'
@@ -55,7 +55,8 @@ export function Write() {
   const { conf, setConf } = useStore()
   const c = conf as Conference
   const sp = specialOf(c.committee), questions = questionsFor(c.committee)
-  const [tab, setTab] = useState<'paper' | 'speech' | 'res' | 'order' | 'bill' | 'brief'>(sp === 'kriz' ? 'order' : sp === 'mahkeme' ? 'brief' : sp ? 'bill' : 'paper')
+  const asked = ({ paper: 'paper', konusma: 'speech', karar: 'res' } as const)[hashPart()]
+  const [tab, setTab] = useState<'paper' | 'speech' | 'res' | 'order' | 'bill' | 'brief'>(asked && !(sp === 'mahkeme' && asked !== 'speech') && !(asked === 'res' && sp && sp !== 'senato' && sp !== 'temsil') ? asked : sp === 'kriz' ? 'order' : sp === 'mahkeme' ? 'brief' : sp ? 'bill' : 'paper')
   const rs = rulesets[c.ruleset], com = committees.find(x => x.id === c.committee), en = findCountry(c.country).en
   const setPaper = (i: number, v: string) => setConf({ paper: c.paper.map((x, n) => (n === i ? v : x)) })
   const count = words(c.paper.slice(0, 3).join(' '))

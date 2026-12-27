@@ -54,6 +54,7 @@ export const searchWords: Record<string, string> = {
   'Fotoğraf çekebilir miyim?': 'video selfie instagram photo picture',
   'Başkana nasıl seslenmeliyim?': 'hitap address chair',
   'Bunu sormak saçma olur mu?': 'utanıyorum aptalca soru stupid question',
+  'nasil': 'nasıl kullanılır kullanım rehberi yardım site uygulama anlamadım how to use help guide tutorial',
   'geribildir': 'hata bozuk çalışmıyor şikayet öneri yanlış bildir iletişim bug feedback contact report',
   'daha': 'yedek ayarlar telefon değiştirme verilerimi taşıma başka cihaz backup settings export',
   'baskan': 'başkan araçları yoklama chair tools roll call',
@@ -62,3 +63,20 @@ export const searchWords: Record<string, string> = {
 }
 /** Tek başına bir şey aratmayan kelimeler */
 export const emptyWords = 'nasil ne nedir nerede neden nicin kim mi mu bir bu su ve ile icin ya da de en gibi demek demektir yapilir olur the a an is are of to in on for and or how what where why who do does i my me it be'.split(' ')
+/** Hangi kelime hangi işin adımlarını açar (howto.ts) */
+export const taskWords: Record<string, string> = {
+  ilk: 'ilk kez acemi yeniyim first timer beginner',
+  karar: 'resolution resolutions draft karar kararı kararımı taslak taslağı tasarısı clause clauses preambulatory operative madde maddesi',
+  paper: 'position paper papers pozisyon peyper tutum belgesi',
+  konusma: 'konuşma konuşmam konuşması konuşmamı açılış speech speeches opening',
+  arastirma: 'araştırma araştırmak araştır kaynak kaynaklar research source sources',
+  guide: 'study background guide qtba qarma kılavuz',
+  kural: 'kural kuralları kurallar motion motions rules procedure rop prosedür usul',
+  komite: 'komite komitem komitemi committee',
+  kriz: 'kriz krizi crisis directive directives backroom',
+  salon: 'oturum oturumda oturumdayım salondayım salonda session',
+  baskan: 'başkanlık başkanım chair chairing moderator dais',
+  danisman: 'danışman danışmanım öğretmen öğretmenim öğrencilerim advisor teacher',
+}
+/** Yalnız başına adım göstermeyen, asıl kelimenin yanında yazılan kelimeler: “resolution yazma” */
+export const taskExtra = 'yazma yazmak yazımı yazılır yazarım yazacağım yazıyorum yazamıyorum yazayım writing write örnek örnekleri örneği example sample hazırlamak hazırlama hazırlarım prepare verilir öğrenmek öğren learn mun yardım help'.split(' ')

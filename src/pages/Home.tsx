@@ -122,7 +122,7 @@ export function Home() {
 
     <DailyCard />
 
-    <section className="home"><h2>Takıldığım yer</h2><p>Sana uyan cümleye dokun, doğru sayfa açılsın.</p><Help /></section>
+    <section className="home"><h2>Takıldığım yer</h2><p>Sana uyan cümleye dokun, doğru sayfa açılsın. Siteyi yeni açtıysan <a href="#nasil">nasıl kullanıldığına bak</a>.</p><Help /></section>
 
     <section className="home"><h2>{specialOf(c?.committee) ? 'Karakterim ve konum' : 'Ülkem ve konum'}</h2>
       {!c ? <><p>Ülkeni ve konunu seçersen aramalar ve yazma sayfaları sana göre hazırlanır. Bilmiyorsan boş bırak, dersler ve rehberler yine çalışır.</p><NewConference /></> : <>

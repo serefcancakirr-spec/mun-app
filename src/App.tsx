@@ -26,6 +26,7 @@ import { Rehearse } from './pages/Rehearse'
 import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
+import { HowTo } from './pages/HowTo'
 import { Feedback } from './pages/Feedback'
 import { Suggest } from './pages/Suggest'
 import { Upcoming } from './pages/Upcoming'
@@ -67,15 +68,16 @@ const tabs = [
 const hubs = [
   { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} art={<Says><p>Konunu bilmiyorsan <b>Konu rehberi</b> ile başla. Türkçe, kısa ve kaynağı hazır.</p></Says>} /> },
   { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} art={<Hall />} /> },
-  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'nasil', name: 'Nasıl kullanılır?', about: 'Site nasıl çalışır, ne yapmak için nereye girilir?' }, { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
+  { id: 'nasil', tab: 'panel', name: 'Nasıl kullanılır?', conf: false, el: HowTo },
   { id: 'geribildir', tab: 'daha', name: 'Geri bildirim', conf: false, el: Feedback },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
   { id: 'ara', tab: 'panel', name: 'Sitede ara', conf: false, el: Search },
   { id: 'oner', tab: 'panel', name: 'Konferans öner', conf: false, el: Suggest },
   { id: 'katil', tab: 'panel', name: 'Konferansa katıl', conf: false, el: Welcome },
 ]
-setPlaces([...pages, { id: 'daha', name: 'Yedek ve ayarlar', about: 'Yedek al, başka cihaza taşı' }, { id: 'oner', name: 'Konferans öner', about: 'Listede olmayan bir konferansı bildir' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }])
+setPlaces([...pages, { id: 'nasil', name: 'Nasıl kullanılır?', about: 'Site nasıl çalışır, ne yapmak için nereye girilir?' }, { id: 'daha', name: 'Yedek ve ayarlar', about: 'Yedek al, başka cihaza taşı' }, { id: 'oner', name: 'Konferans öner', about: 'Listede olmayan bir konferansı bildir' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }])
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 

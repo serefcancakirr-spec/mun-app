@@ -2,10 +2,10 @@ import { billGaps, billText, briefGaps, briefText, newBrief, newBill, newOrder, 
 import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
 import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
-import { buildDocs, close, grouped, makeIndex, search, setPlaces } from './search'
+import { buildDocs, close, grouped, makeIndex, search, setPlaces, taskFor } from './search'
 import { everyday } from '../pages/Everyday'
 import { inApp } from './inapp'
-import { searchWords } from '../data/searchWords'
+import { searchWords, taskWords } from '../data/searchWords'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { dailyTask, dayNumber, turn, weekOf } from './daily'
@@ -44,6 +44,7 @@ import { catchUp } from '../data/catchup'
 import munData from '../data/conferences.json'
 import { phone } from '../pages/Feedback'
 import { SITE } from './site'
+import { tasks } from '../data/howto'
 import { parentOf } from './back'
 import { inviteHash, inviteIn, readInvite } from './invite'
 import { fullLink } from '../pages/Suggest'
@@ -463,6 +464,11 @@ describe('site içi arama', () => {
     expect(everyday.every(Boolean)).toBe(true); expect(new Set(everyday.map(x => x[0])).size).toBe(everyday.length); expect(everyday.length).toBeGreaterThan(30)
     const titles = new Set(docs.map(d => d.title)), ids = Object.keys(searchWords)
     expect(ids.filter(k => /[A-ZÇĞİÖŞÜ]/.test(k[0]) && !titles.has(k))).toEqual([])
+  })
+  it('iş arandığında adımlarını en üstte gösterir', () => {
+    const cases: [string, string | undefined][] = [['resolution', 'karar'], ['resolution nasıl yazılır', 'karar'], ['Draft resolution yazma', 'karar'], ['resulotion', 'karar'], ['karar yazmak', 'karar'], ['position paper örneği', 'paper'], ['speech', 'konusma'], ['konuşma', 'konusma'], ['qtba', 'guide'], ['motion', 'kural'], ['kaynak', 'arastirma'], ['directive yazma', 'kriz'], ['yazma', undefined], ['veto', undefined], ['tuvalet', undefined], ['ka', undefined], ['senato', undefined], ['karar oylama', undefined], ['PCC', undefined]]
+    for (const [q, id] of cases) expect([q, taskFor(q)?.id]).toEqual([q, id])
+    expect(Object.keys(taskWords).sort()).toEqual(tasks.map(x => x.id).sort())
   })
   it('usule ve komiteye göre değişir', () => {
     const t = buildDocs({ rules: 'thimun', track: 'thimun' }), k = buildDocs({ rules: 'hmun', track: 'hmun', special: 'mahkeme' })

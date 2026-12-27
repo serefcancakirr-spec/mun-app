@@ -6,9 +6,10 @@ import { defaultRuleset } from '../data/rules'
 import { specialOf } from '../data/special'
 import { getLang, t } from '../i18n'
 import { hashPart } from '../lib/logic'
-import { buildDocs, grouped, kindNames, makeIndex, search, type Doc } from '../lib/search'
+import { buildDocs, grouped, kindNames, makeIndex, search, taskFor, type Doc } from '../lib/search'
 import { useStore } from '../lib/store'
 import { Text } from '../ui'
+import { Steps } from './HowTo'
 
 const popular = ['Veto', 'Söz almak istiyorum', 'Heyecanlanıyorum', 'Position paper', 'Çekimser oy', 'Ne giymeliyim?', 'Açılış konuşması', 'Kaynak bulamıyorum']
 
@@ -17,10 +18,10 @@ const Hit = ({ d }: { d: Doc }) => <li><a href={d.href} lang={d.en ? 'en' : unde
 function Results({ q, home }: { q: string; home?: boolean }) {
   const { data, conf } = useStore(), rules = conf?.ruleset ?? defaultRuleset, track = trackOf(data.track, conf?.ruleset), special = specialOf(conf?.committee), lang = getLang()
   const index = useMemo(() => makeIndex(buildDocs({ rules, track, special })), [rules, track, special, lang])
-  const list = useMemo(() => search(index, q), [index, q]), [open, setOpen] = useState<string[]>([])
-  if (!list.length) return <div className="panel" role="status"><h2>Bunu sitede bulamadık</h2><p>Daha kısa ya da başka bir kelime dene. Ülken ve konunla ilgili güncel bilgi arıyorsan <a href="#arastir">Araştır</a> sayfasındaki hazır aramaları kullan.</p></div>
+  const list = useMemo(() => search(index, q).filter(d => !d.href.startsWith('#nasil/')), [index, q]), task = taskFor(q), [open, setOpen] = useState<string[]>([])
+  if (!list.length && !task) return <div className="panel" role="status"><h2>Bunu sitede bulamadık</h2><p>Daha kısa ya da başka bir kelime dene. Ülken ve konunla ilgili güncel bilgi arıyorsan <a href="#arastir">Araştır</a> sayfasındaki hazır aramaları kullan.</p></div>
   const best = grouped(list.slice(0, 5))
-  return <div className="hits"><p role="status">{list.length === 1 ? 'Bir sonuç' : <>{list.length} sonuç</>}</p>
+  return <div className="hits">{task && <section className="howto"><h2>{task.title}</h2><Steps task={task} /></section>}<p role="status">{list.length === 1 ? 'Bir sonuç' : <>{list.length} sonuç</>}</p>
     {(home ? best : grouped(list)).map(([k, docs]) => { const shown = home || open.includes(k + q) ? docs : docs.slice(0, 3); return <section key={k}><h2>{kindNames[k]}</h2><ul>{shown.map(d => <Hit key={d.href + d.title} d={d} />)}</ul>{docs.length > shown.length && <button onClick={() => setOpen(o => [...o, k + q])}>{docs.length - shown.length} sonuç daha</button>}</section> })}
     {home && list.length > 5 && <p><a className="next" href={'#ara/' + encodeURIComponent(q)}>Bütün sonuçları gör</a></p>}</div>
 }
@@ -42,6 +43,7 @@ export function Finder({ home }: { home?: boolean }) {
   return <section className={home ? 'home finder' : 'finder'}>
     <form ref={box} role="search" onSubmit={e => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}>
       <Text label={home ? 'Ne arıyorsun?' : 'Kelime ya da cümle yaz'} type="search" enterKeyHint="search" autoComplete="off" placeholder="veto, PCC, söz almak istiyorum" value={q} onChange={put} /></form>
+    {late.length < 2 && <p><a href="#nasil">Site nasıl kullanılır?</a></p>}
     {late.length > 1 ? <Results q={late} home={home} /> : !home && <>
       <h2>Sık arananlar</h2><div className="chips">{popular.map(x => <button key={x} onClick={() => put(t(x))}>{x}</button>)}</div>
       {conf && <><h2>Senin için</h2><ul className="links">{mine && <li><a href={'#komiteler/' + mine.id.toLowerCase()}>{mine.name}</a><small>Komiten nasıl çalışır, ne yazarsın?</small></li>}{topicHref(conf.topic) !== '#konular' && <li><a href={topicHref(conf.topic)}>{conf.topic}</a><small>Konunun nedenleri, tarafları ve çözüm fikirleri</small></li>}<li><a href="#arastir">Araştır</a><small>Ülkene göre hazır aramalar ve notların</small></li></ul></>}</>}
