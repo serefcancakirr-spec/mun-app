@@ -1,4 +1,4 @@
-// Koddaki bütün dış bağlantıları dener: node scripts/links.mjs
+// Koddaki bütün dış bağlantıları dener. Kendi ağı kısıtlı makinede yanlış sonuç verir: node scripts/links.mjs
 import { execSync } from 'node:child_process'
 const skip = /ornekmun|ornek\.mun|instagram\.com\/p\/AbC|wikipedia\.org\/x|w3\.org|localhost|\$\{|wa\.me/
 const urls = [...new Set(execSync(`grep -rhoE "https://[^'\\"\\\`<> ]+" src index.html`, { encoding: 'utf8' }).split('\n'))].filter(u => u && !skip.test(u)).map(u => u.replace(/[).,]+$/, ''))
