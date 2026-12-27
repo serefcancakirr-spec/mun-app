@@ -1,5 +1,5 @@
 import type { Drill } from './drills'
-import type { Need } from './room'
+import { needs, type Need } from './room'
 import type { Question } from './questions'
 import { committees, type Special } from './committees'
 export type { Special }
@@ -13,6 +13,7 @@ export const benches: Record<Special, string[]> = { kriz: ['TREASURY', 'HEALTH',
 export const roleHints: Record<Special, string> = { kriz: 'Örnek: Minister of Defence', senato: 'Örnek: Senator Murkowski', roma: 'Örnek: Cicero', temsil: 'Örnek: Representative Smith', mahkeme: 'Örnek: Judge Smith ya da Counsel for Hungary' }
 
 const duy: Need = { id: 'duymuyorum', t: 'Duyamıyorum', lines: [['Point of personal privilege. Could the speaker please speak up?', 'Konuşmacının sesi gelmiyorsa.']], tip: 'Konuşmayı duyamıyorsan konuşmacıyı bölebilirsin.' }
+const cik = needs.find(n => n.id === 'cik')!
 const takil: Need = { id: 'takildim', t: 'Konuşurken takıldım', lines: [['Allow me to repeat that.', 'Cümleyi baştan söyle.'], ['Let me return to my main point.', 'Önerine geri dön.'], ['Thank you, Chair.', 'Burada bitir ve yerine geç.']], tip: 'Bir nefes al. Kısa bir sessizlik kimseyi rahatsız etmez.' }
 const oyla: Need = { id: 'oylama', t: 'Oylama başladı', tool: 'vote', lines: [], tip: '' }
 /** Oturum modundaki ihtiyaçlar. {me} karakterin adıyla değişir. */
@@ -28,7 +29,7 @@ export const specialNeeds: Record<Special, Need[]> = {
     { id: 'katil', t: 'Katılıyorum ya da karşıyım', lines: [['I support this directive, with one change.', 'Destekle ve düzelt.'], ['I cannot support this. It leaves our supplies open to attack.', 'Karşı çık, nedenini söyle.']], tip: 'Karşı çıkıyorsan yerine ne yapılacağını da söyle.' },
     { id: 'suclandim', t: 'Beni suçluyorlar', lines: [['Those are rumours. Show us the evidence.', 'Kanıt iste.'], ['Everything I did was for the safety of this cabinet.', 'Kendini savun.']], tip: 'Bu oyunun parçası, kişisel alma. Kısa cevap ver ve konuyu göreve çevir.' },
     { id: 'anlamadim', t: 'Ne olduğunu anlamadım', rule: 'Point of parliamentary inquiry', lines: [['Point of parliamentary inquiry. Which directive are we voting on?', 'Neyi oyladığımızı sormak için.'], ['Sorry, what was the last update?', 'Yanındakine sessizce sor.']], tip: 'Kriz komitesinde herkes arada bir ipin ucunu kaçırır.' },
-    duy, oyla, takil],
+    duy, cik, oyla, takil],
   senato: [
     { id: 'soz', t: 'Söz almak istiyorum', lines: [['Madam President, I seek recognition.', 'Başkan erkekse “Mr. President” de.'], ['I rise to speak on behalf of the people of my state.', 'Söz alınca böyle başla.']], tip: 'Senatoda oturumu yönetene “Madam President” ya da “Mr. President” denir. Komiten “Chair” diyorsa onu kullan.' },
     { id: 'parti', t: 'Partimle konuşmak istiyorum', lines: [['Motion for a ten-minute party caucus to agree on our priorities.', 'Yalnızca kendi partin toplanır.']], tip: 'Lideriniz tek bir öncelik seçsin, whip oyları saysın.' },
@@ -39,7 +40,7 @@ export const specialNeeds: Record<Special, Need[]> = {
     { id: 'katil', t: 'Katılıyorum ya da karşıyım', lines: [['I thank my colleague across the aisle, and I agree on section two.', 'Karşı partiye katıl.'], ['I respectfully disagree. This would cost jobs in my state.', 'Eyaletinden bir neden ver.']], tip: 'Kişiye değil, bölüme karşı çık.' },
     { id: 'soru', t: 'Konuşan senatöre sormak istiyorum', lines: [['Will the Senator yield for a question?', 'Konuşurken soru sormak için izin iste.'], ['How will this program be paid for?', 'Para nereden gelecek?']], tip: 'Kabul etmek zorunda değil. Etmezse sıranı bekle.' },
     { id: 'anlamadim', t: 'Ne olduğunu anlamadım', rule: 'Point of parliamentary inquiry', lines: [['Parliamentary inquiry. What is the question before the Senate?', 'Neyi oyladığımızı sormak için.']], tip: 'Bunu sormak ayıp değil. Büyük ihtimalle başkaları da anlamadı.' },
-    duy, oyla, takil],
+    duy, cik, oyla, takil],
   roma: [
     { id: 'soz', t: 'Söz almak istiyorum', lines: [['Consul, I ask to speak.', 'Oturumu yöneten konsülden söz iste.'], ['Conscript fathers, hear me.', 'Söze böyle başla.']], tip: 'Yaşlı ve saygın üyeler önce konuşabilir. Sıran gelince kısa konuş.' },
     { id: 'oner', t: 'Bir öneri sunmak istiyorum', lines: [['I propose that the Senate decree the opening of the grain stores.', 'Son bölümü kendi önerinle değiştir.']], tip: 'Kim yapacak ve kaç gün içinde, ekle.' },
@@ -48,7 +49,7 @@ export const specialNeeds: Record<Special, Need[]> = {
     { id: 'gizli', t: 'Gizli bir not göndermek istiyorum', lines: [['I would like to send a private note to the crisis staff.', 'Komiten kriz komitesi gibi işliyorsa.']], tip: 'Metni Yaz sayfasında kurabilirsin.' },
     { id: 'veto', t: 'Tribünüm, durdurmak istiyorum', lines: [['As tribune of the plebs, I veto this proposal.', 'Yalnızca tribünsen söyle.']], tip: 'Vetonun uygulanıp uygulanmadığını önceden sor.' },
     { id: 'anlamadim', t: 'Ne olduğunu anlamadım', rule: 'Point of parliamentary inquiry', lines: [['Point of parliamentary inquiry. What are we voting on?', 'Neyi oyladığımızı sormak için.']], tip: 'Bunu sormak ayıp değil. Büyük ihtimalle başkaları da anlamadı.' },
-    duy, oyla, takil],
+    duy, cik, oyla, takil],
   temsil: [
     { id: 'soz', t: 'Söz almak istiyorum', lines: [['Madam Speaker, I rise in support of this bill.', 'Başkan erkekse “Mr. Speaker” de.'], ['I speak for the families in my district.', 'Söz alınca böyle başla.']], tip: 'Mecliste süre kısadır. Bir neden ve bir istek söyle.' },
     { id: 'parti', t: 'Partimle konuşmak istiyorum', lines: [['Motion for a ten-minute party caucus to agree on our priorities.', 'Yalnızca kendi partin ya da grubun toplanır.']], tip: 'Kaç oyunuz olduğunu sayın ve bir sözcü seçin.' },
@@ -59,7 +60,7 @@ export const specialNeeds: Record<Special, Need[]> = {
     { id: 'katil', t: 'Katılıyorum ya da karşıyım', lines: [['I agree with my colleague on section two.', 'Bir bölüme katıl.'], ['I rise in opposition. This would raise prices for families in my district.', 'Bölgenden bir neden ver.']], tip: 'Kişiye değil, bölüme karşı çık.' },
     { id: 'soru', t: 'Konuşana soru sormak istiyorum', lines: [['Will the gentleman yield for a question?', 'ABD’de konuşandan izin iste. Konuşan kadınsa “gentlewoman” de.'], ['Will the Minister tell the House when this will begin?', 'İngiltere’de bakana böyle sorulur.']], tip: 'Tek ve kısa bir soru sor.' },
     { id: 'anlamadim', t: 'Ne olduğunu anlamadım', rule: 'Point of parliamentary inquiry', lines: [['Parliamentary inquiry. What are we voting on?', 'Neyi oyladığımızı sormak için.']], tip: 'Bunu sormak ayıp değil. Büyük ihtimalle başkaları da anlamadı.' },
-    duy, oyla, takil],
+    duy, cik, oyla, takil],
   mahkeme: [
     { id: 'basla', t: 'Avukatım, söze başlıyorum', lines: [['May it please the Court. I appear today as {me}.', 'Yargıçları selamla.'], ['We will show two things today.', 'İddialarının sayısını söyle.']], tip: 'İlk dakikada ne istediğini söyle. Yargıç nereye gittiğini bilsin.' },
     { id: 'iddia', t: 'İddiamı anlatıyorum', lines: [['Article 5 of the treaty requires prior notice.', 'Önce kural.'], ['No notice was given. The evidence shows this.', 'Sonra olay.'], ['Therefore, the treaty was violated.', 'En son sonuç.']], tip: 'Kural, olay, sonuç. Her iddiada aynı sıra.' },
@@ -70,7 +71,7 @@ export const specialNeeds: Record<Special, Need[]> = {
     { id: 'gorusme', t: 'Yargıcım, kapalı görüşmedeyiz', lines: [['Let us take the questions one by one, starting with jurisdiction.', 'Tartışmayı sıraya koy.'], ['I agree with the result, but for a different reason.', 'Ayrı görüş yazabilirsin.'], ['I cannot join the majority on the second question.', 'Karşı görüşünü haber ver.']], tip: 'Önce hangi konularda anlaştığınızı bulun.' },
     { id: 'kapanis', t: 'Kapanış yapıyorum', lines: [['For these reasons, we ask the Court to rule in our favour.', 'İsteğini söyle.'], ['The other side has not answered one question.', 'Cevapsız kalan noktayı göster.']], tip: 'Yeni kanıt getirme. En güçlü iki noktanı tekrar et.' },
     { id: 'anlamadim', t: 'Ne olduğunu anlamadım', lines: [['Your Honour, could you repeat the question?', 'Soruyu yeniden iste.'], ['May I ask which stage we are in?', 'Davanın hangi bölümünde olduğunu sor.']], tip: 'Sormak, yanlış soruya cevap vermekten iyidir.' },
-    duy, oyla, takil],
+    duy, cik, oyla, takil],
 }
 
 export interface Catch2 { t: string; d: string; href: string }

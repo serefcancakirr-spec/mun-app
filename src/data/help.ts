@@ -8,6 +8,7 @@ export const help: [string, string, string][] = [
   ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
   ['prova', 'Kürsüye çıkmaktan çekiniyorum', 'Basamak basamak prova, ses kaydı ve sakinleşme yolları'],
   ['rehber/ilkgun', 'İlk gün ne olacağını bilmiyorum', 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar'],
+  ['rehber/gunluk', 'Sormaya çekindiğim küçük şeyler var', 'Tuvalet, yemek, telefon, kaybolan eşya ve daha fazlası'],
   ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
   ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
   ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],

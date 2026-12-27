@@ -73,7 +73,7 @@ function BookPage({ b }: { b: Book }) {
       <section><h2>Dayandığı kaynaklar</h2><ul>{b.sources.map(([t, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{t}</a></li>)}</ul><p>Kurallar bu metinlerden Türkçe özetlendi. Yöntem ve öneriler bu site için yazıldı. Konferansının kendi belgesi farklı diyorsa o geçerlidir.</p></section>
       {after && <div className="row turn"><span /><a href={`#rehber/${after.id}`}>Sonraki: {after.title}</a></div>}</article></div>
 }
-const groups: [string, string[]][] = [['Konferans günü', ['ilkgun', 'davranis']], ['Study guide', ['guide', 'qtba']], ['Araştırma ve yazma', ['arastirma', 'paper', 'kendin', 'karar']], ['Kürsüde ve oturumda', ['usul', 'acilis', 'motion', 'gsl', 'baskanlik']]]
+const groups: [string, string[]][] = [['Konferans günü', ['ilkgun', 'gunluk', 'davranis']], ['Study guide', ['guide', 'qtba']], ['Araştırma ve yazma', ['arastirma', 'paper', 'kendin', 'karar']], ['Kürsüde ve oturumda', ['usul', 'acilis', 'motion', 'gsl', 'baskanlik']]]
 
 export function Handbook() {
   const b = handbooks.find(x => x.id === location.hash.split('/')[1])

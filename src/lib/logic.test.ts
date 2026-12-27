@@ -451,6 +451,12 @@ describe('site içi arama', () => {
     expect(top('pcc')[0]).toBe('#komiteler/pcc'); expect(search(ix, 'veto')[0].title).toBe('Veto'); expect(search(ix, 'moderated cauccus')[0].title).toBe('Moderated caucus')
   })
   it('anlamsız ya da tek harfli aramada sonuç vermez', () => { for (const q of ['', 'v', 'qwxzkj', '!!']) expect(search(ix, q)).toEqual([]) })
+  it('günlük soruların cevabını bulur', () => {
+    const cases: [string, string][] = [['tuvalete gitmek istiyorum', 'Tuvalet'], ['wc', 'Tuvalet'], ['çişim geldi', 'Tuvalet'], ['acıktım', 'Salonda bir şey'], ['sakız', 'Salonda bir şey'], ['geç kaldım', 'Geç kaldım'], ['kayboldum', 'Komite salonumu'], ['üşüyorum', 'Salon çok'], ['hastayım', 'Midem'], ['başım ağrıyor', 'Midem'], ['yaka kartı', 'Yaka'], ['şarjım bitti', 'Telefonumun'], ['ped', 'Regl'], ['vegan', 'Alerjim'], ['fotoğraf', 'Fotoğraf'], ['alkış', 'Konuşmadan sonra'], ['bathroom', 'Tuvalet'], ['öğle yemeği', 'Öğle']]
+    for (const [q, title] of cases) expect([q, search(ix, q).slice(0, 2).some(d => d.title.startsWith(title))]).toEqual([q, true])
+    const titles = new Set(docs.map(d => d.title)), ids = Object.keys(searchWords)
+    expect(ids.filter(k => /[A-ZÇĞİÖŞÜ]/.test(k[0]) && !titles.has(k))).toEqual([])
+  })
   it('usule ve komiteye göre değişir', () => {
     const t = buildDocs({ rules: 'thimun', track: 'thimun' }), k = buildDocs({ rules: 'hmun', track: 'hmun', special: 'mahkeme' })
     expect(docs.some(d => d.href === '#salon/soz')).toBe(true); expect(t.some(d => d.href === '#salon/soz-t')).toBe(true); expect(k.some(d => d.href === '#salon/soz')).toBe(false)

@@ -69,7 +69,7 @@ export function buildDocs({ rules, track, special }: Scope): Doc[] {
       { kind: 'rehber', title: b.title, text: b.about, href, keys: searchWords[b.id] ?? searchWords['rehber/' + b.id], body: many(b.lead) },
       ...b.sections.flatMap((s, i): Doc[] => (s.track && s.track !== track ? [] : [
         { kind: 'rehber', title: s.h, text: b.title, href: `${href}/${i}`, body: s.blocks.filter(x => x.k !== 'faq').map(blockText).join(' ') },
-        ...s.blocks.flatMap(x => (x.k === 'faq' ? x.items : [])).map(([title, text]) => ({ kind: 'soru' as const, title, text, href: `${href}/${i}` })),
+        ...s.blocks.flatMap(x => (x.k === 'faq' ? x.items : [])).map(([title, text]) => ({ kind: 'soru' as const, title, text, href: `${href}/${i}`, keys: searchWords[title] })),
       ])),
     ] }),
     ...daySteps.filter(s => !s.track || s.track === track).map(s => ({ kind: 'rehber' as const, title: s.t, text: s.what, href: '#rehber/ilkgun', body: many(...s.you) })),
@@ -136,7 +136,9 @@ export function search(ix: Index, query: string): Doc[] {
   for (const q of tokens) {
     const hits = new Map<number, number>()
     const add = (w: string, by: number) => ix.words.get(w)!.forEach((v, i) => hits.set(i, Math.max(hits.get(i) ?? 0, v * by)))
-    for (const w of ix.words.keys()) { const a = alike(q, w); if (a) add(w, a) }
+    // Kelimenin kendisi sitede varsa yalnızca başı benzeyenler geriye düşer: acıktım, açık değildir.
+    const exact = ix.words.has(q)
+    for (const w of ix.words.keys()) { const a = alike(q, w); if (a) add(w, exact && a < 0.75 ? a / 4 : a) }
     if (!hits.size && q.length > 3) for (const w of ix.words.keys()) if (close(q, w, q.length > 7 ? 2 : 1) || close(q, w.slice(0, q.length), 1)) add(w, 0.35)
     const rare = Math.log(1 + ix.docs.length / Math.max(1, hits.size))
     total += rare
