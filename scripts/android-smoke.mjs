@@ -58,12 +58,15 @@ await step('hatırlatmalar telefona kuruluyor', async () => {
 await step('kaydın ikinci kopyası', async () => run(`Capacitor.Plugins.Preferences.get({ key: 'mun-app' }).then(x => JSON.parse(x.value).remind === '18:00')`))
 await step('ekranı açık tutma', async () => {
   // Bu bağlantı açıkken WebView ekranı kendisi açık tutar, o yüzden ölçerken kapatılır.
-  const held = async hash => {
-    await run(`location.hash = '${hash}'`); await wait(1500); ws.close(); await wait(2500)
-    const x = sh(`adb shell dumpsys window windows | grep -E "Window #|KEEP_SCREEN_ON" | grep -B1 KEEP_SCREEN_ON || true`).includes(P)
+  // Kapanması gecikebildiği için beklenen sonuç 12 saniyeye kadar aranır. Gerçekten açık kalan ekran yine yakalanır.
+  const held = async (hash, want) => {
+    await run(`location.hash = '${hash}'`); await wait(1500); ws.close()
+    const awake = () => sh(`adb shell dumpsys window windows | grep -E "Window #|KEEP_SCREEN_ON" | grep -B1 KEEP_SCREEN_ON || true`).includes(P)
+    let x, n = 0
+    do { await wait(2500); x = awake() } while (x !== want && ++n < 5)
     await connect(); return x
   }
-  const seen = [await held('#daha'), await held('#salon'), await held('#kurallar')]
+  const seen = [await held('#daha', false), await held('#salon', true), await held('#kurallar', false)]
   return { pass: seen.join() === 'false,true,false', more: seen.join() }
 })
 await step('sesli okuma cevap veriyor', async () => ({ pass: true, more: await run(`Capacitor.Plugins.Device.speak({ text: 'Honorable Chair', lang: 'en-GB' }).then(() => 'okudu', e => 'yok: ' + e.message)`) }))
