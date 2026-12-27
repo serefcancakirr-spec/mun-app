@@ -13,6 +13,7 @@ import { planDate, planEnd, type Group, type Plan, type Task } from '../lib/plan
 import { useStore } from '../lib/store'
 import { learningPath } from '../lib/path'
 import { Select, Text } from '../ui'
+import { Everyday } from './Everyday'
 import { Finder } from './Search'
 
 const after = (n: number) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
@@ -55,7 +56,7 @@ function During({ p }: { p: Plan }) {
   const { data, conf } = useStore(), [start, save] = useDate()
   const day = 1 - p.left, last = p.end === 0 && day > 1, track = trackOf(data.track, conf?.ruleset ?? data.intro?.ruleset), en = conf ? findCountry(conf.country).en : 'Kenya', sp = specialOf(conf?.committee)
   const days = <LiveAsk key={start + p.end} start={start} end={planEnd(data, conf)} label="Kaydet" onSave={save} />
-  return <><section className="today live"><Hall /><div className="sheet"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></div></section><Rings /><Finder home />
+  return <><section className="today live"><Hall /><div className="sheet"><h1>{last ? 'Konferansın son günü' : day > 1 ? `Konferansın ${day}. günü` : 'Konferans günü'}</h1><h2>{day > 1 ? 'Geç kalmadın' : 'Bugün sıra sende'}</h2><p>Salonda oturum modunu aç. Ne istediğine dokun, söyleyeceğin cümle çıksın.</p><a href="#salon">Oturum modunu aç</a></div></section><Rings /><Finder home /><Everyday />
     {p.end === null && day > 1 && <section className="home"><h2>Konferans ne zaman bitiyor?</h2><p>Son günü bilirsek sana o güne uygun adımları gösteririz.</p>{days}</section>}
     {day > 1 && <><section className="home"><h2>{last ? 'Son gün için' : 'Buradan yetiş'}</h2><p>{last ? 'Çoğu komite son gün taslakları bitirir ve oylar. Senin komiten farklıysa başkanı dinle.' : 'Yeni başladıysan sırayla git. Her adım birkaç dakika sürer.'}</p>
       <ul className="hub">{(sp ? specialCatch[sp] : catchUp[last ? 'son' : 'orta'].filter(x => !x.track || x.track === track)).map(x => <li key={x.t}><a href={x.href === 'konu' ? topicHref(conf?.topic) : x.href}><b>{x.t}</b><span>{x.d}</span></a></li>)}</ul></section>
@@ -86,6 +87,7 @@ export function Planner({ plan: p, onNew }: { plan: Plan; onNew: () => void }) {
           : <><h2>Hazırsın</h2><p>Plandaki bütün adımları bitirdin. Kalan zamanda pratik yap.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><Finder home />
     {!!p.today.length && <section className="home"><h2>Bugünün adımları</h2><p>{`${done} / ${p.today.length} yapıldı.`}</p><ul className="todo">{p.today.map(item)}</ul></section>}
     <Bites />
+    <Everyday />
     <section className="home"><h2>Sonraki günler</h2>
       <p>{p.short ? 'Az gün kaldığı için yalnızca en gerekli adımları seçtik.' : 'Bir gün çalışamazsan sorun değil. Kalan adımlar ertesi gün yeniden bölünür.'}</p>
       {p.later.map((g, i) => <details className="day" key={g.from} open={i === 0}><summary>{groupName(g)}<small>{`${g.items.length} adım`}</small></summary><ul className="todo">{g.items.map(item)}</ul></details>)}

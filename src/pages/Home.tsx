@@ -18,6 +18,7 @@ import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
 import type { Conference, Data } from '../lib/types'
 import { Bites, Rings } from '../play'
+import { Everyday } from './Everyday'
 import { Finder } from './Search'
 import { UpcomingCard } from './Upcoming'
 import { DateAsk, Journey, Planner } from './Planner'
@@ -115,7 +116,7 @@ export function Home() {
   const plan = makePlan(data, c)
   return <>
     {plan ? <Planner plan={plan} onNew={() => setAdding(true)} /> : <><Journey title="Bugün ne yapayım?">
-      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><Finder home /><DateAsk /><Bites /></>}
+      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><Finder home /><DateAsk /><Bites /><Everyday /></>}
 
     <UpcomingCard />
 

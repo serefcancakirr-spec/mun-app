@@ -3,6 +3,7 @@ import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
 import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
 import { buildDocs, close, grouped, makeIndex, search, setPlaces } from './search'
+import { everyday } from '../pages/Everyday'
 import { searchWords } from '../data/searchWords'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
@@ -454,6 +455,7 @@ describe('site içi arama', () => {
   it('günlük soruların cevabını bulur', () => {
     const cases: [string, string][] = [['tuvalete gitmek istiyorum', 'Tuvalet'], ['wc', 'Tuvalet'], ['çişim geldi', 'Tuvalet'], ['acıktım', 'Salonda bir şey'], ['sakız', 'Salonda bir şey'], ['geç kaldım', 'Geç kaldım'], ['kayboldum', 'Komite salonumu'], ['üşüyorum', 'Salon çok'], ['hastayım', 'Midem'], ['başım ağrıyor', 'Midem'], ['yaka kartı', 'Yaka'], ['şarjım bitti', 'Telefonumun'], ['ped', 'Regl'], ['vegan', 'Alerjim'], ['fotoğraf', 'Fotoğraf'], ['alkış', 'Konuşmadan sonra'], ['bathroom', 'Tuvalet'], ['öğle yemeği', 'Öğle']]
     for (const [q, title] of cases) expect([q, search(ix, q).slice(0, 2).some(d => d.title.startsWith(title))]).toEqual([q, true])
+    expect(everyday.every(Boolean)).toBe(true); expect(new Set(everyday.map(x => x[0])).size).toBe(everyday.length); expect(everyday.length).toBeGreaterThan(30)
     const titles = new Set(docs.map(d => d.title)), ids = Object.keys(searchWords)
     expect(ids.filter(k => /[A-ZÇĞİÖŞÜ]/.test(k[0]) && !titles.has(k))).toEqual([])
   })
