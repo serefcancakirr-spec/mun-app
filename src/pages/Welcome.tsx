@@ -3,11 +3,12 @@ import { findCountry } from '../data/countries'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { dayKey } from '../lib/daily'
 import { daysUntil, formatDate } from '../lib/logic'
-import { readInvite } from '../lib/invite'
+import { inviteIn, readInvite } from '../lib/invite'
 import { planDate, planEnd } from '../lib/plan'
 import { useStore } from '../lib/store'
 import type { Data, Intro } from '../lib/types'
 import { Bag, plateOf, Says } from '../art'
+import { isNative } from '../lib/native'
 import { Select, Text } from '../ui'
 import { Everyday } from './Everyday'
 import { blankConference, WhoFields, withConference } from './Home'
@@ -15,6 +16,15 @@ import { LiveAsk } from './Planner'
 
 /** Uygulamayı daha önce hiç kullanmamış mı? */
 export const isNew = (d: Data) => !d.intro && !d.conferences.length && !d.learned.length && !d.team.length && !d.chair.seats.length && !d.days?.length && !d.read?.length && !d.drills && !d.answers && !d.game && !d.crises
+
+/** Bağlantı tarayıcıda açılıyorsa ya da mesaj kopyalandıysa davet buradan da kullanılır. */
+function InviteBox() {
+  const [text, setText] = useState(''), hash = inviteIn(text)
+  return <details><summary>Danışmanın bağlantı mı gönderdi?</summary><Text label="Bağlantıyı ya da mesajı yapıştır" value={text} onChange={setText} />
+    {text.trim() && !hash && <p className="warn">Burada davet bağlantısı bulamadım. Mesajın tamamını kopyalayıp yeniden dene.</p>}
+    <div className="row"><button className="main" disabled={!hash} onClick={() => { location.hash = hash! }}>Konferansa katıl</button></div>
+    {isNative() && <p>Daha önce siteyi kullandıysan oradan yedek alıp <a href="#daha">burada yükleyebilirsin</a>.</p>}</details>
+}
 
 /** Üç kısa soru. Cevaplar ilk sayfadaki planı kurar. Davet bağlantısıyla gelene tarih sorulmaz, konferans başladıysa yalnızca ülkesi sorulur. */
 export function Welcome() {
@@ -44,7 +54,7 @@ export function Welcome() {
       <div className="picks">
         <button onClick={() => { setLevel('new'); next() }}><b>Hayır, ilk kez katılacağım</b><small>En baştan başlarız. Hiçbir şey bilmen gerekmiyor.</small></button>
         <button onClick={() => { setLevel('some'); next() }}><b>Evet, katıldım</b><small>Temel dersleri atlar, doğrudan konuna geçeriz.</small></button>
-      </div></> })}</>}
+      </div>{!inv && <InviteBox />}</> })}</>}
     {step === 1 && live && <>{Step({ title: 'Konferans sürüyor mu?', children: <><p className="lead">Tamam, kaldığınız yerden başlarız. Uzun hazırlık planı yerine bugün işine yarayacak sayfalar açılır.</p>
       <LiveAsk start={date} end={end} label="Devam et" onSave={(s, x) => { setDate(s); setEnd(x); next() }} /></> })}</>}
     {step === 1 && !live && <form onSubmit={e => { e.preventDefault(); if (date !== planDate(data, conf)) setEnd(''); next() }}>{Step({ title: 'Konferansın ne zaman?', children: <>

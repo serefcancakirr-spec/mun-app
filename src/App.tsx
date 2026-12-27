@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { setLang, useLang, type Lang } from './i18n'
+import { setLang, t, useLang, type Lang } from './i18n'
 import { Bag, Hall, Icon, Says } from './art'
 import { InApp } from './pages/InApp'
 import { Search } from './pages/Search'
+import { useMuns } from './lib/upcoming'
 import { setPlaces } from './lib/search'
 import { useStore } from './lib/store'
 import { Chat } from './play'
@@ -24,6 +25,7 @@ import { Rehearse } from './pages/Rehearse'
 import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
+import { Feedback } from './pages/Feedback'
 import { Suggest } from './pages/Suggest'
 import { Upcoming } from './pages/Upcoming'
 import { Room } from './pages/Room'
@@ -64,14 +66,15 @@ const tabs = [
 const hubs = [
   { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} art={<Says><p>Konunu bilmiyorsan <b>Konu rehberi</b> ile başla. Türkçe, kısa ve kaynağı hazır.</p></Says>} /> },
   { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} art={<Hall />} /> },
-  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
+  { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
+  { id: 'geribildir', tab: 'daha', name: 'Geri bildirim', conf: false, el: Feedback },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
   { id: 'ara', tab: 'panel', name: 'Sitede ara', conf: false, el: Search },
   { id: 'oner', tab: 'panel', name: 'Konferans öner', conf: false, el: Suggest },
   { id: 'katil', tab: 'panel', name: 'Konferansa katıl', conf: false, el: Welcome },
 ]
-setPlaces([...pages, { id: 'daha', name: 'Yedek ve ayarlar', about: 'Yedek al, başka cihaza taşı' }, { id: 'oner', name: 'Konferans öner', about: 'Listede olmayan bir konferansı bildir' }])
+setPlaces([...pages, { id: 'daha', name: 'Yedek ve ayarlar', about: 'Yedek al, başka cihaza taşı' }, { id: 'oner', name: 'Konferans öner', about: 'Listede olmayan bir konferansı bildir' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }])
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
@@ -86,7 +89,8 @@ function LangSwitch() {
 }
 
 export function App() {
-  useLang()
+  const lang = useLang()
+  useMuns()
   const { data, conf, update, notice, dismiss, saved } = useStore()
   const [hash, setHash] = useState(location.hash)
   const page = pageOf(hash)
@@ -96,6 +100,8 @@ export function App() {
     return () => removeEventListener('hashchange', on)
   })
   useEffect(() => { styleBars().catch(() => {}); document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.querySelector('.side')!).backgroundColor) }, [page.id])
+  // Sekmede, geçmişte ve ekran okuyucuda hangi sayfanın açık olduğu görünsün.
+  useEffect(() => { const h = document.querySelector('main h1')?.textContent, app = t('MUN çantası'); document.title = page.id === 'panel' || !h ? app : `${h} | ${app}` }, [hash, page.id, lang])
   const Page = page.el
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}><Icon n={p.id} />{p.name}</a>
   return <div className="app" data-world={page.tab}>

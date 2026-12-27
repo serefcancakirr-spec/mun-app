@@ -54,6 +54,7 @@ export const searchWords: Record<string, string> = {
   'Fotoğraf çekebilir miyim?': 'video selfie instagram photo picture',
   'Başkana nasıl seslenmeliyim?': 'hitap address chair',
   'Bunu sormak saçma olur mu?': 'utanıyorum aptalca soru stupid question',
+  'geribildir': 'hata bozuk çalışmıyor şikayet öneri yanlış bildir iletişim bug feedback contact report',
   'daha': 'yedek ayarlar telefon değiştirme verilerimi taşıma başka cihaz backup settings export',
   'baskan': 'başkan araçları yoklama chair tools roll call',
   'takim': 'danışman öğretmen advisor öğrenci takibi teacher team',

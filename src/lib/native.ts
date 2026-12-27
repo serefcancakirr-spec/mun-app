@@ -1,3 +1,5 @@
+import { SITE } from './site'
+
 /** Telefon uygulamasında tarayıcının yapamadığı işler. Sitede bu dosya tarayıcı karşılıklarını kullanır, eklentiler hiç indirilmez. */
 interface Cap { isNativePlatform?: () => boolean }
 export const isNative = () => (globalThis as { Capacitor?: Cap }).Capacitor?.isNativePlatform?.() ?? false
@@ -86,6 +88,16 @@ export async function listenBack() {
     if (['', '#', '#panel'].includes(location.hash)) App.exitApp()
     else if (canGoBack) history.back()
     else location.hash = '#panel'
+  })
+}
+
+/** Davet bağlantısı uygulamayı açtıysa o sayfaya gider. Android, uygulama kapalıyken gelen bağlantıyı da buraya iletir. */
+export async function listenLinks() {
+  if (!isNative()) return
+  const { App } = await import('@capacitor/app')
+  await App.addListener('appUrlOpen', ({ url }) => {
+    const at = url.indexOf('#')
+    if (url.startsWith(SITE) && at > 0) location.hash = url.slice(at)
   })
 }
 

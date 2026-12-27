@@ -10,6 +10,7 @@ import { classBadges, classGaps, memberBadges, studyDetail } from '../lib/study'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { t as tr, tLines } from '../i18n'
 import { inviteHash, readInvite } from '../lib/invite'
+import { SITE } from '../lib/site'
 import { isNative } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Area, Copy, Select, Text } from '../ui'
@@ -37,7 +38,6 @@ function ClassBadges({ team }: { team: Member[] }) {
     <details><summary>Hangi rozeti kim aldı?</summary>{badgeGroups.map(([g, t]) => <div key={g}><h3 className="bg">{t}</h3><dl className="list">{c.list.filter(x => x.badge.group === g).map(({ badge, names }) => <div key={badge.id}><dt>{badge.title}: {names.length} / {c.students}</dt><dd>{names.length ? names.join(', ') : `Henüz kimse. ${badge.how}`}</dd></div>)}</dl></div>)}</details></section>
 }
 
-const SITE = 'https://serefcancakirr-spec.github.io/mun-app/'
 /** Öğrenci tarih ve usul girmeden başlasın diye konferansı bağlantının içine yazar. */
 function InviteLink() {
   const { conf } = useStore(), [i, setI] = useState({ name: '', start: conf?.start ?? '', end: conf?.end ?? '', ruleset: conf?.ruleset ?? defaultRuleset })

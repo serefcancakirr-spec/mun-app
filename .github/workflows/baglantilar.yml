@@ -1,0 +1,18 @@
+name: Bağlantı denetimi
+# Dış kaynakların hâlâ açıldığına her ayın ilk günü bakar.
+on:
+  workflow_dispatch:
+  schedule: [{ cron: '17 6 1 * *' }]
+  push:
+    branches: [main]
+    paths: ['scripts/links.mjs', '.github/workflows/baglantilar.yml']
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node scripts/links.mjs

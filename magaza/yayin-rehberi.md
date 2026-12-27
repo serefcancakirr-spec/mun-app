@@ -33,7 +33,7 @@ Google Play yardım sayfalarından 26 Aralık 2026’da kontrol edildi. Ekranlar
 | Reklam var mı? | Hayır |
 | Giriş gerekiyor mu? | Hayır, her yer hesapsız açılır |
 | Hedef yaş | 13–15, 16–17 ve 18 üstü. 13 yaş altını seçme, seçersen çocuk uygulaması kuralları başlar |
-| Veri güvenliği: veri topluyor ya da paylaşıyor mu? | Hayır. Google “toplama”yı verinin cihazdan çıkması olarak tanımlıyor. Yazılanlar ve ses kaydı cihazda kalıyor. Paylaşma ancak kullanıcı isteyince oluyor |
+| Veri güvenliği: veri topluyor ya da paylaşıyor mu? | Hayır. Google “toplama”yı verinin cihazdan çıkması olarak tanımlıyor. Yazılanlar ve ses kaydı cihazda kalıyor. Paylaşma ancak kullanıcı isteyince oluyor. Uygulama yalnızca konferans listesini siteden indirir, kullanıcı hakkında bilgi göndermez |
 | Haber, sağlık, finans, devlet uygulaması mı? | Hayır |
 
 **İçerik derecelendirme anketi:** Kategori olarak oyun ya da sosyal ağ dışındaki seçeneği seç. Soruları okuyup doğru cevapla. Bilmen gerekenler:
@@ -75,3 +75,17 @@ Geri bildirim için üç soru:
 ## 7. Yayına başvur
 
 14 gün dolunca Play Console’da **Apply for production** düğmesi açılır. Test, uygulama ve hazırlık hakkında sorular sorulur. Onaydan sonra yayınlarsın.
+
+## 8. Yayından sonra: davet bağlantısı doğrudan uygulamayı açsın
+
+Uygulama davet bağlantısını tanır, ama Android bağlantıyı kendiliğinden uygulamada açmak için sitenin kök adresinde bir onay dosyası arar. Bu dosya Google’ın verdiği imzayı içerir, bu yüzden ancak Play hesabı açılınca hazırlanabilir.
+
+1. Play Console’da uygulama imzalama sayfasını aç, **App signing key** için yazan SHA-256 değerini al. Bu değer gizli değildir.
+2. GitHub’da `serefcancakirr-spec.github.io` adında herkese açık bir depo aç. İçine boş bir `.nojekyll` dosyası ve `.well-known/assetlinks.json` koy:
+
+```json
+[{ "relation": ["delegate_permission/common.handle_all_urls"],
+   "target": { "namespace": "android_app", "package_name": "com.muncantasi.app", "sha256_cert_fingerprints": ["SHA-256 DEĞERİ"] } }]
+```
+
+O zamana kadar bağlantı tarayıcıda açılır. Uygulamayı kullanan öğrenci mesajı ilk sorunun altındaki “Danışmanın bağlantı mı gönderdi?” kutusuna yapıştırabilir.

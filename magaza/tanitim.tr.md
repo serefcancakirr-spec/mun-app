@@ -11,8 +11,10 @@ MUN çantası, Model United Nations’a hazırlanan öğrenciler için adım ad�
 
 HAZIRLAN
 • Kısa derslerle MUN’u sıfırdan öğren
+• Senato, meclis, mahkeme, WTO ve kriz komitelerinin farkını öğren
 • 17 konu rehberinde sorunu, tarafları ve çözüm fikirlerini gör
 • Ülkene ve konuna göre hazır aramalarla kaynak bul
+• Yaklaşan MUN’ları gör, planını seçtiğin konferansa göre kur
 • Position paper, konuşma ve karar tasarısını adım adım yaz
 • MUN sözlüğünde terimlerin Türkçesine ve İngilizcesine bak
 
@@ -24,6 +26,7 @@ PROVA ET
 SALONDA KULLAN
 • Oturum modunda ne istediğine dokun, söyleyeceğin İngilizce cümle çıksın
 • Konuşma süreni tut, hangi ülkenin nerede durduğunu not et
+• “Tuvalete nasıl giderim?” gibi sormaya çekindiğin soruların cevabını bul
 • Oylamada çekimser kalıp kalamayacağını gör
 
 BAŞKANLAR VE DANIŞMANLAR İÇİN

@@ -61,6 +61,8 @@ Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, a
 
 - Konu rehberlerindeki sayılar `checkedAt` tarihinde kontrol edildi (`src/data/guides.ts`). Yeni sezonda güncellenmeli.
 - Prova kayıtları yalnızca sayfa açıkken bellekte durur, kaydedilmez ve gönderilmez. Cihazda yalnızca süre, kelime sayısı ve basamak saklanır.
+- Yaklaşan konferanslar `src/data/conferences.json` içindedir. Derleme bunu `konferanslar.json` olarak da yayınlar, telefon uygulaması açılışta oradan yeniler.
+- `node scripts/links.mjs` dış bağlantıları dener. GitHub Actions bunu her ay yapar.
 - Sunucu ve hesap yoktur. Veriler kullanıcının cihazında durur. Android’in bulut yedeği kapalıdır, telefondan telefona doğrudan aktarım açıktır.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite, sayılar, biten dersler ve alıştırma sonuçlarını taşır, not içeriği taşımaz.
 - Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN usulü *THIMUN The Hague Student Officer Manual 2026* ile THIMUN Vakfı’nın *General Rules of Procedure* kitapçığına dayanır.

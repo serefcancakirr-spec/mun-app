@@ -54,17 +54,18 @@ export function Session() {
 
       <section id="k-liste"><h2>Ne yapmak istiyorsun?</h2>
         <div className="grid2"><Select label="Şu an ne oluyor?" value={at} onChange={v => setAt(v as Moment)} options={[['', 'Hepsini göster'], ...moments[id].map(m => [m[0], m[1]] as [string, string])]} /><Text label="Kurallarda ara" type="search" placeholder="Örneğin soru, ara, oylama" value={find} onChange={setFind} /></div>
+        <p>Dokun: nasıl yapıldığı, örnek cümle ve gereken oy açılsın.</p>
         {moment && <p role="status"><b>{moment[1]}.</b> {moment[2]}</p>}
-        <div className="rules">{list.map(r => { const d = details[r.say]; return <div key={id + r.say}><h3>{r.want}</h3><div><b lang="en">{r.say}</b><p>{r.how}</p>
-          <details><summary>Örnek ve ayrıntı</summary><dl className="list"><div><dt>{d.at.length ? 'Sen' : 'Bunun yerine'}</dt><dd lang="en">{d.line}</dd></div><div><dt>Başkan</dt><dd lang="en">{d.chair}</dd></div><div><dt>Ne zaman?</dt><dd>{d.when}</dd></div><div><dt>Sık hata</dt><dd>{d.avoid}</dd></div>{d.ref && <div><dt>Kaynakta yeri</dt><dd>{d.ref}</dd></div>}</dl></details></div><span>{r.vote}</span></div> })}</div>
+        <div className="rules">{list.map(r => { const d = details[r.say]; return <details key={id + r.say} open={list.length < 4}><summary><h3>{r.want}</h3><span lang="en">{r.say}</span></summary><p>{r.how}</p>
+          <dl className="list"><div><dt>{d.at.length ? 'Sen' : 'Bunun yerine'}</dt><dd lang="en">{d.line}</dd></div><div><dt>Başkan</dt><dd lang="en">{d.chair}</dd></div><div><dt>Ne zaman?</dt><dd>{d.when}</dd></div><div><dt>Sık hata</dt><dd>{d.avoid}</dd></div>{d.ref && <div><dt>Kaynakta yeri</dt><dd>{d.ref}</dd></div>}<div><dt>Karar</dt><dd>{r.vote}</dd></div></dl></details> })}</div>
         {!list.length && <p>Sonuç yok. Başka bir kelime dene{at && ' ya da “Hepsini göster”i seç'}.</p>}
-        {id === 'hmun' && <><h3>Hangi öneri önce oylanır?</h3><ol className="order">{motionOrder.map(m => <li key={m} lang="en">{m}</li>)}</ol></>}</section>
+        {id === 'hmun' && <details><summary>Hangi öneri önce oylanır?</summary><ol className="order">{motionOrder.map(m => <li key={m} lang="en">{m}</li>)}</ol></details>}</section>
 
       {track ? <><section id="k-adim"><h2>Adım adım</h2><p>Kimin ne söylediğini sırayla oku. Sınıfta rolleri paylaşıp canlandırabilirsiniz.</p><Procedures key={track} track={track} />
         {rs.flow && <><h3>Oturum nasıl ilerler?</h3><ol className="flow">{rs.flow.map(([a, b]) => <li key={a}><b>{a}</b><p>{b}</p></li>)}</ol></>}</section>
         <section id="k-baskan"><h2>Başkan ne diyor?</h2><p>Duyduğun cümleyi aç: ne demek, sen ne yapmalısın?</p>
           <div className="faq">{chairTalk[track].map(([en, tr, act]) => <details key={en}><summary lang="en">{en}</summary><p><b>Anlamı:</b> {tr}</p><p><b>Sen:</b> {act}</p></details>)}</div>
-          <h3>Kürsü kalıpları</h3><dl className="list">{rs.phrases?.map(([a, b]) => <div key={a}><dt lang="en">{b}</dt><dd>{a}</dd></div>)}</dl></section></>
+          <details><summary>Kürsü kalıpları</summary><dl className="list">{rs.phrases?.map(([a, b]) => <div key={a}><dt lang="en">{b}</dt><dd>{a}</dd></div>)}</dl></details></section></>
         : <section><h2>Örnek konuşmalar</h2><p>Adım adım işlemler, başkanın cümleleri ve kural kitabı özeti Harvard ve THIMUN için var. UNA-USA tarzı akışı Harvard’a yakındır.</p><button onClick={() => { setId('hmun'); setAt(''); scrollTo(0, 0) }}>Harvard usulünü aç</button></section>}
 
       <section id="k-oy"><h2>Oy hesabı</h2><p>Sayıları yaz, sonucu ve kaç oy gerektiğini gör.</p><Votes rs={rs} /></section>

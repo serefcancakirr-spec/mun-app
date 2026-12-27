@@ -34,12 +34,17 @@ await step('WebView sürümü', async () => ({ pass: true, more: await run('navi
 await step('ilk açılışta karşılama', () => until(`${text}.includes('Daha önce MUN')`))
 await step('bütün sayfalar açılıyor', async () => {
   const bad = []
-  for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'gizlilik', 'daha']) {
+  for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'ara', 'ara/veto', 'komiteler', 'komiteler/wto', 'munlar', 'rehber/gunluk', 'sohbet', 'geribildir', 'gizlilik', 'daha']) {
     await run(`location.hash='#${h}'`); await wait(350)
     if (!await run(`!!document.querySelector('main h1') && ${text}.length > 80 && document.documentElement.scrollWidth <= innerWidth`)) bad.push(h)
   }
   return { pass: !bad.length, more: bad.join() }
 })
+await step('davet bağlantısı uygulamada açılıyor', async () => {
+  sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://serefcancakirr-spec.github.io/mun-app/#katil/${day}/${day}/hmun/Deneme%20MUN' ${P}"`)
+  return until(`location.hash.startsWith('#katil/') && ${text}.includes('Deneme MUN')`)
+})
+await step('konferans listesi siteden geliyor', async () => ({ pass: await run(`fetch('https://serefcancakirr-spec.github.io/mun-app/konferanslar.json').then(r => r.json()).then(x => x.list.length > 0)`) }))
 await step('üst çubuk durum çubuğunun altında', async () => { const y = await run(`(() => { const r = document.querySelector('.brand').getBoundingClientRect(); return JSON.stringify([r.top, getComputedStyle(document.querySelector('.side')).paddingTop, innerHeight, screen.height]) })()`); const [top, , h, sh2] = JSON.parse(y); return { pass: top > 0 || h < sh2, more: y } })
 sh(`adb shell pm grant ${P} android.permission.POST_NOTIFICATIONS`)
 await step('hatırlatmalar telefona kuruluyor', async () => {

@@ -20,10 +20,16 @@ const privacyPage = (): Plugin => ({
   },
 })
 
+/** Telefon uygulamasının indirdiği güncel konferans listesi */
+const munList = (): Plugin => ({
+  name: 'konferanslar', apply: 'build',
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'konferanslar.json', source: readFileSync(new URL('./src/data/conferences.json', import.meta.url), 'utf8') }) },
+})
+
 // base './' sayesinde derleme herhangi bir alt klasörden de çalışır.
 // JSX, metinleri seçili dile çeviren kendi katmanımızdan geçer (src/i18n).
 export default defineConfig({
   base: './',
-  plugins: [react({ jsxImportSource: '@i18n' }), privacyPage()],
+  plugins: [react({ jsxImportSource: '@i18n' }), privacyPage(), munList()],
   resolve: { alias: { '@i18n/jsx-runtime': i18n('jsx-runtime'), '@i18n/jsx-dev-runtime': i18n('jsx-dev-runtime') } },
 })

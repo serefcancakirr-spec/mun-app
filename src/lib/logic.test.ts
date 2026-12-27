@@ -41,9 +41,12 @@ import { topics } from '../data/topics'
 import { details } from '../data/details'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { catchUp } from '../data/catchup'
-import { inviteHash, readInvite } from './invite'
+import munData from '../data/conferences.json'
+import { phone } from '../pages/Feedback'
+import { SITE } from './site'
+import { inviteHash, inviteIn, readInvite } from './invite'
 import { fullLink } from '../pages/Suggest'
-import { allMuns, near, places, upcoming } from './upcoming'
+import { allMuns, near, places, readMuns, upcoming } from './upcoming'
 import { fold, daysUntil, decodeProgress, emptyData, encodeProgress, mergeMember, parseData, parseSeats, passes, resolutionText, rollCount, shuffle, sortMotions, speechSeconds, words } from './logic'
 import { classGaps, makeStudy, studyDetail } from './study'
 import { learningPath, today } from './path'
@@ -483,5 +486,26 @@ describe('uygulama içi pencere', () => {
   it('tarayıcıda ve ana ekrana eklenen sitede uyarmaz', () => {
     for (const ua of [ios + ' Version/18.6 Mobile/15E148 Safari/604.1', ios + ' CriOS/140.0.0.0 Mobile/15E148 Safari/604.1', android + ') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', android + ') AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15']) expect([ua, inApp(ua)]).toEqual([ua, null])
     expect(inApp(ios + ' Mobile/15E148', true)).toBeNull()
+  })
+})
+
+describe('siteden gelen konferans listesi', () => {
+  const m = { name: 'A MUN', start: '2027-02-01', end: '2027-02-03', city: 'Ankara', country: 'Türkiye', url: 'https://a.org/' }
+  it('kendi listemizi eksiksiz kabul eder', () => { expect(readMuns(munData)?.list.length).toBe(munData.list.length) })
+  it('bozuk satırı atlar, bozuk listeyi reddeder', () => {
+    expect(readMuns({ checked: '2027-01-01', list: [m, { ...m, end: '2027-01-01' }, { ...m, url: 'javascript:alert(1)' }, { ...m, ruleset: 'yok' }, null, 3] })?.list).toEqual([m])
+    for (const x of [null, {}, { checked: 'dün', list: [m] }, { checked: '2027-01-01', list: [] }, 'x']) expect(readMuns(x)).toBeNull()
+  })
+})
+
+describe('yapıştırılan davet ve geri bildirim', () => {
+  it('mesajın içindeki bağlantıyı bulur', () => {
+    const h = inviteHash({ start: '2027-01-08', end: '2027-01-10', ruleset: 'hmun', name: 'Okul MUN' })
+    expect(inviteIn(`Merhaba!\n${SITE}${h}\nGörüşürüz`)).toBe(h); expect(inviteIn(h)).toBe(h)
+    for (const x of ['', 'merhaba', SITE, SITE + '#katil/2027-01-08/2027-01-01/hmun/x']) expect(inviteIn(x)).toBeNull()
+  })
+  it('telefonun türünü yazar', () => {
+    expect(phone('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')).toBe('Android 15, Chrome 140')
+    expect(phone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')).toBe('iPhone, iOS 18, Safari 18')
   })
 })
