@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang, type Lang } from './i18n'
 import { Bag, Hall, Icon, Says } from './art'
+import { InApp } from './pages/InApp'
 import { Search } from './pages/Search'
 import { setPlaces } from './lib/search'
 import { useStore } from './lib/store'
@@ -105,6 +106,7 @@ export function App() {
     </header>
     <main>
       {!saved && <p className="warn">Bu cihaz kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
+      {['panel', 'baslangic', 'katil'].includes(page.id) && <InApp />}
       {page.conf && !conf
         ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}

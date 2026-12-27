@@ -111,3 +111,5 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 .hits section{margin:26px 0 0}.hits h2{font-size:22px}.hits ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:12px}.hits li{background:var(--tint);border-radius:18px;padding:14px 18px;max-width:760px}.hits li a{font-size:18px;font-weight:700}.hits li p{margin:4px 0 0}.hits .line{font-weight:700;font-size:19px}
 @media(max-width:350px){.brand{gap:6px!important;padding-inline:10px!important}.lang button{padding-inline:7px;min-width:38px}}
 .finder h2{margin-top:28px}.finder.home{margin-top:22px}
+.inapp{margin:0 0 20px;padding:16px 18px}.inapp h2{margin:0;font-size:22px}.inapp p{margin:8px 0}.inapp button{color:#1748d1;background:#fff;border-color:#1748d1}.inapp button.plain{background:none;border-color:transparent;margin:0;padding-inline:0}.inapp .row{gap:0 18px;margin:12px 0 0}
+@media(max-width:820px){main>.inapp:first-child{margin-top:20px}}

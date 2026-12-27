@@ -4,6 +4,7 @@ import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
 import { buildDocs, close, grouped, makeIndex, search, setPlaces } from './search'
 import { everyday } from '../pages/Everyday'
+import { inApp } from './inapp'
 import { searchWords } from '../data/searchWords'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
@@ -468,5 +469,19 @@ describe('site içi arama', () => {
     const g = grouped(search(ix, 'karar')); expect(new Set(g.map(x => x[0])).size).toBe(g.length)
     for (const id of Object.keys(searchWords)) if (id.startsWith('rehber/')) expect(handbooks.some(h => 'rehber/' + h.id === id)).toBe(true)
     expect(close('vteo', 'veto', 1)).toBe(true); expect(close('masa', 'karar', 1)).toBe(false)
+  })
+})
+
+describe('uygulama içi pencere', () => {
+  const ios = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)', android = 'Mozilla/5.0 (Linux; Android 15; Pixel 8'
+  it('uygulamaları tanır', () => {
+    expect(inApp(ios + ' Mobile/15E148 Instagram 400.0.0.0 (iPhone15,2; iOS 18_6; tr_TR)')).toBe('Instagram')
+    expect(inApp(android + '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/500.0.0.0;]')).toBe('Facebook')
+    expect(inApp(android + '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36')).toBe('')
+    expect(inApp(ios + ' Mobile/15E148')).toBe('')
+  })
+  it('tarayıcıda ve ana ekrana eklenen sitede uyarmaz', () => {
+    for (const ua of [ios + ' Version/18.6 Mobile/15E148 Safari/604.1', ios + ' CriOS/140.0.0.0 Mobile/15E148 Safari/604.1', android + ') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', android + ') AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15']) expect([ua, inApp(ua)]).toEqual([ua, null])
+    expect(inApp(ios + ' Mobile/15E148', true)).toBeNull()
   })
 })
