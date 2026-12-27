@@ -12,6 +12,7 @@ MUN Kit is a step-by-step helper for students preparing for Model United Nations
 PREPARE
 • Learn MUN from zero with short lessons
 • See how senates, parliaments, courts, the WTO and crisis committees differ
+• Choose your character for a crisis, senate or court and see what you have the power to do
 • Read 17 topic guides with the problem, the sides and ideas for solutions
 • Find sources with ready-made searches for your country and topic
 • See upcoming MUNs and build your plan around the one you choose
@@ -21,10 +22,12 @@ PREPARE
 REHEARSE
 • Practise your speech with a timer and listen to your own voice
 • Try the moments you will meet in committee before they happen
+• Pick your replies in 22 made-up caucus chats: join a group, negotiate, solve hard moments
 • Lead your country in the committee game and try to win the vote
 
 USE IT IN THE ROOM
 • In session mode, tap what you want and see the sentence to say
+• Listen to point and yield sentences and learn when to use each one
 • Time your speech and note where each country stands
 • Find answers to the small questions, like how to leave for the toilet
 • Check whether you may abstain in a vote

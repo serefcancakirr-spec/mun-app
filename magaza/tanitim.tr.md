@@ -12,6 +12,7 @@ MUN çantası, Model United Nations’a hazırlanan öğrenciler için adım ad�
 HAZIRLAN
 • Kısa derslerle MUN’u sıfırdan öğren
 • Senato, meclis, mahkeme, WTO ve kriz komitelerinin farkını öğren
+• Kriz, senato ya da mahkemede karakterini seç, neye gücün yettiğini gör
 • 17 konu rehberinde sorunu, tarafları ve çözüm fikirlerini gör
 • Ülkene ve konuna göre hazır aramalarla kaynak bul
 • Yaklaşan MUN’ları gör, planını seçtiğin konferansa göre kur
@@ -21,10 +22,12 @@ HAZIRLAN
 PROVA ET
 • Kürsü provasında konuşmanı süre tutarak dene, sesini dinle
 • Alıştırmalarda oturumda yaşanacak anları önceden gör
+• 22 kurmaca caucus sohbetinde cevabını seç: gruba katıl, pazarlık et, zor anları çöz
 • Komite oyununda ülkeni yönet, oylamayı kazanmaya çalış
 
 SALONDA KULLAN
 • Oturum modunda ne istediğine dokun, söyleyeceğin İngilizce cümle çıksın
+• Point ve yield cümlelerini İngilizce dinle, hangisini ne zaman diyeceğini öğren
 • Konuşma süreni tut, hangi ülkenin nerede durduğunu not et
 • “Tuvalete nasıl giderim?” gibi sormaya çekindiğin soruların cevabını bul
 • Oylamada çekimser kalıp kalamayacağını gör
