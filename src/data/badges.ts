@@ -36,6 +36,7 @@ export const badges: Badge[] = [
   { id: 'sirali', group: 'pratik', title: 'Adım adım', how: 'Beş sıralamayı bitir.', href: '#alistirma/sirala', need: 5, have: d => tried(d, orders.map(o => o.id)) },
   { id: 'hatip', group: 'pratik', title: 'Hatip', how: 'Beş sesli konuşma dene.', href: '#alistirma/konus', need: 5, have: d => tried(d, talks.map(t => t.id)) },
   { id: 'kursu', group: 'pratik', title: 'Kürsüye çıktı', how: 'Kürsü provasında dört basamağı da dene.', href: '#prova', need: 4, have: d => new Set(list(d.rehearsals?.map(r => r?.level))).size },
+  { id: 'sohbet', group: 'pratik', title: 'Sohbeti tatlı', how: 'Beş farklı caucus sohbetini bitir.', href: '#sohbet', need: 5, have: d => list(d.chats).length },
   { id: 'komite', group: 'oyun', title: 'Komite üyesi', how: 'Komite oyununu bir kez bitir.', href: '#oyun', need: 1, have: d => d.game?.plays ?? 0 },
   { id: 'diplomat', group: 'oyun', title: 'Usta diplomat', how: 'Kararını, ülkenin bütün istekleriyle geçir.', href: '#oyun', need: 1, have: d => (list(d.game?.ends).includes('usta') ? 1 : 0) },
   { id: 'nobetci', group: 'oyun', title: 'Kriz nöbetçisi', how: 'Üç krizin hepsini bitir.', href: '#oyun/kriz', need: crises.length, have: d => crisisEnds(d).filter(x => x.length).length },

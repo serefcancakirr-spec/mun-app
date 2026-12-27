@@ -7,7 +7,6 @@ import { arrive, goBack } from './lib/back'
 import { useMuns } from './lib/upcoming'
 import { setPlaces } from './lib/search'
 import { useStore } from './lib/store'
-import { Chat } from './play'
 import { Backup, Home, NewConference } from './pages/Home'
 import { Hub } from './pages/Hub'
 import { Welcome } from './pages/Welcome'
@@ -27,6 +26,7 @@ import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
 import { HowTo } from './pages/HowTo'
+import { Talks } from './pages/Talk'
 import { Character } from './pages/Character'
 import { Feedback } from './pages/Feedback'
 import { Suggest } from './pages/Suggest'
@@ -52,7 +52,7 @@ const pages = [
   { id: 'salon', tab: 'oturum', name: 'Oturum modu', about: 'Komitedeyken aç: ne diyeceğin, süre, hızlı not ve oylama', el: Room, conf: false },
   { id: 'kurallar', tab: 'oturum', name: 'Kurallar', about: 'Yapmak istediğini bul, İngilizcesini söyle', el: Session, conf: false },
   { id: 'alistirma', tab: 'oturum', name: 'Alıştırma', about: 'Oturumda yaşanacak anları önceden dene', el: Practice, conf: false },
-  { id: 'sohbet', tab: 'oturum', name: 'Caucus sohbeti', about: 'Mesajlaşır gibi gruba gir, destek topla', el: Chat, conf: false },
+  { id: 'sohbet', tab: 'oturum', name: 'Caucus sohbeti', about: '22 farklı sohbet: tanış, pazarlık et, zor anları çöz', el: Talks, conf: false },
   { id: 'prova', tab: 'oturum', name: 'Kürsü provası', about: 'Konuşmanı sesini kaydederek dene, heyecanını yen', el: Rehearse, conf: false },
   { id: 'oyun', tab: 'oturum', name: 'Oyunlar', about: 'On dakikalık komite oyunu ve üç kriz', el: Game, conf: false },
   { id: 'baskan', tab: 'daha', name: 'Başkan masası', about: 'Başkanlar için yoklama, konuşmacılar ve oylama', el: ChairPage, conf: false },

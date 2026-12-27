@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { findCountry } from './data/countries'
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { lessons } from './data/lessons'
 import { specialOf } from './data/special'
-import { chat, chatStart, guesses } from './data/play'
+import { guesses } from './data/play'
 import { senateResult, type SenateVote } from './lib/special'
 import { useStore } from './lib/store'
-import { Bag, byCode, Icon, plateOf } from './art'
+import { byCode, Icon } from './art'
 
 const houseKinds: [string, number, string][] = [['Olağan yasa', 218, 'Bütün üyeler oy verirse yarıdan fazlası 218 eder.'], ['Hızlı yol', 290, 'Suspension of the rules üçte iki ister. Bu yolda genel kurulda değişiklik önerilemez.'], ['Vetoyu aş', 290, 'Temsilciler Meclisi’nde üçte iki gerekir. Senato’nun da aynı orana ulaşması gerekir.']]
 /** 435 üyeli mecliste aynı oyun farklı yollarda farklı sonuç vermesi */
@@ -80,21 +79,6 @@ export function Bites() {
   const word = wordList[w % wordList.length], [say, yes, why] = guesses[g % guesses.length]
   return <div className="bites"><section className="lime"><h2>Kelimeyi çevir</h2><button className="word" aria-pressed={show} onClick={() => setShow(!show)}><b lang="en">{word[0]}</b><span>{show ? word[1] : 'Anlamı için dokun'}</span></button><button className="plain" onClick={() => { setW(w + 1); setShow(false) }}>Başka kelime</button></section>
     <section className="blue"><h2>Sence?</h2><p className="say">{say}</p>{pick === null ? <div className="yn"><button onClick={() => setPick(true)}>Doğru</button><button onClick={() => setPick(false)}>Yanlış</button></div> : <><p role="status"><b>{pick === yes ? 'Bildin.' : yes ? 'Aslında doğru.' : 'Aslında yanlış.'}</b> {why}</p><button className="plain" onClick={() => { setG(g + 1); setPick(null) }}>Bir tane daha</button></>}</section></div>
-}
-
-/** İlk serbest caucus, bir mesajlaşma gibi */
-export function Chat() {
-  const { conf } = useStore(), mine = findCountry((!specialOf(conf?.committee) && conf?.country) || 'Kenya')
-  const [a, b] = byCode('NO BR GH').filter(x => x.code !== mine.code).map(x => x.tr), who = { a, b }
-  const [n, setN] = useState(0), [bad, setBad] = useState<number[]>([]), last = useRef<HTMLDivElement>(null)
-  const turn = chat[n], fill = (s: string) => s.replace('{me}', mine.en)
-  useEffect(() => { if (n) last.current?.scrollIntoView({ block: 'nearest' }) }, [n])
-  const them = ([w, s]: ['a' | 'b', string]) => <p className="in" key={s}><i translate="no">{plateOf(who[w])}</i><span lang="en">{s}</span></p>
-  return <><h1>İlk caucus sohbetin</h1><p className="lead">Serbest arada bir gruba katılıyorsun. Ne yazacağını sen seç.</p>
-    <div className="chat">{chatStart.map(them)}{chat.slice(0, n).map((x, i) => { const o = x.options.find(k => k.ok)!; return <div className="pair" key={i}><p className="out" lang="en">{fill(o.en)}</p><p className="hint">{o.why}</p>{them(x.reply)}</div> })}</div>
-    <div ref={last} className="reply" key={n}>{turn ? <><h2>{turn.ask}</h2>{turn.options.map((o, i) => <button key={o.en} lang="en" disabled={bad.includes(i)} onClick={() => { if (o.ok) { setN(n + 1); setBad([]) } else setBad([...bad, i]) }}>{fill(o.en)}</button>)}<p role="status">{bad.length > 0 && turn.options[bad[bad.length - 1]].why}</p></>
-      : <div className="done2"><Bag look={-3} /><div><h2>Gruba girdin</h2><p>Tanıştın, bir iş aldın, itirazı çözdün ve söz verdin. Salonda da sıra aynı.</p><div className="row"><a className="main" href="#prova">Şimdi sesli söyle</a><button onClick={() => { setN(0); setBad([]) }}>Baştan oyna</button></div></div></div>}</div>
-    <p><small>Bu sohbet kurmacadır, ülkelerin gerçek tutumunu göstermez.</small></p></>
 }
 
 /** Uygulamanın kısa parçalarına giden daireler */

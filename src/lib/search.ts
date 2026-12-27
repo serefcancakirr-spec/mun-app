@@ -1,4 +1,5 @@
 import { committeeFacts } from '../data/committeeFacts'
+import { chats } from '../data/chats'
 import { committees } from '../data/committees'
 import { countries } from '../data/countries'
 import { committeeAngle, depth, topicHref } from '../data/depth'
@@ -53,6 +54,7 @@ export function buildDocs({ rules, track, special }: Scope): Doc[] {
   return [
     ...places.filter(p => p.about && p.id !== 'ara').map(p => ({ kind: 'sayfa' as const, title: p.name, text: p.about, href: '#' + p.id, keys: searchWords[p.id] })),
     ...tasks.map(x => ({ kind: 'sayfa' as const, title: x.title, text: 'Adım adım ne yapacağını gör.', href: '#nasil/' + x.id })),
+    ...chats.map(x => ({ kind: 'sayfa' as const, title: x.title, text: x.about, href: '#sohbet/' + x.id, keys: 'sohbet caucus chat' })),
     ...help.map(([id, title, text]) => ({ kind: 'sayfa' as const, title, text, href: '#' + id, keys: id.includes('/') ? searchWords[id] : undefined })),
     ...sets.map(s => ({ kind: 'sayfa' as const, title: s.title, text: s.goal, href: '#alistirma/' + s.id, body: many(s.why) })),
     ...lessons.filter(l => !l.ruleset || l.ruleset === track).flatMap((l): Doc[] => { const d = details[l.id], href = '#ogren/' + l.id; return [

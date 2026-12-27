@@ -45,6 +45,7 @@ import munData from '../data/conferences.json'
 import { phone } from '../pages/Feedback'
 import { SITE } from './site'
 import { cardFilled, jobs, powerCards } from '../data/characters'
+import { chats, talkGroups } from '../data/chats'
 import { tasks } from '../data/howto'
 import { parentOf } from './back'
 import { inviteHash, inviteIn, readInvite } from './invite'
@@ -155,7 +156,7 @@ describe('veri', () => {
   it('rozetler: boş veride yok, emekle gelir', () => {
     expect(newBadges(emptyData)).toEqual([]); expect(new Set(badges.map(b => b.id)).size).toBe(badges.length)
     expect(newBadges({ ...emptyData, learned: ['nedir'] }).map(b => b.id)).toEqual(['ilk-ders']); expect(newBadges({ ...emptyData, learned: ['nedir'], badges: ['ilk-ders'] })).toEqual([])
-    const full = { ...emptyData, rehearsals: ['ilk', 'otur', 'ayak', 'salon'].map(level => ({ level })), learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
+    const full = { chats: ['a', 'b', 'c', 'd', 'e'], ...emptyData, rehearsals: ['ilk', 'otur', 'ayak', 'salon'].map(level => ({ level })), learned: lessons.map(l => l.id), read: ['a', 'b', 'c'], drills: Object.fromEntries([...drills, ...orders, ...talks].map(x => [x.id, false])), game: { ends: ['usta'], plays: 1 }, crises: Object.fromEntries(crises.map(c => [c.id, ['tam']])), days: Array.from({ length: 20 }, (_, i) => String(i)),
       conferences: [{ ...conf, notes: Array.from({ length: 6 }, (_, q) => ({ ...conf.notes[0], q })), paper: ['a '.repeat(150), '', '', ''], speech: 'a '.repeat(60), resolution: { ...conf.resolution, clauses: Array(4).fill(conf.resolution.clauses[0]) } }] }
     expect(newBadges(full as never)).toHaveLength(badges.length)
   })
@@ -483,6 +484,17 @@ describe('site içi arama', () => {
     expect(learningPath(emptyData, c).find(x => x.id === 'ulke')!.items[0]).toMatchObject({ key: 'karakter', done: true })
     const all = { ...emptyData, conferences: [c] }
     expect(parseData(JSON.stringify(all))).toEqual(all); expect(parseData(JSON.stringify({ ...all, conferences: [{ ...c, role: { side: 3 } }] }))).toBeNull()
+  })
+  it('her sohbetin bir çıkışı ve yeterli konuşanı vardır', () => {
+    expect(chats.length).toBeGreaterThan(20); expect(new Set(chats.map(c => c.id)).size).toBe(chats.length); expect(Object.keys(talkGroups)).toHaveLength(4)
+    for (const c of chats) {
+      const text = JSON.stringify([c.start, c.turns]), who = [...c.start, ...c.turns.flatMap(x => x.options.flatMap(o => (o.re ? [o.re] : [])))].map(x => x[0]), used = new Set([...who, ...[...text.matchAll(/\{([a-d])\}/g)].map(x => x[1])])
+      // Öğrencinin ülkesi listedeyse biri eksilir.
+      expect([c.id, c.cast.length >= Math.max(...[...used].map(x => 'abcd'.indexOf(x) + 1)) + (c.roles ? 0 : 1)]).toEqual([c.id, true])
+      if (!c.roles) expect(c.cast.every(x => countries.some(k => k.code === x))).toBe(true)
+      expect(c.turns.every(x => x.options.some(o => o.re) && x.options.some(o => !o.re))).toBe(true)
+    }
+    expect(chats.filter(c => c.turns.some(x => x.options.filter(o => o.re).length > 1))).toHaveLength(chats.length)
   })
   it('usule ve komiteye göre değişir', () => {
     const t = buildDocs({ rules: 'thimun', track: 'thimun' }), k = buildDocs({ rules: 'hmun', track: 'hmun', special: 'mahkeme' })
