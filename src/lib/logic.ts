@@ -5,6 +5,8 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 export const words = (s: string) => s.trim().match(/\S+/g)?.length ?? 0
 /** Arama için: büyük küçük harf ve ı/i farkını yok sayar. */
 export const fold = (s: string) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i')
+/** Adresin bölümleri: #kurallar/veto için hashPart() 'veto' verir. */
+export function hashPart(n = 1): string { try { return decodeURIComponent(location.hash.split('/')[n] ?? '') } catch { return '' } }
 export const readingMinutes = (s: string) => Math.max(1, Math.round(words(s) / 150))
 export const speechSeconds = (s: string) => Math.round((words(s) / 130) * 60)
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

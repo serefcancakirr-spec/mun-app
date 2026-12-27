@@ -4,6 +4,7 @@ import { committeeOptions, committees } from '../data/committees'
 import { countries, findCountry } from '../data/countries'
 import { topicHref } from '../data/depth'
 import { guides } from '../data/guides'
+import { help } from '../data/help'
 import { defaultRuleset, rulesetOptions, type RulesetId } from '../data/rules'
 import { topics } from '../data/topics'
 import { daysUntil, emptyData, encodeProgress, formatDate, parseData, uid } from '../lib/logic'
@@ -17,6 +18,7 @@ import { dayKey } from '../lib/daily'
 import { useStore } from '../lib/store'
 import type { Conference, Data } from '../lib/types'
 import { Bites, Rings } from '../play'
+import { Finder } from './Search'
 import { UpcomingCard } from './Upcoming'
 import { DateAsk, Journey, Planner } from './Planner'
 import { isNew, Welcome } from './Welcome'
@@ -30,28 +32,6 @@ const checklist: [string, string][] = [
   ['print', 'Notlarımı kâğıda bastım'], ['dress', 'Kıyafetim ve çantam hazır'],
 ]
 
-/** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
-const help: [string, string, string][] = [
-  ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
-  ['komiteler', 'Komitemin ne olduğunu bilmiyorum', 'WTO, PCC, Temsilciler Meclisi, ICJ ve diğerleri'],
-  ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
-  ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
-  ['salon', 'Oturumda ne diyeceğimi bilmiyorum', 'İhtiyacına dokun, cümle büyük harflerle çıksın'],
-  ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
-  ['prova', 'Kürsüye çıkmaktan çekiniyorum', 'Basamak basamak prova, ses kaydı ve sakinleşme yolları'],
-  ['rehber/ilkgun', 'İlk gün ne olacağını bilmiyorum', 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar'],
-  ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
-  ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
-  ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
-  ['anla', 'İngilizce metni anlamıyorum', 'Diplomatik kalıpların Türkçesi'],
-  ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
-  ['rehber/paper', 'İyi bir position paper görmek istiyorum', 'Üç örnek yazı, paragraf paragraf açıklama'],
-  ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
-  ['rehber/karar', 'Karar maddesi yazamıyorum', 'Üç örnek karar ve maddeyi soru sorarak kuran araç'],
-  ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
-  ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
-  ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
-]
 const helpList = (list: typeof help) => <ul className="links help">{list.map(([id, t, d]) => <li key={id}><a href={'#' + id}>{t}</a><small>{d}</small></li>)}</ul>
 const Help = () => <>{helpList(help.slice(0, 8))}<details className="more"><summary>Diğer cümleleri göster</summary>{helpList(help.slice(8))}</details></>
 
@@ -135,7 +115,7 @@ export function Home() {
   const plan = makePlan(data, c)
   return <>
     {plan ? <Planner plan={plan} onNew={() => setAdding(true)} /> : <><Journey title="Bugün ne yapayım?">
-      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><DateAsk /><Bites /></>}
+      {now ? <><h2>{now.title}</h2><p>{now.why}</p><a href={now.href}>Başla</a></> : <><h2>Yolun sonuna geldin</h2><p>Bütün adımları tamamladın. Oturumdan önce pratik yaparak bilgini taze tut.</p><a href="#alistirma">Pratik yap</a></>}</Journey><Rings /><Finder home /><DateAsk /><Bites /></>}
 
     <UpcomingCard />
 

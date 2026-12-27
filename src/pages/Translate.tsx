@@ -6,7 +6,7 @@ import { literal, pairs } from '../data/pairs'
 import { defaultRuleset, rulesets } from '../data/rules'
 import { topics } from '../data/topics'
 import { both } from '../i18n'
-import { fold } from '../lib/logic'
+import { fold, hashPart } from '../lib/logic'
 import { canSpeak, speak } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Area, Copy, Tabs, Text } from '../ui'
@@ -83,7 +83,7 @@ function Free() {
 }
 
 export function Translate() {
-  const [find, setFind] = useState(''), [kind, setKind] = useState<Kind | ''>(''), [all, setAll] = useState(false)
+  const [find, setFind] = useState(() => hashPart()), [kind, setKind] = useState<Kind | ''>(''), [all, setAll] = useState(false)
   const f = fold(find.trim())
   const list = entries.filter(e => (!kind || e.kind === kind) && (!f || fold(`${e.en} ${e.tr} ${e.note ? both(e.note) : ''}`).includes(f) || e.en.toLowerCase().includes(find.trim().toLowerCase())))
   const rank = (e: Entry) => (f && (fold(e.tr).startsWith(f) || e.en.toLowerCase().startsWith(find.trim().toLowerCase())) ? 0 : 1)

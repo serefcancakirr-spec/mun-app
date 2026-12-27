@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang, type Lang } from './i18n'
 import { Bag, Hall, Icon, Says } from './art'
+import { Search } from './pages/Search'
+import { setPlaces } from './lib/search'
 import { useStore } from './lib/store'
 import { Chat } from './play'
 import { Backup, Home, NewConference } from './pages/Home'
@@ -64,9 +66,11 @@ const hubs = [
   { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
   { id: 'baslangic', tab: 'panel', name: 'Başlangıç soruları', conf: false, el: Welcome },
+  { id: 'ara', tab: 'panel', name: 'Sitede ara', conf: false, el: Search },
   { id: 'oner', tab: 'panel', name: 'Konferans öner', conf: false, el: Suggest },
   { id: 'katil', tab: 'panel', name: 'Konferansa katıl', conf: false, el: Welcome },
 ]
+setPlaces([...pages, { id: 'daha', name: 'Yedek ve ayarlar', about: 'Yedek al, başka cihaza taşı' }, { id: 'oner', name: 'Konferans öner', about: 'Listede olmayan bir konferansı bildir' }])
 /** '#ogren/paper' gibi adreslerde ilk parça sayfayı seçer. */
 const pageOf = (hash: string) => [...pages, ...hubs].find(p => p.id === hash.slice(1).split('/')[0]) ?? pages[0]
 
@@ -95,7 +99,7 @@ export function App() {
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}><Icon n={p.id} />{p.name}</a>
   return <div className="app" data-world={page.tab}>
     <header className="side">
-      <div className="brand"><a href="#panel"><Logo /><span>MUN çantası</span></a><LangSwitch /></div>
+      <div className="brand"><a href="#panel"><Logo /><span>MUN çantası</span></a><a className="seek" href="#ara" aria-label="Sitede ara" title="Sitede ara" aria-current={page.id === 'ara' ? 'page' : undefined}><Icon n="arastir" /></a><LangSwitch /></div>
       <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>

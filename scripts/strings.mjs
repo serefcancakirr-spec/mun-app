@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const skipProps = new Set(['className', 'href', 'id', 'type', 'key', 'htmlFor', 'inputMode', 'autoCapitalize', 'rel', 'target', 'role', 'lang', 'value', 'aria-controls', 'aria-live', 'aria-current', 'viewBox', 'd', 'fill', 'src', 'method', 'autoComplete'])
-const skipFiles = new Set(['logic.test.ts', 'types.ts', 'countryCodes.ts', 'main.tsx', 'pairs.ts'])
+const skipFiles = new Set(['logic.test.ts', 'types.ts', 'countryCodes.ts', 'main.tsx', 'pairs.ts', 'searchWords.ts'])
 /** JSX'in satır sonu ve boşluk kuralı */
 const clean = t => {
   const lines = t.split(/\r\n|\n|\r/); let out = ''; const last = Math.max(0, lines.findLastIndex(l => /[^ \t]/.test(l)))

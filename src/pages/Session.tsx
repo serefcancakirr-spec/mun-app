@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { fold, motionOrder, quorumFor, voteResult } from '../lib/logic'
+import { useEffect, useState } from 'react'
+import { fold, hashPart, motionOrder, quorumFor, voteResult } from '../lib/logic'
 import { book, chairTalk, moments, procedures, ruleDetails, thimunDiffers, type Moment } from '../data/ruleDetails'
 import { defaultRuleset, rulesetOptions, rulesets, type Ruleset, type RulesetId } from '../data/rules'
 import { committees } from '../data/committees'
@@ -38,7 +38,8 @@ function Votes({ rs }: { rs: Ruleset }) {
 export function Session() {
   const { conf, say } = useStore(), sp = specialOf(conf?.committee), cards = sp ? specialNeeds[sp].filter(n => n.lines.length) : []
   const [id, setId] = useState<RulesetId>(conf?.ruleset ?? defaultRuleset)
-  const [find, setFind] = useState(''), [at, setAt] = useState<Moment | ''>('')
+  const part = hashPart(), [find, setFind] = useState(part.startsWith('k-') ? '' : part), [at, setAt] = useState<Moment | ''>('')
+  useEffect(() => { if (part) document.getElementById(part.startsWith('k-') ? part : 'k-liste')?.scrollIntoView() }, [part])
   const rs = rulesets[id], f = fold(find.trim()), details = ruleDetails[id], track = id === 'una' ? null : id
   const moment = moments[id].find(m => m[0] === at)
   const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].map(both).join(' ')).includes(f)) })

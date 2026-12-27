@@ -1,0 +1,22 @@
+/** Öğrencinin takıldığı yer ve ona yardım eden sayfa */
+export const help: [string, string, string][] = [
+  ['ogren', 'MUN’u hiç bilmiyorum', 'Sıfırdan başlayan kısa dersler'],
+  ['komiteler', 'Komitemin ne olduğunu bilmiyorum', 'WTO, PCC, Temsilciler Meclisi, ICJ ve diğerleri'],
+  ['konular', 'Konumu anlamadım', '17 konu için nedenler, taraflar, öneriler ve zor sorular'],
+  ['arastir', 'Kaynak bulamıyorum', 'Ülkene ve konuna göre hazır aramalar'],
+  ['salon', 'Oturumda ne diyeceğimi bilmiyorum', 'İhtiyacına dokun, cümle büyük harflerle çıksın'],
+  ['rehber/acilis', 'Açılış konuşmamı hazırlayamıyorum', 'Üç örnek konuşma ve süreyle prova'],
+  ['prova', 'Kürsüye çıkmaktan çekiniyorum', 'Basamak basamak prova, ses kaydı ve sakinleşme yolları'],
+  ['rehber/ilkgun', 'İlk gün ne olacağını bilmiyorum', 'Kayıttan akşama gün akışı, çanta listesi ve korktuğun anlar'],
+  ['rehber/guide', 'Study guide çok uzun, nasıl çalışacağım?', 'Üç okuma, işaretli örnek ve bir haftalık plan'],
+  ['rehber/qtba', 'QTBA sorularını nasıl cevaplarım?', 'Soru çözücü, örnek ve cevap defteri'],
+  ['rehber/arastirma', 'Araştırmaya nereden başlayacağımı bilmiyorum', 'Doldurulmuş örnek dosya ve bir haftalık plan'],
+  ['anla', 'İngilizce metni anlamıyorum', 'Diplomatik kalıpların Türkçesi'],
+  ['yaz', 'Nasıl yazacağımı bilmiyorum', 'Position paper, konuşma ve karar için adım adım yazma'],
+  ['rehber/paper', 'İyi bir position paper görmek istiyorum', 'Üç örnek yazı, paragraf paragraf açıklama'],
+  ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
+  ['rehber/karar', 'Karar maddesi yazamıyorum', 'Üç örnek karar ve maddeyi soru sorarak kuran araç'],
+  ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
+  ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
+  ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
+]

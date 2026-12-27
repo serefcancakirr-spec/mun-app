@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { findCountry } from '../data/countries'
 import { handbooks, type Block, type Handbook as Book } from '../data/handbook'
 import { trackOf, tracks } from '../data/lessons'
 import { paperSamples, speechSamples } from '../data/samples'
-import { words } from '../lib/logic'
+import { hashPart, words } from '../lib/logic'
 import { motion, motionKinds, type MotionKind } from '../lib/motion'
 import { useStore } from '../lib/store'
 import { Analyser, ChairCases, GuidePage, QtbaNotes, QtbaSample } from './GuideTools'
@@ -62,7 +62,8 @@ function View({ b }: { b: Block }) {
 
 function BookPage({ b }: { b: Book }) {
   const { data, conf, update } = useStore()
-  const track = trackOf(data.track, conf?.ruleset), split = b.sections.some(s => s.track), list = b.sections.filter(s => !s.track || s.track === track)
+  const track = trackOf(data.track, conf?.ruleset), split = b.sections.some(s => s.track), list = b.sections.filter(s => !s.track || s.track === track), at = hashPart(2)
+  useEffect(() => { if (at) document.getElementById('r' + list.indexOf(b.sections[+at]))?.scrollIntoView() }, [at])
   const i = handbooks.indexOf(b), after = handbooks[i + 1]
   return <div className="learn"><div className="toc"><a href="#rehber">Bütün rehberler</a><h3>Bu rehberde</h3><ul>{list.map((s, n) => <li key={s.h}><button onClick={() => document.getElementById('r' + n)?.scrollIntoView()}>{s.h}</button></li>)}</ul></div>
     <article><h1>{b.title}</h1><p className="lead">{b.lead}</p>

@@ -2,6 +2,8 @@ import { billGaps, billText, briefGaps, briefText, newBrief, newBill, newOrder, 
 import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
 import { questionsFor } from '../data/roles'
 import { blankConference } from '../pages/Home'
+import { buildDocs, close, grouped, makeIndex, search, setPlaces } from './search'
+import { searchWords } from '../data/searchWords'
 import { describe, expect, it } from 'vitest'
 import { countries, findCountry } from '../data/countries'
 import { dailyTask, dayNumber, turn, weekOf } from './daily'
@@ -437,5 +439,26 @@ describe('senato ve kriz komiteleri', () => {
     const b = { ...newBrief(), title: 'River Dam', facts: ['A built a dam', 'B lost water'], issues: [{ id: 'a', q: 'Was notice required', rule: 'Article 5', apply: 'No notice was given', end: 'A violated it' }], counter: 'No drought', relief: 'to declare a violation.' }
     expect(briefGaps(b)).toEqual([]); expect(briefText(b, 'X')).toContain('Issue: Was notice required?\nRule: Article 5.'); expect(briefText(b, 'X')).toContain('we ask the Court to declare a violation.')
     expect(briefText({ ...b, role: 'yargic', relief: 'finds a violation' }, 'X')).toContain('the Court finds a violation.')
+  })
+})
+
+describe('site içi arama', () => {
+  setPlaces([{ id: 'prova', name: 'Kürsü provası', about: 'Heyecanını yen' }])
+  const docs = buildDocs({ rules: 'hmun', track: 'hmun' }), ix = makeIndex(docs), top = (q: string) => search(ix, q).slice(0, 3).map(d => d.href)
+  it('öğrencinin yazacağı kelimelerle doğru sayfayı bulur', () => {
+    const cases: [string, string][] = [['pcc nedir', '#komiteler/pcc'], ['wto', '#komiteler/wto'], ['house of representatives', '#komiteler/house'], ['cekimser', '#ogren/oylama'], ['çok korkuyorum', '#prova'], ['heyecanlanıyorum', '#prova'], ['ne giymeliyim', '#rehber/davranis'], ['what to wear', '#rehber/davranis'], ['mülteci', '#konular/multeci-krizi'], ['kaynak bulamıyorum', '#arastir'], ['söz almak istiyorum', '#salon/soz'], ['grubunuza katılabilir miyim', '#ceviri/May%20I%20join%20your%20group%3F'], ['nükleer silahlar', '#konular/nukleer-silahsizlanma']]
+    for (const [q, href] of cases) expect([q, top(q).concat(search(ix, q).slice(3, 5).map(d => d.href)).includes(href)]).toEqual([q, true])
+    expect(top('pcc')[0]).toBe('#komiteler/pcc'); expect(search(ix, 'veto')[0].title).toBe('Veto'); expect(search(ix, 'moderated cauccus')[0].title).toBe('Moderated caucus')
+  })
+  it('anlamsız ya da tek harfli aramada sonuç vermez', () => { for (const q of ['', 'v', 'qwxzkj', '!!']) expect(search(ix, q)).toEqual([]) })
+  it('usule ve komiteye göre değişir', () => {
+    const t = buildDocs({ rules: 'thimun', track: 'thimun' }), k = buildDocs({ rules: 'hmun', track: 'hmun', special: 'mahkeme' })
+    expect(docs.some(d => d.href === '#salon/soz')).toBe(true); expect(t.some(d => d.href === '#salon/soz-t')).toBe(true); expect(k.some(d => d.href === '#salon/soz')).toBe(false)
+  })
+  it('her sonucun başlığı ve adresi vardır, türler tekrar etmez', () => {
+    expect(docs.filter(d => !d.title || !/^#[a-z]/.test(d.href))).toEqual([])
+    const g = grouped(search(ix, 'karar')); expect(new Set(g.map(x => x[0])).size).toBe(g.length)
+    for (const id of Object.keys(searchWords)) if (id.startsWith('rehber/')) expect(handbooks.some(h => 'rehber/' + h.id === id)).toBe(true)
+    expect(close('vteo', 'veto', 1)).toBe(true); expect(close('masa', 'karar', 1)).toBe(false)
   })
 })

@@ -105,3 +105,9 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 #ozel .lessons{counter-reset:les}
 
 .coms{margin-top:20px}.facts{margin-top:22px}@media(min-width:900px){.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+/* Arama */
+.seek{margin-inline-start:auto;width:44px;height:44px;flex:none;display:grid!important;place-items:center;border-radius:14px;background:#ffffff40}.seek .ic{width:24px;height:24px;stroke-width:2.4}.seek[aria-current]{background:#fff;color:#2a0f17!important}.seek+.lang{margin-inline-start:0}
+.finder input{max-width:640px;min-height:56px;font-size:19px}
+.hits section{margin:26px 0 0}.hits h2{font-size:22px}.hits ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:12px}.hits li{background:var(--tint);border-radius:18px;padding:14px 18px;max-width:760px}.hits li a{font-size:18px;font-weight:700}.hits li p{margin:4px 0 0}.hits .line{font-weight:700;font-size:19px}
+@media(max-width:350px){.brand{gap:6px!important;padding-inline:10px!important}.lang button{padding-inline:7px;min-width:38px}}
+.finder h2{margin-top:28px}.finder.home{margin-top:22px}

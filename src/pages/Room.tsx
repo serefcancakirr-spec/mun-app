@@ -7,7 +7,7 @@ import { shareResult, type SenateVote } from '../lib/special'
 import { ruleDetails } from '../data/ruleDetails'
 import { defaultRuleset, rulesets, type RulesetId } from '../data/rules'
 import { getLang, locale, t as tr, tLines } from '../i18n'
-import { uid, voteResult } from '../lib/logic'
+import { hashPart, uid, voteResult } from '../lib/logic'
 import { motion } from '../lib/motion'
 import { keepAwake } from '../lib/native'
 import { canAbstain, majority, stances, type Roll, type RoomNote, type Stance, type VoteKind } from '../lib/room'
@@ -20,7 +20,7 @@ const panes: [Pane, string, string][] = [['soyle', 'Söyle', 'M4 5h16v11h-9l-5 4
 
 function Say({ rules, toVote }: { rules: RulesetId; toVote: () => void }) {
   const { conf } = useStore(), en = conf ? findCountry(conf.country).en : 'Kenya'
-  const [id, setId] = useState(''), [mins, setMins] = useState('10'), [each, setEach] = useState('45'), [topic, setTopic] = useState('')
+  const [id, setId] = useState(() => hashPart()), [mins, setMins] = useState('10'), [each, setEach] = useState('45'), [topic, setTopic] = useState('')
   const sp = specialOf(conf?.committee), list = sp ? specialNeeds[sp] : needsFor(rules), n = list.find(x => x.id === id)
   const open = (x: Need) => { if (x.tool === 'vote') return toVote(); setId(x.id); scrollTo(0, 0) }
   if (!n) return <><h2>Ne istiyorsun?</h2><ul className="needs">{list.map(x => <li key={x.id}><button onClick={() => open(x)}>{x.t}</button></li>)}</ul></>
