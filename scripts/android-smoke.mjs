@@ -5,13 +5,14 @@ let bad = 0
 const good = []
 const ok = (name, pass, more = '') => { if (!pass) bad = 1; const line = `${name} ${String(more).slice(0, 300).replace(/\n/g, ' ')}`; if (pass) good.push(line); else console.log(`::error::✗ ${line}`) }
 let page
-for (let i = 0; i < 40 && !page; i++) {
+const find = async () => { page = undefined; for (let i = 0; i < 40 && !page; i++) {
   try {
     sh(`adb forward tcp:9222 localabstract:webview_devtools_remote_${sh(`adb shell pidof ${P}`)}`)
     page = (await (await fetch('http://127.0.0.1:9222/json')).json()).find(t => t.type === 'page')
   } catch { /* henüz açılmadı */ }
   if (!page) await wait(1500)
-}
+} }
+await find()
 if (!page) { ok('WebView açıldı', false); process.exit(1) }
 const open = new Map()
 let id = 0, ws
@@ -66,6 +67,9 @@ await step('ekranı açık tutma', async () => {
     do { await wait(2500); x = awake() } while (x !== want && ++n < 5)
     await connect(); return x
   }
+  // Uzun test bağlantısı WebView'da iz bırakabildiği için uygulama baştan açılır. Salona hızlıca girip çıkmak da ekranı açık bırakmamalı.
+  ws.close(); sh(`adb shell am force-stop ${P}`); sh(`adb shell am start -W -n ${P}/.MainActivity`); await wait(4000); await find(); await connect()
+  await until(`!!document.querySelector('main h1')`); await run(`location.hash = '#salon'`); await wait(350)
   const seen = [await held('#daha', false), await held('#salon', true), await held('#kurallar', false)]
   return { pass: seen.join() === 'false,true,false', more: seen.join() }
 })
