@@ -3,6 +3,7 @@ import { setLang, t, useLang, type Lang } from './i18n'
 import { Bag, Hall, Icon, Says } from './art'
 import { InApp } from './pages/InApp'
 import { Search } from './pages/Search'
+import { arrive, goBack } from './lib/back'
 import { useMuns } from './lib/upcoming'
 import { setPlaces } from './lib/search'
 import { useStore } from './lib/store'
@@ -95,7 +96,7 @@ export function App() {
   const [hash, setHash] = useState(location.hash)
   const page = pageOf(hash)
   useEffect(() => {
-    const on = () => { setHash(location.hash); dismiss(); scrollTo(0, 0) }
+    const on = () => { setHash(location.hash); dismiss(); const y = arrive(); scrollTo(0, 0); if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y))) }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
   })
@@ -106,7 +107,7 @@ export function App() {
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}><Icon n={p.id} />{p.name}</a>
   return <div className="app" data-world={page.tab}>
     <header className="side">
-      <div className="brand"><a href="#panel"><Logo /><span>MUN çantası</span></a><a className="seek" href="#ara" aria-label="Sitede ara" title="Sitede ara" aria-current={page.id === 'ara' ? 'page' : undefined}><Icon n="arastir" /></a><LangSwitch /></div>
+      <div className="brand">{page.id !== 'panel' && <button className="goback" aria-label="Geri, önceki sayfa" onClick={() => goBack(page.tab)}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Geri</button>}<a href="#panel"><Logo /><span>MUN çantası</span></a><a className="seek" href="#ara" aria-label="Sitede ara" title="Sitede ara" aria-current={page.id === 'ara' ? 'page' : undefined}><Icon n="arastir" /></a><LangSwitch /></div>
       <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>

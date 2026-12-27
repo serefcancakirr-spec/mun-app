@@ -115,3 +115,7 @@ details{border-top:0;background:var(--tint);border-radius:18px;padding:4px 18px;
 @media(max-width:820px){main>.inapp:first-child{margin-top:20px}}
 /* Başlık zemininde bağlantı mavisi yeterince koyu olsun */
 [data-world=hazirlan] main>h1:first-child+.lead a{color:light-dark(#12389f,#fff)}
+/* Geri düğmesi. Telefonda uygulama adının yerini alır, geniş ekranda adın altında durur. */
+.goback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 8px;border:0;border-radius:14px;background:#fff;color:#2a0f17;font:800 20px/1 var(--round);box-shadow:0 3px 0 #0000001f}.goback .ic{width:26px;height:26px;stroke-width:3}
+@media(max-width:820px){.goback+a{gap:0}.goback+a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.goback+a .logo{width:38px}}
+@media(min-width:821px){.goback{order:3;flex:1 0 100%;justify-content:center}}

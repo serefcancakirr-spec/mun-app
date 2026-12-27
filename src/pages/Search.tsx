@@ -28,7 +28,7 @@ function Results({ q, home }: { q: string; home?: boolean }) {
 /** Arama kutusu ve sonuçları. Ana sayfada ilk beş sonucu gösterir. */
 export function Finder({ home }: { home?: boolean }) {
   const { conf } = useStore(), [q, setQ] = useState(() => (home ? '' : hashPart())), late = useDeferredValue(q.trim()), box = useRef<HTMLFormElement>(null)
-  const put = (v: string) => { setQ(v); if (!home) history.replaceState(null, '', '#ara' + (v.trim() ? '/' + encodeURIComponent(v.trim()) : '')) }
+  const put = (v: string) => { setQ(v); if (!home) history.replaceState(history.state, '', '#ara' + (v.trim() ? '/' + encodeURIComponent(v.trim()) : '')) }
   useEffect(() => {
     if (home) return
     const focus = () => box.current?.querySelector('input')?.focus({ preventScroll: true })

@@ -44,6 +44,7 @@ import { catchUp } from '../data/catchup'
 import munData from '../data/conferences.json'
 import { phone } from '../pages/Feedback'
 import { SITE } from './site'
+import { parentOf } from './back'
 import { inviteHash, inviteIn, readInvite } from './invite'
 import { fullLink } from '../pages/Suggest'
 import { allMuns, near, places, readMuns, upcoming } from './upcoming'
@@ -508,4 +509,8 @@ describe('yapıştırılan davet ve geri bildirim', () => {
     expect(phone('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')).toBe('Android 15, Chrome 140')
     expect(phone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1')).toBe('iPhone, iOS 18, Safari 18')
   })
+})
+
+it('geri: geçmiş yoksa bir üst sayfaya gider', () => {
+  for (const [hash, tab, to] of [['#konular/iklim-gocu', 'hazirlan', '#konular'], ['#konular', 'hazirlan', '#hazirlan'], ['#hazirlan', 'hazirlan', '#panel'], ['#katil/2027-01-08/2027-01-10/hmun/x', 'panel', '#panel'], ['#munlar', 'panel', '#panel']]) expect([hash, parentOf(hash, tab)]).toEqual([hash, to])
 })

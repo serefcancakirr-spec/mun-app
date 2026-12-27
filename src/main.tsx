@@ -9,8 +9,10 @@ import { App } from './App'
 import { clearShared, isNative, listenBack, listenLinks, restoreCopy } from './lib/native'
 import { listenReminders } from './lib/reminders'
 import { refreshMuns } from './lib/upcoming'
+import { startBack } from './lib/back'
 import { StoreProvider } from './lib/store'
 
+startBack()
 const start = () => createRoot(document.getElementById('root')!).render(<StrictMode><StoreProvider><App /></StoreProvider></StrictMode>)
 // İngilizce seçiliyse önce sözlük yüklenir. Türkçede bekleme olmaz.
 const open = () => { if (savedLang() === 'en') setLang('en').then(start); else start() }
