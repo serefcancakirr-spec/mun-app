@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { contact } from '../data/privacy'
+import { contact, mail, mailTo } from '../data/privacy'
 import { t } from '../i18n'
 import { formatDate } from '../lib/logic'
 import { Copy, Select, Text } from '../ui'
@@ -33,8 +33,9 @@ export function Suggest() {
         <Text label="Son başvuru" type="date" max={m.end} value={m.apply} onChange={apply => set({ apply })} /></div></details>
       {late && <p className="warn">Son başvuru, konferanstan sonra olamaz.</p>}
       <div className="row"><button className="main">Mesajı hazırla</button></div></form>
-    {ready && <section className="panel" role="status"><h2>Mesajın hazır</h2><p className="ready" translate="no">{text}</p><p>Danışmanına gönder. Konferansı sen düzenliyorsan ve danışmanı tanımıyorsan proje sayfasından gönderebilirsin.</p>
-      <div className="row"><a className="main" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">WhatsApp’tan gönder</a><Copy text={text}>Mesajı kopyala</Copy>
+    {ready && <section className="panel" role="status"><h2>Mesajın hazır</h2><p className="ready" translate="no">{text}</p><p>Bize e-postayla ya da danışmanına WhatsApp’tan gönder.</p>
+      <div className="row"><a className="main" href={mailTo([t('MUN çantası için konferans önerisi'), m.name.trim()].join(': '), text)}>E-postayla gönder</a><a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">WhatsApp’tan gönder</a><Copy text={text}>Mesajı kopyala</Copy>
         <a href={`${contact}/new?title=${encodeURIComponent(`Konferans önerisi: ${m.name.trim()}`)}&body=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">Proje sayfasından gönder</a></div>
+      <p>E-posta açılmazsa mesajı kopyalayıp <b translate="no">{mail}</b> adresine gönder.</p>
       <p><small>Proje sayfası GitHub hesabı ister ve herkese açıktır. Oraya telefon ya da e-posta yazma.</small></p></section>}</>
 }

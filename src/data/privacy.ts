@@ -1,6 +1,9 @@
 /** Gizlilik metni. Uygulamadaki sayfa ve derlemede çıkan gizlilik.html aynı metni kullanır. */
 export const updated = '2026-12-27'
 export const contact = 'https://github.com/serefcancakirr-spec/mun-app/issues'
+export const mail = 'muncantasi.destek@gmail.com'
+/** Konusu ve metni hazır e-posta */
+export const mailTo = (subject: string, body: string) => `mailto:${mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`
 export const privacy: { h: string; p: string[] }[] = [
   { h: 'Kısaca', p: ['MUN çantası senden hesap açmanı istemez, seni izlemez ve yazdıklarını bize göndermez. Reklam ve ölçüm aracı yoktur. Bir sunucumuz da yok, bu yüzden yazdıklarını göremeyiz.'] },
   { h: 'Cihazında ne saklanır?', p: ['Ülken, konun, konferans tarihin, notların, yazıların, ders ve alıştırma sonuçların, seçtiğin dil ve hatırlatma saatin yalnızca cihazında durur.', 'Danışmanların takım listesi ve başkanların oturum kayıtları da yalnızca girildikleri cihazda durur. Buraya bir öğrencinin ya da delegenin adı yazılabilir.', 'Android uygulamasının bulut yedeği kapalıdır. Yeni bir telefona doğrudan aktarım yaparsan Android bu kayıtları da taşıyabilir.'] },
@@ -9,5 +12,5 @@ export const privacy: { h: string; p: string[] }[] = [
   { h: 'Cihazından ne çıkabilir?', p: ['Telefon uygulaması açılırken konferans listesinin yenisini sitemizden indirir. Bu sırada senin hakkında bilgi göndermez, ama sitemizi barındıran GitHub her ziyaretteki gibi internet adresini görebilir.', 'Bir bağlantıya dokunursan tarayıcın o siteyi açar. Arama bağlantılarında ülken ve konun, çeviri bağlantılarında çevirmek istediğin metin o siteye gider. O sitelerin kendi gizlilik kuralları geçerlidir.', 'Konferans önerirsen yazdığın bilgiler, mesajı kendin gönderdiğinde seçtiğin kişiye ya da sayfaya gider. Proje sayfası herkese açıktır.', 'Yedeğini, ses kaydını ya da ilerleme kodunu paylaşırsan seçtiğin kişiye ya da uygulamaya gider. İlerleme kodunda adın, ülken, komiten ve sonuçların bulunur, notların bulunmaz.', 'Sesli okumayı cihazındaki okuma aracı yapar. Bazı cihazlarda bu araç metni kendi sunucusuna gönderebilir.', 'Uygulamayı internet sitesinden kullanıyorsan site GitHub Pages üzerinde durur. GitHub, güvenlik için IP adresi gibi bağlantı bilgilerini kaydedebilir.'] },
   { h: 'Verilerini silmek', p: ['Uygulamayı kaldırırsan cihazındaki bütün kayıtlar silinir. Sitede tarayıcının site verilerini temizlemen yeter. Bizde bir kopya olmadığı için ayrıca istekte bulunman gerekmez.'] },
   { h: 'Yaş', p: ['Uygulama 13 yaş ve üzeri öğrenciler, danışmanlar ve başkanlar için hazırlandı. Kimseden bilerek kişisel bilgi toplamaz.'] },
-  { h: 'Değişiklik ve iletişim', p: ['Bu metin değişirse yeni tarihle burada yayımlanır. Sorunu proje sayfasından yazabilirsin. Orası herkese açık olduğu için kişisel bilgi yazma. Mağazadan indirdiysen mağaza sayfasındaki geliştirici e-postasını da kullanabilirsin.'] },
+  { h: 'Değişiklik ve iletişim', p: ['Bu metin değişirse yeni tarihle burada yayımlanır. Sorunu bize e-postayla yazabilirsin. Yazarsan e-posta adresini ve mesajını görürüz, yalnızca sana cevap vermek ve sorunu düzeltmek için kullanırız. Silmemizi istersen sileriz. Proje sayfasına da yazabilirsin, ama orası herkese açık olduğu için kişisel bilgi yazma.'] },
 ]

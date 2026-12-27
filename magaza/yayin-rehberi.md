@@ -6,7 +6,7 @@ Google Play yardım sayfalarından 26 Aralık 2026’da kontrol edildi. Ekranlar
 
 1. play.google.com/console adresinde **kişisel** hesap aç. 18 yaşından büyük olmalısın. Bir kerelik kayıt ücreti 25 dolar.
 2. Google yasal adını, adresini, e-postanı ve telefonunu ister, kimliğini doğrular.
-3. **Mağazada herkese görünenler:** geliştirici adın, yasal adın, ülken ve geliştirici e-postan. Bazı ülkelerin kuralları telefon ya da açık adresin de görünmesini isteyebilir. Kişisel e-postan yerine bu iş için yeni bir e-posta açman iyi olur.
+3. **Mağazada herkese görünenler:** geliştirici adın, yasal adın, ülken ve geliştirici e-postan. Bazı ülkelerin kuralları telefon ya da açık adresin de görünmesini isteyebilir. Geliştirici e-postası olarak `muncantasi.destek@gmail.com` yaz.
 
 ## 2. Uygulamayı oluştur
 
