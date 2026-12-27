@@ -9,6 +9,7 @@ import { useStore } from '../lib/store'
 import type { Data, Intro } from '../lib/types'
 import { Bag, plateOf, Says } from '../art'
 import { Select, Text } from '../ui'
+import { Everyday } from './Everyday'
 import { blankConference, WhoFields, withConference } from './Home'
 import { LiveAsk } from './Planner'
 
@@ -59,5 +60,6 @@ export function Welcome() {
       <div className="row"><button className="main">{began ? 'Başla' : 'Planımı göster'}</button>{!(inv && data.conferences.length) && <button type="button" onClick={() => finish(date, end)}>{began ? 'Şimdilik geç' : 'Daha belli değil, planı göster'}</button>}</div></> })}</form>}
     <div className="row">{(at > 0 || live) && <button className="plain" onClick={() => { if (step === 1 && live) setLive(false); else setStep(steps[at - 1]) }}>Geri</button>}
       {!inv && <button className="plain" onClick={() => finish(planDate(data, conf), planEnd(data, conf), data.intro?.level ?? 'new')}>Soruları geç</button>}</div>
+    <Everyday stay />
   </section>
 }
