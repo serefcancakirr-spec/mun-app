@@ -5,7 +5,7 @@ const house: [string, string] = ['ABD Temsilciler Meclisi, House Explained', 'ht
 const crs: [string, string] = ['Kongre Araştırma Servisi, Temsilciler Meclisi’nde yasama', 'https://sgp.fas.org/crs/misc/95-563.pdf']
 const icj: [string, string] = ['ICJ, Divan nasıl çalışır?', 'https://www.icj-cij.org/how-the-court-works']
 const amun: [string, string] = ['AMUN 2025, Uluslararası Adalet Divanı', 'https://www.amun.org/handbooks/2025/2025-handbook/icj-2025']
-const memo: [string, string] = ['YMCA Minnesota, memorial yazma rehberi', 'https://web.archive.org/web/2024/https://www.ymcamn.org/sites/default/files/yig_MUN%202017%20Memorial%20Writing%20Guide.pdf']
+const memo: [string, string] = ['Wrocław Üniversitesi, memorial yazma rehberi', 'https://prawo.uni.wroc.pl/sites/default/files/students-resources/memorial%20writing.pdf']
 const pcc: [string, string] = ['MUNBU 2026 komiteleri', 'https://munbu.bilkent.edu.tr/?page_id=9046']
 const wto: [string, string] = ['WTO, kararlar kimin?', 'https://www.wto.org/english/thewto_e/whatis_e/tif_e/org1_e.htm']
 const osce: [string, string] = ['AGİT, karar alma', 'https://www.osce.org/node/660025']
