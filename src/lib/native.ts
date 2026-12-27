@@ -1,3 +1,4 @@
+import { canStep } from './back'
 import { SITE } from './site'
 
 /** Telefon uygulamasında tarayıcının yapamadığı işler. Sitede bu dosya tarayıcı karşılıklarını kullanır, eklentiler hiç indirilmez. */
@@ -80,13 +81,13 @@ export function saveCopy() {
   }, 400)
 }
 
-/** Geri tuşu: önceki sayfaya döner. Dönülecek sayfa yoksa Bugün'e gider, oradaysa uygulamadan çıkar. */
+/** Telefonun geri tuşu, üst çubuktaki Geri ile aynı geçmişi kullanır: önceki sayfaya döner. Dönülecek sayfa yoksa Bugün'e gider, oradaysa uygulamadan çıkar. */
 export async function listenBack() {
   if (!isNative()) return
   const { App } = await import('@capacitor/app')
-  await App.addListener('backButton', ({ canGoBack }) => {
+  await App.addListener('backButton', () => {
     if (['', '#', '#panel'].includes(location.hash)) App.exitApp()
-    else if (canGoBack) history.back()
+    else if (canStep()) history.back()
     else location.hash = '#panel'
   })
 }

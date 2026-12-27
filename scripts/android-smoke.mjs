@@ -74,7 +74,14 @@ await step('ekranı açık tutma', async () => {
   return { pass: seen.join() === 'false,true,false', more: seen.join() }
 })
 await step('sesli okuma cevap veriyor', async () => ({ pass: true, more: await run(`Capacitor.Plugins.Device.speak({ text: 'Honorable Chair', lang: 'en-GB' }).then(() => 'okudu', e => 'yok: ' + e.message)`) }))
-await step('geri tuşu', async () => { await run(`location.hash = '#kurallar'`); await wait(800); sh('adb shell input keyevent 4'); return until(`['#daha', '#panel'].includes(location.hash)`, 10) })
+await step('geri tuşu ve Geri düğmesi aynı yere döner', async () => {
+  const seen = []
+  for (const press of [() => sh('adb shell input keyevent 4'), () => run(`document.querySelector('.goback').click()`)]) {
+    await run(`location.hash = '#ogren'`); await wait(800); await run(`location.hash = '#kurallar'`); await wait(800); await press(); await wait(1500)
+    seen.push(await run('location.hash'))
+  }
+  return { pass: seen.join() === '#ogren,#ogren', more: seen.join() }
+})
 await step('mikrofon', async () => { sh(`adb shell pm grant ${P} android.permission.RECORD_AUDIO`); return run(`navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { const r = new MediaRecorder(s); return new Promise(k => { let n = 0; r.ondataavailable = e => n += e.data.size; r.onstop = () => { s.getTracks().forEach(t => t.stop()); k(n > 0) }; r.start(); setTimeout(() => r.stop(), 1500) }) })`) })
 await step('dosya paylaşma ekranı', async () => { await run(`document.querySelector('main').innerText; location.hash = '#daha'`); await wait(800); await run(`(() => { const d = [...document.querySelectorAll('details')].find(x => x.innerText.includes('Yedekle')); d.open = true; [...d.querySelectorAll('button')].find(b => b.innerText.includes('paylaş')).click() })()`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /[Cc]hooser|[Rr]esolver|intentresolver/.test(top), more: top } })
 await step('yazdırma ekranı', async () => { await run(`Capacitor.Plugins.Device.print({ name: 'MUN' }).then(() => true)`); await wait(4000); const top = sh('adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -3 || true'); sh('adb shell input keyevent 4'); await wait(1500); return { pass: /print/i.test(top), more: top } })

@@ -21,4 +21,6 @@ export function parentOf(hash: string, tab: string): string {
   const [page, ...rest] = hash.slice(1).split('/')
   return rest.length && page !== 'katil' ? '#' + page : page === tab || page === 'katil' ? '#panel' : '#' + tab
 }
+/** Uygulama içinde dönülecek bir sayfa var mı? */
+export const canStep = () => at > 0
 export function goBack(tab: string) { if (at > 0) history.back(); else { up = true; location.replace(parentOf(location.hash, tab)) } }
