@@ -6,6 +6,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 |---|---|---|
 | Karşılama | Yeni başlayan | Üç kısa soru: deneyim, konferans tarihi, ülke ve konu |
 | Bugün | Delege | Konferansa kalan güne bölünmüş plan, bugünün adımları, takılınan yere göre yönlendirme, ülke ve konu. Tarih yoksa beş adımlı öğrenme yolu |
+| Karakterim | Delege | Kriz, senato, meclis ve mahkemede ülke yerine karakter: 12 görev, yetkiler, karakter kartı ve göreve uygun örnek emir |
 | Nasıl kullanılır | Herkes | Üç adımda başlangıç, on iki iş için sıralı sayfalar. Aramada bir iş yazılınca (“resolution”) aynı adımlar en üstte çıkar |
 | Günün görevi | Delege | Her gün üç soru ve bir cümle, 21 rozet |
 | Öğren | Yeni başlayan | Dört aşamada yedi temel ders, ayrıca Harvard ve THIMUN için üçer usul dersi. Her derste adımlar, hazır kalıplar ve sık sorulanlar |

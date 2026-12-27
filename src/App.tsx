@@ -27,6 +27,7 @@ import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
 import { HowTo } from './pages/HowTo'
+import { Character } from './pages/Character'
 import { Feedback } from './pages/Feedback'
 import { Suggest } from './pages/Suggest'
 import { Upcoming } from './pages/Upcoming'
@@ -36,13 +37,14 @@ import { ChairPage } from './pages/Chair'
 import { TeamPage } from './pages/Team'
 
 const pages = [
-  { id: 'panel', tab: 'panel', name: 'Bugün', about: 'Planın, bugünün adımları, ülken ve konun', el: Home, conf: false },
+  { id: 'panel', tab: 'panel', name: 'Bugün', about: 'Planın, bugünün adımları, ülken ya da karakterin', el: Home, conf: false },
   { id: 'gorev', tab: 'panel', name: 'Günün görevi', about: 'Her gün üç kısa soru, bir cümle ve rozetler', el: Daily, conf: false },
   { id: 'munlar', tab: 'panel', name: 'Yaklaşan MUN’lar', about: 'Konferans tarihleri ve sayfaları', el: Upcoming, conf: false },
   { id: 'ogren', tab: 'ogren', name: 'Öğren', about: 'Sıfırdan başlayan kısa dersler', el: Learn, conf: false },
   { id: 'komiteler', tab: 'hazirlan', name: 'Komiteler', about: 'Kimi temsil edersin, ne yazarsın, nasıl karar alınır?', el: Committees, conf: false },
+  { id: 'karakter', tab: 'hazirlan', name: 'Karakterim', about: 'Kriz, senato ya da mahkemedeysen: ne istersin, neye gücün yeter?', el: Character, conf: false },
   { id: 'konular', tab: 'hazirlan', name: 'Konu rehberi', about: 'Konunu, tarafları ve çözüm fikirlerini anla', el: Topics, conf: false },
-  { id: 'arastir', tab: 'hazirlan', name: 'Araştır', about: 'Ülkene göre hazır aramalar ve notların', el: Research, conf: true },
+  { id: 'arastir', tab: 'hazirlan', name: 'Araştır', about: 'Ülkene ya da karakterine göre hazır aramalar ve notların', el: Research, conf: true },
   { id: 'rehber', tab: 'hazirlan', name: 'Yazma ve usul', about: 'Study guide, position paper, karar ve konuşma için örnekli rehberler', el: Handbook, conf: false },
   { id: 'yaz', tab: 'hazirlan', name: 'Yaz', about: 'Position paper’ını, konuşmanı ve kararını yaz', el: Write, conf: true },
   { id: 'anla', tab: 'hazirlan', name: 'Metni anla', about: 'BM metnini yapıştır, kalıpların Türkçesini gör', el: Reader, conf: false },
@@ -66,7 +68,7 @@ const tabs = [
   { id: 'daha', name: 'Daha fazla' },
 ]
 const hubs = [
-  { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni araştır, yazını yaz." links={linksOf('hazirlan')} art={<Says><p>Konunu bilmiyorsan <b>Konu rehberi</b> ile başla. Türkçe, kısa ve kaynağı hazır.</p></Says>} /> },
+  { id: 'hazirlan', tab: 'hazirlan', name: 'Hazırlan', conf: false, el: () => <Hub title="Hazırlan" lead="Konunu anla, ülkeni ya da karakterini araştır, yazını yaz." links={linksOf('hazirlan')} art={<Says><p>Konunu bilmiyorsan <b>Konu rehberi</b> ile başla. Türkçe, kısa ve kaynağı hazır.</p></Says>} /> },
   { id: 'oturum', tab: 'oturum', name: 'Oturum', conf: false, el: () => <Hub title="Oturum" lead="Salonda ne diyeceğini bul, önceden dene." links={linksOf('oturum')} art={<Hall />} /> },
   { id: 'daha', tab: 'daha', name: 'Daha fazla', conf: false, el: () => <Hub title="Daha fazla" lead="Başkanlar, danışmanlar ve ayarlar için." art={<div className="pals"><Bag look={4} /><Bag /><Bag look={-4} /></div>} links={[...linksOf('daha'), { id: 'nasil', name: 'Nasıl kullanılır?', about: 'Site nasıl çalışır, ne yapmak için nereye girilir?' }, { id: 'gorev', name: 'Günün görevi ve rozetler', about: 'Her gün üç kısa soru, bir cümle' }, { id: 'baslangic', name: 'Başlangıç soruları', about: 'Konferans tarihini, ülkeni ve planını yeniden ayarla' }, { id: 'geribildir', name: 'Geri bildirim', about: 'Bozuk, eksik ya da yanlış bir şeyi bildir' }, { id: 'gizlilik', name: 'Gizlilik', about: 'Hangi bilgi nerede durur?' }]}>{isNative() && <Remind />}<Backup /></Hub> },
   { id: 'gizlilik', tab: 'daha', name: 'Gizlilik', conf: false, el: Privacy },
@@ -117,7 +119,7 @@ export function App() {
       {!saved && <p className="warn">Bu cihaz kayda izin vermiyor. Sayfayı kapatırsan yazdıkların kaybolur.</p>}
       {['panel', 'baslangic', 'katil'].includes(page.id) && <InApp />}
       {page.conf && !conf
-        ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ve konuna göre hazırlanır. Bir ülke ve konu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
+        ? <><h1>{page.name}</h1><p className="lead">Bu bölüm ülkene ya da karakterine göre hazırlanır. Birini ve konunu seçmen yeter. Yalnızca öğrenmek istiyorsan merak ettiğin ülkeyle dene.</p><NewConference /></>
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
     {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><Icon n={t.id} />{t.name}</a>)}</nav>}

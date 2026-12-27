@@ -36,6 +36,7 @@ export const tasks: Task[] = [
     ['#komiteler', 'Komiteni bul', 'Kimi temsil edersin, ne yazarsın, nasıl oylanır?'],
     ['#ogren/komite', 'Komitelerin yetkisini öğren', 'Neye karar verebilir, neye veremez?']] },
   { id: 'kriz', title: 'Kriz komitesindeyim', steps: [
+    ['#karakter', 'Karakterini seç ve kartını doldur', 'Görevin, isteğin, yetkilerin ve gizli planın.'],
     ['#ogren/kriz', 'Kriz komitesi nasıl işler, oku', 'Haberler, gizli notlar ve kararlar.'],
     ['#ogren/directive', 'Directive yazmayı öğren', 'Backroom’un soru sormadan uygulayacağı emir.'],
     ['#oyun/kriz', 'Kriz oyununda dene', 'Haberler gelirken hızlı karar ver.']] },

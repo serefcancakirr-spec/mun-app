@@ -54,7 +54,7 @@ const useNotes = () => { const { data, conf } = useStore(), id = conf?.id ?? '';
 function Notes() {
   const { update, remove } = useStore(), { id, notes } = useNotes(), en = getLang() === 'en'
   const [country, setCountry] = useState(''), [stance, setStance] = useState<Stance>(''), [text, setText] = useState('')
-  const name = (c: string) => (en ? findCountry(c).en : c), recent = [...new Set([...notes].reverse().map(n => n.country).filter(Boolean))].slice(0, 6)
+  const who = !!specialOf(useStore().conf?.committee), name = (c: string) => (en ? findCountry(c).en : c), recent = [...new Set([...notes].reverse().map(n => n.country).filter(Boolean))].slice(0, 6)
   const can = !!text.trim() || (!!country.trim() && !!stance)
   const save = () => {
     const n: RoomNote = { id: uid(), conf: id, at: new Date().toISOString(), country: country.trim() && findCountry(country).tr, stance: country.trim() ? stance : '', text: text.trim() }
@@ -63,7 +63,7 @@ function Notes() {
   const s = [...stances(notes)], time = (x: string) => new Date(x).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
   const all = [...notes].map(n => [time(n.at), n.country, n.stance && stanceNames.find(x => x[0] === n.stance)![1], n.text].filter(Boolean).join(' | ')).join('\n')
   return <><h2>Hızlı not</h2><form onSubmit={e => { e.preventDefault(); if (can) save() }}>
-    <Field label="Ülke (boş kalabilir)">{i => <><input id={i} list="room-countries" autoComplete="off" value={country} onChange={e => setCountry(e.target.value)} /><datalist id="room-countries">{countries.map(x => <option key={x.code} value={en ? x.en : x.tr} />)}</datalist></>}</Field>
+    <Field label={who ? 'Kişi (boş kalabilir)' : 'Ülke (boş kalabilir)'}>{i => <><input id={i} list="room-countries" autoComplete="off" value={country} onChange={e => setCountry(e.target.value)} /><datalist id="room-countries">{!who && countries.map(x => <option key={x.code} value={en ? x.en : x.tr} />)}</datalist></>}</Field>
     {recent.length > 0 && <div className="tabs recent">{recent.map(c => <button type="button" key={c} aria-pressed={name(c) === country} onClick={() => setCountry(name(c) === country ? '' : name(c))}>{name(c)}</button>)}</div>}
     {country.trim() && <div className="tabs">{stanceNames.map(([v, l]) => <button type="button" key={v} aria-pressed={v === stance} onClick={() => setStance(v)}>{l}</button>)}</div>}
     <Field label="Not">{i => <textarea id={i} rows={2} value={text} onChange={e => setText(e.target.value)} />}</Field>

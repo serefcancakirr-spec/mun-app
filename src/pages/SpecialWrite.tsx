@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { jobOf } from '../data/characters'
 import { specialOf } from '../data/special'
+import { t } from '../i18n'
 import { uid } from '../lib/logic'
 import { billGaps, billText, briefGaps, briefText, isOrder, newBill, newBrief, newOrder, orderGaps, orderKinds, orderText } from '../lib/special'
 import { useStore } from '../lib/store'
@@ -15,10 +17,13 @@ export function Orders({ c }: { c: Conference }) {
   const add = () => { const n = newOrder(uid()); setConf({ orders: [...list, n] }); setId(n.id) }
   const set = (p: Partial<Order>) => setConf({ orders: list.map(x => (x.id === id ? { ...x, ...p } : x)) })
   const name = (x: Order, i: number) => x.title.trim() || `${i + 1}. metin`
-  if (!o) return <div className="panel"><h2>İlk emrini yaz</h2><p>Altı kısa soruyu İngilizce cevapla. Cümle kendiliğinden kurulur, eksik kalanı sana söyleriz.</p><button className="main" onClick={add}>Yeni metin başlat</button></div>
+  const job = jobOf(c.role), me = [c.country, c.role?.title !== c.country && c.role?.title].filter(Boolean).join(', ')
+  const sample = () => { const n = { ...newOrder(uid()), ...job!.order }; setConf({ orders: [...list, n] }); setId(n.id) }
+  const powers = <p><b>Yetkilerin:</b> {c.role?.powers?.trim() || (job ? job.can.map(x => t(x)).join('; ') : 'Henüz yazmadın')}. <a href="#karakter">Karakter kartını aç</a></p>
+  if (!o) return <div className="panel"><h2>İlk emrini yaz</h2>{powers}<p>Altı kısa soruyu İngilizce cevapla. Cümle kendiliğinden kurulur, eksik kalanı sana söyleriz.</p><div className="row"><button className="main" onClick={add}>Yeni metin başlat</button>{job && <button onClick={sample}>Görevime uygun örnekle başla</button>}</div></div>
   return <>{list.length > 1 && <div className="tabs">{list.map((x, i) => <button key={x.id} aria-pressed={x.id === id} onClick={() => setId(x.id)}>{name(x, i)}</button>)}</div>}
     <div className="cols"><section>
-      <Select label="Ne yazıyorsun?" value={o.kind} onChange={v => set({ kind: v as Order['kind'] })} options={orderKinds.map(([k, n]) => [k, n])} /><p>{orderKinds.find(k => k[0] === o.kind)![2]}</p>
+      <Select label="Ne yazıyorsun?" value={o.kind} onChange={v => set({ kind: v as Order['kind'] })} options={orderKinds.map(([k, n]) => [k, n])} /><p>{orderKinds.find(k => k[0] === o.kind)![2]}</p>{powers}
       <Text label="Başlık (İngilizce)" hint="Örnek: Open Harbor" value={o.title} onChange={title => set({ title })} />
       {(o.kind === 'ortak' || o.kind === 'komite') && <Text label="Diğer imzalar" hint="Virgülle ayır." value={o.from} onChange={from => set({ from })} />}
       {order ? <><Text label="Kim yapacak?" hint="Örnek: the Coast Guard" value={o.who} onChange={who => set({ who })} />
@@ -30,8 +35,8 @@ export function Orders({ c }: { c: Conference }) {
         : <>{o.kind === 'mesaj' && <Text label="Kime gidiyor?" hint="Örnek: the Government of France" value={o.who} onChange={who => set({ who })} />}
           <Area label="Ne oldu, ne yapıyorsunuz?" hint="İki üç kısa cümle yaz." rows={4} value={o.what} onChange={what => set({ what })} />
           <Area label="Karşındakinden ne istiyorsun?" hint="Örnek: We ask all citizens to stay at home tonight." rows={2} value={o.goal} onChange={goal => set({ goal })} /></>}
-      <div className="row"><button onClick={add}>Yeni metin başlat</button><button onClick={() => { remove('Metin silindi.', d => ({ ...d, conferences: d.conferences.map(x => (x.id === c.id ? { ...x, orders: x.orders?.filter(y => y.id !== o.id) } : x)) })); setId(list.find(x => x.id !== o.id)?.id ?? '') }}>Bu metni sil</button></div></section>
-      <section><h2>Metnin</h2><div className="paper plain-paper" lang="en">{orderText(o, c.country)}</div><div className="row"><Copy main text={orderText(o, c.country)}>Metni kopyala</Copy></div>
+      <div className="row"><button onClick={add}>Yeni metin başlat</button>{job && <button onClick={sample}>Görevime uygun örnek ekle</button>}<button onClick={() => { remove('Metin silindi.', d => ({ ...d, conferences: d.conferences.map(x => (x.id === c.id ? { ...x, orders: x.orders?.filter(y => y.id !== o.id) } : x)) })); setId(list.find(x => x.id !== o.id)?.id ?? '') }}>Bu metni sil</button></div></section>
+      <section><h2>Metnin</h2><div className="paper plain-paper" lang="en">{orderText(o, me)}</div><div className="row"><Copy main text={orderText(o, me)}>Metni kopyala</Copy></div>
         <Gaps list={orderGaps(o)} ok="✓ Soruların hepsi cevaplı. Yetkine uyduğundan emin ol ve gönder." />
         <p><small>Konferansın bir form verdiyse bu cümleleri o forma taşı.</small></p></section></div></>
 }

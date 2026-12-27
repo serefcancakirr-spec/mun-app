@@ -44,6 +44,7 @@ import { catchUp } from '../data/catchup'
 import munData from '../data/conferences.json'
 import { phone } from '../pages/Feedback'
 import { SITE } from './site'
+import { cardFilled, jobs, powerCards } from '../data/characters'
 import { tasks } from '../data/howto'
 import { parentOf } from './back'
 import { inviteHash, inviteIn, readInvite } from './invite'
@@ -469,6 +470,19 @@ describe('site içi arama', () => {
     const cases: [string, string | undefined][] = [['resolution', 'karar'], ['resolution nasıl yazılır', 'karar'], ['Draft resolution yazma', 'karar'], ['resulotion', 'karar'], ['karar yazmak', 'karar'], ['position paper örneği', 'paper'], ['speech', 'konusma'], ['konuşma', 'konusma'], ['qtba', 'guide'], ['motion', 'kural'], ['kaynak', 'arastirma'], ['directive yazma', 'kriz'], ['yazma', undefined], ['veto', undefined], ['tuvalet', undefined], ['ka', undefined], ['senato', undefined], ['karar oylama', undefined], ['PCC', undefined]]
     for (const [q, id] of cases) expect([q, taskFor(q)?.id]).toEqual([q, id])
     expect(Object.keys(taskWords).sort()).toEqual(tasks.map(x => x.id).sort())
+  })
+  it('her kriz görevinin yetkisi, emri ve kartı tamdır', () => {
+    expect(new Set(jobs.map(j => j.id)).size).toBe(jobs.length)
+    for (const j of jobs) {
+      const o = { ...newOrder('x'), ...j.order }, cards = powerCards(j)
+      expect(orderGaps(o)).toEqual([]); expect(orderText(o, 'Smith')).toContain(`I order ${j.order.who} to `)
+      expect(cards.map(x => x.own)).toEqual([true, false, true, false]); expect(new Set(cards.map(x => x.text)).size).toBe(4)
+    }
+    expect(cardFilled({ job: 'savunma', title: 'x', want: ' ', side: 'a' })).toBe(1)
+    const c = { ...conf, committee: 'CRISIS', role: { side: 'a', want: 'b', powers: 'c' } }
+    expect(learningPath(emptyData, c).find(x => x.id === 'ulke')!.items[0]).toMatchObject({ key: 'karakter', done: true })
+    const all = { ...emptyData, conferences: [c] }
+    expect(parseData(JSON.stringify(all))).toEqual(all); expect(parseData(JSON.stringify({ ...all, conferences: [{ ...c, role: { side: 3 } }] }))).toBeNull()
   })
   it('usule ve komiteye göre değişir', () => {
     const t = buildDocs({ rules: 'thimun', track: 'thimun' }), k = buildDocs({ rules: 'hmun', track: 'hmun', special: 'mahkeme' })

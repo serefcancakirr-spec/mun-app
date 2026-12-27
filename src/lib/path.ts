@@ -1,5 +1,6 @@
 import { topicHref } from '../data/depth'
 import { questionsFor } from '../data/roles'
+import { cardFilled } from '../data/characters'
 import { specialDrills, specialOf, type Special } from '../data/special'
 import { lessons, lessonsFor, trackOf } from '../data/lessons'
 import { drillsFor } from '../data/drills'
@@ -22,7 +23,7 @@ export function learningPath(d: Data, c?: Conference): Step[] {
       lesson('komite', 'Komitenin yetkisini bilirsen önerilerin gerçekçi olur.')] },
     { id: 'konu', title: 'Konunu anla', learn: 'Sorunu, temel kelimeleri ve ülkelerin neyi tartıştığını öğrenirsin.', why: 'Konuyu bilmeden aranan kaynak zor bulunur, zor anlaşılır.', items: [
       { key: 'konu', title: c?.topic ? `“${c.topic}” rehberini oku` : 'Bir konu rehberi oku', why: 'Türkçe özetle başlarsan İngilizce kaynakları çok daha rahat okursun.', href: topicHref(c?.topic), done: c?.topic ? !!d.read?.includes(c.topic) : !!d.read?.length }] },
-    { id: 'ulke', title: 'Ülkeni araştır', learn: 'Doğru kaynağı bulmayı ve ülkenin ne düşündüğünü çıkarmayı öğrenirsin.', why: 'Konuşman da yazın da ülkenin gerçek tutumuna dayanır.', items: [
+    { id: 'ulke', title: c ? 'Ülkeni araştır' : 'Ülken ya da karakterin', learn: 'Doğru kaynağı bulmayı ve kimi temsil ediyorsan onun ne düşündüğünü çıkarmayı öğrenirsin.', why: 'Konuşman da yazın da ülkenin gerçek tutumuna dayanır.', items: [
       lesson('arastirma', 'Nasıl arayacağını bilirsen saatlerce boşuna aramazsın.'),
       { key: 'not', title: covered ? `Araştırma sorularına devam et (${covered}/${questions.length})` : 'İlk araştırma notunu al', why: 'Aramalar ülken ve konunla hazır gelir. Her soru için tek not yeter.', href: '#arastir', done: covered >= questions.length }] },
     { id: 'yaz', title: 'Yaz', learn: 'Position paper, konuşma ve karar metni yazmayı öğrenirsin.', why: 'Yazınca fikirlerin netleşir, kürsüde ne diyeceğini bilirsin.', items: [
@@ -55,6 +56,7 @@ function rolePath(d: Data, c: Conference, sp: Special, lesson: (id: string, why:
     { id: 'konu', title: 'Olayı anla', learn: 'Ne olduğunu ve komitenin nerede başladığını öğrenirsin.', why: 'Başlangıç noktasını bilmeyen delege yanlış bilgiyle konuşur.', items: [
       { key: 'konu', title: 'Konunun özetini çıkar', why: 'Hazır aramalarla iki cümlelik bir not al. Bütün planın buna dayanacak.', href: '#arastir', done: c.notes.some(x => x.q === 0) }] },
     { id: 'ulke', title: 'Karakterin', learn: 'Kim olduğunu, ne istediğini ve neye gücün yettiğini bulursun.', why: 'Karakterini tanırsan ne diyeceğin kendiliğinden gelir.', items: [
+      { key: 'karakter', title: 'Karakter kartını doldur', why: 'Ne istediğini, neye gücün yettiğini ve kime güveneceğini tek yerde topla.', href: '#karakter', done: cardFilled(c.role) >= 3 },
       { key: 'not', title: covered ? `Araştırma sorularına devam et (${covered}/${count})` : 'İlk araştırma notunu al', why: 'Aramalar karakterinle ve konunla hazır gelir. Her soru için tek not yeter.', href: '#arastir', done: covered >= count }] },
     { id: 'yaz', title: 'Yaz', learn: 'Komitenin kullandığı metni ve ilk konuşmanı yazarsın.', why: 'Hazır bir metinle giren delege ilk hamleyi yapar.', items: [
       ...(n.write ? [lesson(n.write, 'Bu komitede en çok yazacağın metin bu.')] : []), { key: 'belge', title: n.doc, why: n.docWhy, href: '#yaz', done: wrote },

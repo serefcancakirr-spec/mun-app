@@ -10,7 +10,7 @@ export const specialOf = (id?: string): Special | undefined => committees.find(c
 export const speak = (line: string, name: string, role: boolean) => (role ? line.replace(' in the First Committee', '').replace('I represent Kenya', 'I am Kenya').replace('The delegate of Kenya', 'Kenya') : line).replace('{me}', name).replace('Kenya', name)
 /** Komite salonu çiziminde yan sıralarda oturanlar */
 export const benches: Record<Special, string[]> = { kriz: ['TREASURY', 'HEALTH', 'NAVY', 'ENERGY', 'PRESS', 'TRADE'], senato: ['TEXAS', 'OHIO', 'MAINE', 'UTAH', 'IOWA', 'NEVADA'], roma: ['CATO', 'CRASSUS', 'POMPEIUS', 'VARRO', 'PISO', 'LEPIDUS'], temsil: ['DISTRICT 3', 'DISTRICT 7', 'DISTRICT 12', 'DISTRICT 18', 'DISTRICT 21', 'DISTRICT 30'], mahkeme: ['JUDGE', 'JUDGE', 'JUDGE', 'COUNSEL', 'COUNSEL', 'REGISTRAR'] }
-export const roleHints: Record<Special, string> = { kriz: 'Örnek: Minister of Defence', senato: 'Örnek: Senator Murkowski', roma: 'Örnek: Cicero', temsil: 'Örnek: Representative Smith', mahkeme: 'Örnek: Judge Smith ya da Counsel for Hungary' }
+export const roleHints: Record<Special, string> = { kriz: 'Örnek: Robert McNamara. Adını bilmiyorsan görevi yeter.', senato: 'Örnek: Senator Murkowski', roma: 'Örnek: Cicero', temsil: 'Örnek: Representative Smith', mahkeme: 'Örnek: Judge Smith ya da Counsel for Hungary' }
 
 const duy: Need = { id: 'duymuyorum', t: 'Duyamıyorum', lines: [['Point of personal privilege. Could the speaker please speak up?', 'Konuşmacının sesi gelmiyorsa.']], tip: 'Konuşmayı duyamıyorsan konuşmacıyı bölebilirsin.' }
 const cik = needs.find(n => n.id === 'cik')!

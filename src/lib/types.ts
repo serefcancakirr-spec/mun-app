@@ -19,7 +19,10 @@ export interface Conference {
   bill?: Bill
   /** Mahkeme komitesinde yazılan metin */
   brief?: Brief
+  /** Ülke yerine karakter canlandıranın kartı */
+  role?: Role
 }
+export interface Role { /** characters.ts içindeki görev */ job?: string; /** İngilizce unvan */ title?: string; side?: string; want?: string; powers?: string; plan?: string; friends?: string; rivals?: string }
 export interface Order { id: string; kind: 'kisisel' | 'ortak' | 'komite' | 'not' | 'mesaj' | 'basin'; title: string; /** Diğer imzalar */ from: string; /** Uygulayan ya da mesajın gittiği yer */ who: string; what: string; how: string; when: string; goal: string; backup: string }
 export interface Bill { title: string; purpose: string; sponsors: string; findings: string[]; sections: { id: string; head: string; text: string }[]; money: string; start: string }
 /** Memorial ya da yargıç görüşü */
