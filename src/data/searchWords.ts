@@ -7,6 +7,8 @@ export const searchWords: Record<string, string> = {
   'rehber/paper': 'pozisyon peyper position paper örneği tutum belgesi politika belgesi sample example',
   'rehber/kendin': 'yapay zeka chatgpt ai intihal kopya plagiarism own words',
   'rehber/karar': 'draft resolution karar taslağı madde clause preambulatory operative sponsor signatory',
+  'kurallar/k-yield': 'yield süre bırakmak söz devretmek kalan sürem',
+  'kurallar/k-point': 'point pointler itiraz soru duymuyorum',
   'rehber/usul': 'rules of procedure rop kural kitabı prosedür usul harvard thimun farkı',
   'rehber/motion': 'motion nasıl verilir öneri moderated unmoderated caucus',
   'rehber/gsl': 'gsl general speakers list konuşmacı listesi genel yield',

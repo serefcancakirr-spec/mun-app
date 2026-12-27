@@ -50,7 +50,7 @@ interface OnDevice { translate(s: string): Promise<string> }
 interface Api { availability(o: object): Promise<string>; create(o: object): Promise<OnDevice> }
 const api = () => (globalThis as { Translator?: Api }).Translator
 
-function Listen({ text }: { text: string }) {
+export function Listen({ text }: { text: string }) {
   const { say } = useStore()
   return canSpeak() ? <button type="button" aria-label={`Dinle: ${text}`} onClick={() => { speak(text, 'en-GB').catch(() => say('Telefonunda İngilizce sesli okuma bulunamadı.')) }}>Dinle</button> : null
 }

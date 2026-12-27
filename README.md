@@ -6,6 +6,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 |---|---|---|
 | Karşılama | Yeni başlayan | Üç kısa soru: deneyim, konferans tarihi, ülke ve konu |
 | Bugün | Delege | Konferansa kalan güne bölünmüş plan, bugünün adımları, takılınan yere göre yönlendirme, ülke ve konu. Tarih yoksa beş adımlı öğrenme yolu |
+| Point ve yield cümleleri | Delege | Usule göre hazır cümleler, başkanın cevabı, sık yanlış ve “Hangisini demeliyim?” (`src/data/points.ts`) |
 | Caucus sohbeti | Delege | 22 kurmaca sohbet: tanışma, pazarlık, zor anlar, kriz ve özel komiteler. Birden çok iyi cevap vardır, karşı taraf seçime göre yanıt verir |
 | Karakterim | Delege | Kriz, senato, meclis ve mahkemede ülke yerine karakter: 12 görev, yetkiler, karakter kartı ve göreve uygun örnek emir |
 | Nasıl kullanılır | Herkes | Üç adımda başlangıç, on iki iş için sıralı sayfalar. Aramada bir iş yazılınca (“resolution”) aynı adımlar en üstte çıkar |

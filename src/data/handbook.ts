@@ -369,7 +369,7 @@ export const handbooks: Handbook[] = [
       { h: 'Kısa bir ikinci konuşma örneği', track: 'hmun', blocks: [dl([['Duyduğuna değin', 'Honorable Chair, the delegate of Norway asked who will pay for recycling.'], ['Cevabını ver', 'Kenya’s answer is a small fee on producers, because those who profit from plastic should help to clean it up.'], ['Çağır ve bırak', 'Delegates who agree are welcome to join our working paper. Kenya yields its time to questions.']], 'dd')] },
       { h: 'THIMUN’da GSL var mı?', track: 'thimun', blocks: [p('Hayır. THIMUN’da konuşmacı listesi yerine open debate vardır. Önce main submitter konuşur, sonra başkan plakasını kaldıranlardan söz verir.'), dl([['Söz istemek', 'The delegate of Kenya requests the floor.'], ['Tarafını söylemek', 'The delegate of Kenya wishes to speak in favour of this resolution because…'], ['Soru almak', 'The delegate is open to any and all points of information.'], ['Sözü bırakmak', 'The delegate yields the floor to the Chair.']], 'dd'), p('Konuşmadan sonra soru alman beklenir. Sözü başka bir delegasyona verebilirsin, ama bu arka arkaya yalnızca bir kez olur ve başkan izin vermelidir.')] },
     ],
-    next: [['#rehber/acilis', 'Açılış konuşması örnekleri'], ['#rehber/motion', 'Motion ayrıntıları'], ['#alistirma/konus', 'Sesli konuşma alıştırması']], sources: [hm, tg, tr],
+    next: [['#kurallar/k-yield', 'Point ve yield cümleleri'], ['#rehber/acilis', 'Açılış konuşması örnekleri'], ['#rehber/motion', 'Motion ayrıntıları'], ['#alistirma/konus', 'Sesli konuşma alıştırması']], sources: [hm, tg, tr],
   },
   {
     id: 'baskanlik', title: 'Başkanlık yapmak', about: 'Hazırlık, görev dağılımı, zor anlar ve durum alıştırması', lead: 'İyi başkan en çok konuşan değil, herkesi konuşturandır.',

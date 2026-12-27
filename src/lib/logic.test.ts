@@ -45,6 +45,7 @@ import munData from '../data/conferences.json'
 import { phone } from '../pages/Feedback'
 import { SITE } from './site'
 import { cardFilled, jobs, powerCards } from '../data/characters'
+import { cardsFor, which } from '../data/points'
 import { chats, talkGroups } from '../data/chats'
 import { tasks } from '../data/howto'
 import { parentOf } from './back'
@@ -484,6 +485,15 @@ describe('site içi arama', () => {
     expect(learningPath(emptyData, c).find(x => x.id === 'ulke')!.items[0]).toMatchObject({ key: 'karakter', done: true })
     const all = { ...emptyData, conferences: [c] }
     expect(parseData(JSON.stringify(all))).toEqual(all); expect(parseData(JSON.stringify({ ...all, conferences: [{ ...c, role: { side: 3 } }] }))).toBeNull()
+  })
+  it('point ve yield cümleleri her usulde vardır', () => {
+    for (const r of ['hmun', 'una', 'thimun'] as const) {
+      const all = [...cardsFor(r, 'point'), ...cardsFor(r, 'yield')], names = new Set(all.map(c => c.name))
+      expect([r, cardsFor(r, 'point').length >= 5, cardsFor(r, 'yield').length >= 3]).toEqual([r, true, true]); expect(names.size).toBe(all.length)
+      for (const c of all) { expect(c.say.length, c.name).toBeGreaterThan(0); expect(c.chair.length, c.name).toBeGreaterThan(0); expect(new Set(c.say.map(x => x[0])).size).toBe(c.say.length) }
+      // Cevap ya bir kartın adıdır ya da “kullanma” der.
+      for (const w of which.filter(x => x[0].includes(r))) expect(names.has(w[2]) || /kullanma|yapma/.test(w[2]), w[1]).toBe(true)
+    }
   })
   it('her sohbetin bir çıkışı ve yeterli konuşanı vardır', () => {
     expect(chats.length).toBeGreaterThan(20); expect(new Set(chats.map(c => c.id)).size).toBe(chats.length); expect(Object.keys(talkGroups)).toHaveLength(4)

@@ -3,6 +3,7 @@ import { buttons, tasks, type Task } from '../data/howto'
 import { isNative } from '../lib/native'
 import { hashPart } from '../lib/logic'
 import { Bag, Says } from '../art'
+import { openTour } from './Tour'
 
 /** Bir işin sıralı sayfaları. Aramada da en üstte bu çıkar. */
 export const Steps = ({ task }: { task: Task }) => <ol className="howto-steps">{task.steps.map(([href, name, what]) => <li key={href}><a href={href}><b>{name}</b><span>{what}</span></a></li>)}</ol>
@@ -12,6 +13,7 @@ export function HowTo() {
   useEffect(() => { if (id) document.getElementById('is-' + id)?.scrollIntoView() }, [id])
   return <><h1>Nasıl kullanılır?</h1><p className="lead">Üç adımda başla, sonra ne yapmak istiyorsan ona dokun.</p>
     <Says><p>Her şeyi okuman gerekmiyor. <b>Bugün</b> sayfası sırayı senin için tutar.</p></Says>
+    <p><button onClick={openTour}>Kısa tanıtımı aç</button></p>
     <section className="home"><h2>Üç adımda başla</h2><ol className="howto-steps">
       <li><a href="#baslangic"><b>Konferans tarihini, ülkeni ve konunu gir</b><span>Danışmanın bağlantı gönderdiyse onu aç, tarih hazır gelir.</span></a></li>
       <li><a href="#panel"><b>Her gün Bugün sayfasını aç</b><span>O günün birkaç adımını yap ve işaretle. Yetişmeyen ertesi güne geçer.</span></a></li>

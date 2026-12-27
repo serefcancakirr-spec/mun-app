@@ -15,6 +15,7 @@ import { pairs } from '../data/pairs'
 import { sets } from '../data/practice'
 import { needsFor } from '../data/room'
 import { book, chairTalk, ruleDetails } from '../data/ruleDetails'
+import { sayCards } from '../data/points'
 import { rulesets, type RulesetId } from '../data/rules'
 import { emptyWords, searchWords, taskExtra, taskWords } from '../data/searchWords'
 import { specialNeeds, type Special } from '../data/special'
@@ -77,6 +78,7 @@ export function buildDocs({ rules, track, special }: Scope): Doc[] {
       ])),
     ] }),
     ...daySteps.filter(s => !s.track || s.track === track).map(s => ({ kind: 'rehber' as const, title: s.t, text: s.what, href: '#rehber/ilkgun', body: many(...s.you) })),
+    ...sayCards.filter(c => c.only.includes(rules)).map(c => ({ kind: 'cumle' as const, title: c.name, en: true, text: c.what, href: '#kurallar/k-' + c.kind, keys: searchWords['kurallar/k-' + c.kind], body: many(c.rule, ...c.say.flat()) })),
     ...rs.rules.map(r => { const d = extra[r.say]; return { kind: 'kural' as const, title: r.want, say: r.say, text: r.how, href: link('kurallar', r.say), body: many(r.vote, d.when, d.avoid) + ' ' + d.line } }),
     ...(kit ? [
       ...chairTalk[kit].map(([title, a, b]) => ({ kind: 'kural' as const, title, en: true, text: a, href: '#kurallar/k-baskan', body: both(b) })),

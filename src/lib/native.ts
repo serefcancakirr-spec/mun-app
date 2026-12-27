@@ -86,6 +86,8 @@ export async function listenBack() {
   if (!isNative()) return
   const { App } = await import('@capacitor/app')
   await App.addListener('backButton', () => {
+    const box = document.querySelector<HTMLDialogElement>('dialog[open]')
+    if (box) return box.close()
     if (['', '#', '#panel'].includes(location.hash)) App.exitApp()
     else if (canStep()) history.back()
     else location.hash = '#panel'

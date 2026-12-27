@@ -8,6 +8,7 @@ import { both } from '../i18n'
 import { printPage } from '../lib/native'
 import { useStore } from '../lib/store'
 import { Select, Text } from '../ui'
+import { Points } from './Points'
 
 const Num = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) =>
   <Text label={label} inputMode="numeric" maxLength={3} value={value} onChange={v => onChange(v.replace(/\D/g, ''))} />
@@ -44,9 +45,10 @@ export function Session() {
   const moment = moments[id].find(m => m[0] === at)
   const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].map(both).join(' ')).includes(f)) })
   const go = (x: string) => document.getElementById(x)?.scrollIntoView({ behavior: 'smooth' })
-  const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
+  const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ['k-point', 'Point ve yield'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
   return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>
     <article><h1>Kurallar</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
+      <p><a href="#kurallar/k-point">Hazır point ve yield cümleleri</a></p>
       <p><a href="#komiteler">Senato, meclis, kriz, mahkeme ya da WTO’da mısın? Komitenin farklı kurallarını buradan öğren</a>.</p>
       <Select label="Kurallar" value={id} onChange={v => { setId(v as RulesetId); setAt('') }} options={rulesetOptions} />
       {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
@@ -60,6 +62,8 @@ export function Session() {
           <dl className="list"><div><dt>{d.at.length ? 'Sen' : 'Bunun yerine'}</dt><dd lang="en">{d.line}</dd></div><div><dt>Başkan</dt><dd lang="en">{d.chair}</dd></div><div><dt>Ne zaman?</dt><dd>{d.when}</dd></div><div><dt>Sık hata</dt><dd>{d.avoid}</dd></div>{d.ref && <div><dt>Kaynakta yeri</dt><dd>{d.ref}</dd></div>}<div><dt>Karar</dt><dd>{r.vote}</dd></div></dl></details> })}</div>
         {!list.length && <p>Sonuç yok. Başka bir kelime dene{at && ' ya da “Hepsini göster”i seç'}.</p>}
         {id === 'hmun' && <details><summary>Hangi öneri önce oylanır?</summary><ol className="order">{motionOrder.map(m => <li key={m} lang="en">{m}</li>)}</ol></details>}</section>
+
+      <Points rules={id} />
 
       {track ? <><section id="k-adim"><h2>Adım adım</h2><p>Kimin ne söylediğini sırayla oku. Sınıfta rolleri paylaşıp canlandırabilirsiniz.</p><Procedures key={track} track={track} />
         {rs.flow && <><h3>Oturum nasıl ilerler?</h3><ol className="flow">{rs.flow.map(([a, b]) => <li key={a}><b>{a}</b><p>{b}</p></li>)}</ol></>}</section>

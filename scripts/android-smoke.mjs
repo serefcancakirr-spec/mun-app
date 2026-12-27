@@ -33,6 +33,12 @@ const day = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10), text =
 
 await step('WebView sürümü', async () => ({ pass: true, more: await run('navigator.userAgent') }))
 await step('ilk açılışta karşılama', () => until(`${text}.includes('Daha önce MUN')`))
+await step('tanıtım penceresi geri tuşuyla kapanıyor', async () => {
+  const seen = [await until(`!!document.querySelector('dialog[open]')`)]
+  sh('adb shell input keyevent 4'); await wait(1500)
+  seen.push(await run(`!document.querySelector('dialog[open]') && localStorage['mun-app-tanitim'] === '1' && ${text}.includes('Daha önce MUN')`))
+  return { pass: seen.every(Boolean), more: seen.join() }
+})
 await step('bütün sayfalar açılıyor', async () => {
   const bad = []
   for (const h of ['panel', 'gorev', 'ogren', 'konular', 'rehber', 'rehber/ilkgun', 'anla', 'ceviri', 'salon', 'kurallar', 'alistirma', 'prova', 'oyun', 'baskan', 'takim', 'ara', 'ara/veto', 'komiteler', 'komiteler/wto', 'munlar', 'rehber/gunluk', 'sohbet', 'sohbet/kriz-para', 'geribildir', 'karakter', 'nasil', 'nasil/karar', 'gizlilik', 'daha']) {

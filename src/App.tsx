@@ -26,6 +26,7 @@ import { isNative, styleBars } from './lib/native'
 import { Remind, RemindWatch } from './pages/Remind'
 import { Privacy } from './pages/Privacy'
 import { HowTo } from './pages/HowTo'
+import { openTour, Tour } from './pages/Tour'
 import { Talks } from './pages/Talk'
 import { Character } from './pages/Character'
 import { Feedback } from './pages/Feedback'
@@ -111,7 +112,7 @@ export function App() {
   const link = (p: { id: string; name: string }) => <a key={p.id} href={'#' + p.id} aria-current={p.id === page.id ? 'page' : undefined}><Icon n={p.id} />{p.name}</a>
   return <div className="app" data-world={page.tab}>
     <header className="side">
-      <div className="brand">{page.id !== 'panel' && <button className="goback" aria-label="Geri, önceki sayfa" onClick={() => goBack(page.tab)}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Geri</button>}<a href="#panel"><Logo /><span>MUN çantası</span></a><a className="seek" href="#ara" aria-label="Sitede ara" title="Sitede ara" aria-current={page.id === 'ara' ? 'page' : undefined}><Icon n="arastir" /></a><LangSwitch /></div>
+      <div className="brand">{page.id !== 'panel' && <button className="goback" aria-label="Geri, önceki sayfa" onClick={() => goBack(page.tab)}><svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Geri</button>}<a href="#panel"><Logo /><span>MUN çantası</span></a>{page.id === 'panel' && <button className="tourask" aria-label="Nasıl kullanılır?" title="Nasıl kullanılır?" onClick={openTour}>?</button>}<a className="seek" href="#ara" aria-label="Sitede ara" title="Sitede ara" aria-current={page.id === 'ara' ? 'page' : undefined}><Icon n="arastir" /></a><LangSwitch /></div>
       <nav id="nav" aria-label="Bölümler">{tabs.map(t => <div key={t.id}>{linksOf(t.id).length > 1 && <h2>{t.id === 'panel' ? 'Planım' : t.name}</h2>}{linksOf(t.id).map(link)}{t.id === 'daha' && link({ id: 'daha', name: 'Yedek ve ayarlar' })}</div>)}</nav>
       {data.conferences.length > 1 && <label className="switch">Konferans<select id="conf-switch" value={conf?.id} onChange={e => update(d => ({ ...d, active: e.target.value }))}>{data.conferences.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
     </header>
@@ -123,7 +124,7 @@ export function App() {
         : <Page key={page.conf ? conf?.id : hash} />}
     </main>
     {page.id !== 'salon' && <nav className="tabbar" aria-label="Ana menü">{tabs.map(t => <a key={t.id} href={'#' + t.id} aria-current={t.id === page.tab ? (t.id === page.id ? 'page' : 'true') : undefined}><Icon n={t.id} />{t.name}</a>)}</nav>}
-    <BadgeWatch /><RemindWatch />
+    <BadgeWatch /><RemindWatch /><Tour first={['panel', 'baslangic', 'katil'].includes(page.id)} />
     {notice && <div className="toast" role="status"><span>{notice.text}</span>{notice.undo && <button onClick={notice.undo}>Geri al</button>}<button onClick={dismiss}>Kapat</button></div>}
   </div>
 }
