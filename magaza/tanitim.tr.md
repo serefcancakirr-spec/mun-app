@@ -1,5 +1,5 @@
 # Uygulama adı (en çok 30)
-MUN çantası: delege rehberi
+MUN çantası
 
 # Kısa açıklama (en çok 80)
 İlk MUN’una gün gün hazırlan, konuşmanı prova et, salonda ne diyeceğini bul.
