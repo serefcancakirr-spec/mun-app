@@ -82,7 +82,7 @@ export function buildDocs({ rules, track, special }: Scope): Doc[] {
     ...rs.rules.map(r => { const d = extra[r.say]; return { kind: 'kural' as const, title: r.want, say: r.say, text: r.how, href: link('kurallar', r.say), body: many(r.vote, d.when, d.avoid) + ' ' + d.line } }),
     ...(kit ? [
       ...chairTalk[kit].map(([title, a, b]) => ({ kind: 'kural' as const, title, en: true, text: a, href: '#kurallar/k-baskan', body: both(b) })),
-      ...book[kit].flatMap(([, list]) => list.map(([, title, text]) => ({ kind: 'kural' as const, title, text, href: '#kurallar/k-kitap' }))),
+      ...book[kit].flatMap(([, list]) => list.map(([title, text]) => ({ kind: 'kural' as const, title, text, href: '#kurallar/k-kitap' }))),
     ] : []),
     ...(special ? specialNeeds[special] : needsFor(rules)).map(n => ({ kind: 'cumle' as const, title: n.t, say: n.lines[0]?.[0], text: n.tip, href: link('salon', n.id), body: n.lines.map(l => `${l[0]} ${both(l[1])}`).join(' ') })),
     ...rescue.map(([say, title]) => ({ kind: 'cumle' as const, title, say, href: '#prova' })),

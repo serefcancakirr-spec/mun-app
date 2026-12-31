@@ -45,13 +45,13 @@ export function Session() {
   const moment = moments[id].find(m => m[0] === at)
   const list = rs.rules.filter(r => { const d = details[r.say]; return (!at || d.at.includes(at)) && (!f || fold([...Object.values(r), d.line, d.when, d.avoid].map(both).join(' ')).includes(f)) })
   const go = (x: string) => document.getElementById(x)?.scrollIntoView({ behavior: 'smooth' })
-  const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ['k-point', 'Point ve yield'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Kural kitabı özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
+  const toc: [string, string][] = [['k-liste', 'Ne yapmak istiyorsun?'], ['k-point', 'Point ve yield'], ...(track ? [['k-adim', 'Adım adım'], ['k-baskan', 'Başkan ne diyor?']] as [string, string][] : []), ['k-oy', 'Oy hesabı'], ...(track ? [['k-kitap', 'Usulün özeti']] as [string, string][] : []), ['k-kart', 'Cep kartı']]
   return <div className="learn"><nav className="toc" aria-label="Sayfadaki bölümler"><ul>{toc.map(([a, b]) => <li key={a}><button onClick={() => go(a)}>{b}</button></li>)}</ul></nav>
     <article><h1>Kurallar</h1><p className="lead">Niyetini bul, İngilizcesini söyle.</p>
       <p><a href="#kurallar/k-point">Hazır point ve yield cümleleri</a></p>
       <p><a href="#komiteler">Senato, meclis, kriz, mahkeme ya da WTO’da mısın? Komitenin farklı kurallarını buradan öğren</a>.</p>
       <Select label="Kurallar" value={id} onChange={v => { setId(v as RulesetId); setAt('') }} options={rulesetOptions} />
-      {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir.</p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
+      {rs.official ? <p>Kaynak: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a>{rs.alsoSource && <> ve <a href={rs.alsoSourceUrl} target="_blank" rel="noopener noreferrer">{rs.alsoSource}</a></>}. Konferansının kural kitabı farklı diyorsa o geçerlidir. Bu uygulamanın Harvard ya da THIMUN ile bağlantısı yoktur. <a href="#kaynaklar">Kaynaklar ve telif</a></p> : <p className="warn">Bu liste yaygın uygulamayı anlatır, resmî bir kitaptan alınmadı. Konferansının kural kitabıyla karşılaştır.</p>}
       <p>Mantığını öğrenmek için: <a href="#rehber/usul">rules of procedure</a>, <a href="#rehber/motion">motion</a>, <a href="#rehber/gsl">GSL</a>, <a href="#rehber/davranis">code of conduct</a>.</p>
 
       <section id="k-liste"><h2>Ne yapmak istiyorsun?</h2>
@@ -70,12 +70,12 @@ export function Session() {
         <section id="k-baskan"><h2>Başkan ne diyor?</h2><p>Duyduğun cümleyi aç: ne demek, sen ne yapmalısın?</p>
           <div className="faq">{chairTalk[track].map(([en, tr, act]) => <details key={en}><summary lang="en">{en}</summary><p><b>Anlamı:</b> {tr}</p><p><b>Sen:</b> {act}</p></details>)}</div>
           <details><summary>Kürsü kalıpları</summary><dl className="list">{rs.phrases?.map(([a, b]) => <div key={a}><dt lang="en">{b}</dt><dd>{a}</dd></div>)}</dl></details></section></>
-        : <section><h2>Örnek konuşmalar</h2><p>Adım adım işlemler, başkanın cümleleri ve kural kitabı özeti Harvard ve THIMUN için var. UNA-USA tarzı akışı Harvard’a yakındır.</p><button onClick={() => { setId('hmun'); setAt(''); scrollTo(0, 0) }}>Harvard usulünü aç</button></section>}
+        : <section><h2>Örnek konuşmalar</h2><p>Adım adım işlemler, başkanın cümleleri ve usulün özeti Harvard ve THIMUN için var. UNA-USA tarzı akışı Harvard’a yakındır.</p><button onClick={() => { setId('hmun'); setAt(''); scrollTo(0, 0) }}>Harvard usulünü aç</button></section>}
 
       <section id="k-oy"><h2>Oy hesabı</h2><p>Sayıları yaz, sonucu ve kaç oy gerektiğini gör.</p><Votes rs={rs} /></section>
 
-      {track && <section id="k-kitap"><h2>Kural kitabı özeti</h2><p>{track === 'hmun' ? 'Harvard rehberindeki 40 maddenin sade Türkçe özeti.' : 'Lahey 2026 kılavuzundaki kuralların sade Türkçe özeti.'} Tam metin için kaynağa bak.</p>
-        <div className="faq">{book[track].map(([h, rows]) => <details key={h}><summary>{h}</summary><dl className="list">{rows.map(([n, t, x]) => <div key={n + t}><dt>{n}. {t}</dt><dd>{x}</dd></div>)}</dl></details>)}</div>
+      {track && <section id="k-kitap"><h2>Usulün özeti</h2><p>Kuralları kendi sorularımızla kısaca anlattık. Resmî metin değildir. Tam ve geçerli metin için {track === 'hmun' ? 'Harvard' : 'THIMUN'} belgesini aç: <a href={rs.sourceUrl} target="_blank" rel="noopener noreferrer">{rs.source}</a></p>
+        <div className="faq">{book[track].map(([h, rows]) => <details key={h}><summary>{h}</summary><dl className="list">{rows.map(([t, x]) => <div key={t}><dt>{t}</dt><dd>{x}</dd></div>)}</dl></details>)}</div>
         {track === 'hmun' ? <p><small>Oylamaya geçme önerisinin oranı 13. maddede açıkça yazmıyor. Amendment için rehberin başka bir bölümü farklı anlatıyor, burada 29. madde esas alındı.</small></p>
           : <><h3>İki THIMUN belgesi nerede ayrılıyor?</h3><div className="versus">{thimunDiffers.map(([a, h, v]) => <div key={a}><h3>{a}</h3><p><b>Lahey 2026</b>{h}</p><p><b>Vakıf kitapçığı</b>{v}</p></div>)}</div></>}</section>}
 

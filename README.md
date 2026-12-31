@@ -23,7 +23,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Metni anla | Delege | Diplomatik kalıpların Türkçe açıklaması |
 | Çeviri | Delege | MUN terimleri, cümleler, ülkeler ve komiteler için iki dilli sözlük, hazır cümle çiftleri, sık çeviri hataları ve serbest metin çevirisi |
 | Yaz | Delege | Position paper, konuşma provası, karar biçimi |
-| Kurallar | Delege | Harvard, THIMUN ve UNA-USA. Kural başına ayrıntı, anlara göre süzme, örnek diyaloglar, oy hesabı, kural kitabı özeti, cep kartı |
+| Kurallar | Delege | Harvard, THIMUN ve UNA-USA. Kural başına ayrıntı, anlara göre süzme, örnek diyaloglar, oy hesabı, usulün özeti, cep kartı |
 | Başkan masası | Chair | Yoklama, konuşmacı listesi, öneri denetimi, caucus sayacı, belge takibi, üç sayım yöntemi, veto, katılım kaydı, kürsü cümleleri |
 | Takım | Danışman | Öğrencilerin ilerleme kodlarını toplama, ders ve alıştırma eksikleri |
 
@@ -70,4 +70,5 @@ Metinler kodda Türkçe yazılır. İngilizcesi `src/i18n/en.json` içindedir, a
 - Sunucu ve hesap yoktur. Veriler kullanıcının cihazında durur. Android’in bulut yedeği kapalıdır, telefondan telefona doğrudan aktarım açıktır.
 - İlerleme kodu şifreli değildir. Ad, ülke, komite, sayılar, biten dersler ve alıştırma sonuçlarını taşır, not içeriği taşımaz.
 - Uygulama tek bir konferansa bağlı değildir. Harvard usulü *HMUN 2027 Guide to Delegate Preparation* belgesine dayanır. UNA-USA listesi yaygın uygulamayı anlatır, resmî kaynaktan doğrulanmamıştır. THIMUN usulü *THIMUN The Hague Student Officer Manual 2026* ile THIMUN Vakfı’nın *General Rules of Procedure* kitapçığına dayanır.
+- Kaynak belgelerin metni kopyalanmaz: bilgi kendi cümlelerimizle ve kendi sıramızla yazılır, belgeye bağlantı verilir. Kaynaklar, bağlantısızlık notu ve açık kaynak lisansları `#kaynaklar` sayfasındadır. Yeni bir kütüphane ya da yazı tipi eklenirse lisansı `src/lib/licenses.ts` içine de eklenmeli.
 - Bu proje Harvard MUN, UNA-USA ya da THIMUN ile bağlantılı değildir.

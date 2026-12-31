@@ -375,7 +375,7 @@ describe('veri', () => {
       for (const x of Object.values(d)) x.at.forEach(a => expect(known).toContain(a))
       for (const m of known) expect(Object.values(d).some(x => x.at.includes(m)), rs.id + m).toBe(true)
     }
-    expect(book.hmun.flatMap(b => b[1].map(r => +r[0]))).toEqual(Array.from({ length: 40 }, (_, i) => i + 1))
+    for (const k of ['hmun', 'thimun'] as const) { const q = book[k].flatMap(b => b[1].map(r => r[0])); expect(new Set(q).size).toBe(q.length); for (const x of q) expect(x).toMatch(/\?$/) }
   })
   it('oylama ve yeter sayı hesabı', () => {
     expect(voteResult(20, 18, 'simple')).toEqual({ pass: true, need: 19, gap: 1 })

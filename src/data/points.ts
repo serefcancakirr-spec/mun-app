@@ -72,7 +72,7 @@ export const sayCards: SayCard[] = [
     not: ['Could the Chair say which side is right?', 'Başkan tarafsızdır, içerik hakkında görüş vermez.'] },
   { only: ['thimun'], kind: 'yield', id: 'baskan', name: 'Yield the floor to the Chair', what: 'Konuşman ve sorular bittiğinde.', rule: 'THIMUN’da kalan süreyi değil, sözün kendisini bırakırsın.',
     say: [['The delegate yields the floor to the Chair.', 'En sık kullanılan cümle.'], ['Thank you for your questions. The delegate yields the floor to the Chair.', 'Sorulardan sonra.'], ['The delegate asks you to vote in favour, and yields the floor to the Chair.', 'Çağrıyla bitirmek için.']],
-    chair: [['Thank you, delegate. Are there any delegations wishing to take the floor?', 'Yeni konuşmacı seçilir.']],
+    chair: [['Thank you, delegate. Which delegations would like to take the floor?', 'Yeni konuşmacı seçilir.']],
     not: ['The delegate leaves now.', 'Sözü bırakmadan kürsüden inme.'] },
   { only: ['thimun'], kind: 'yield', id: 'ulke', name: 'Yield the floor to another delegation', what: 'Aynı fikirdeki bir ülke senden sonra konuşsun istiyorsan.', rule: 'Arka arkaya yalnızca bir kez yapılır. Başkan reddedebilir.',
     say: [['The delegate yields the floor to the delegation of Norway.', 'Müttefikine söz vermek için.'], ['If that is in order, the delegate would like to yield the floor to Norway.', 'Daha kibar bir söyleyiş.'], ['May we yield the floor to you after our speech?', 'Konuşmadan önce müttefikine notla sor.']],
