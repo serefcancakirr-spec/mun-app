@@ -1,7 +1,8 @@
 import { meters, type Crisis, type Directive, type Effect, type Event, type Meter, type Option } from '../data/crisis'
+import type { Form } from '../data/crisisFile'
 
 export type Levels = Record<Meter, number>
-export interface Log { from: string; choice: string; en?: boolean; eff: Effect; after: string; seconds: number }
+export interface Log { from: string; choice: string; en?: boolean; eff: Effect; after: string; seconds: number; /** Yazarak oynanınca delegenin metni, biçimi ve bulunan ayrıntı sayısı */ text?: string; form?: Form; score?: number }
 export interface Play { at: number; levels: Levels; flags: string[]; log: Log[] }
 export const startPlay = (): Play => ({ at: 0, levels: { halk: 45, dost: 45, kasa: 70 }, flags: [], log: [] })
 /** Kriz sürdükçe her aşamada kendiliğinden kaybedilen */
@@ -10,7 +11,7 @@ export const drift: Effect = [-3, -3, 0]
 export const late: Effect = [-8, -6, -2]
 
 export const eventFor = (events: Event[], flags: string[]) => events.find(e => e.if && flags.includes(e.if)) ?? events.find(e => !e.if)!
-const apply = (p: Play, entry: Log, flag?: string): Play => ({
+export const apply = (p: Play, entry: Log, flag?: string): Play => ({
   at: p.at + 1, flags: flag ? [...p.flags, flag] : p.flags, log: [...p.log, entry],
   levels: Object.fromEntries(meters.map(([m], i) => [m, Math.max(0, Math.min(100, p.levels[m] + entry.eff[i] + drift[i]))])) as Levels,
 })

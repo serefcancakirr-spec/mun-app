@@ -1,6 +1,6 @@
 /** Kriz oyunu. Bütün yer ve olaylar hayalîdir. */
 export type Meter = 'halk' | 'dost' | 'kasa'
-export const meters: [Meter, string][] = [['halk', 'Halkın güvenliği'], ['dost', 'Ülkeler arası güven'], ['kasa', 'Kaynaklar']]
+export const meters: [Meter, string][] = [['halk', 'Halkın güvenliği'], ['dost', 'Ülkeler arası güven'], ['kasa', 'Eldeki kaynak']]
 export type Effect = [number, number, number]
 export interface Option { text: string; en?: boolean; eff: Effect; after: string; flag?: string }
 export interface Event { /** Yalnızca bu karar verildiyse gelir */ if?: string; from: string; news: string; ask: string; options: Option[] }

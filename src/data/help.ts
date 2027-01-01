@@ -19,6 +19,6 @@ export const help: [string, string, string][] = [
   ['rehber/kendin', 'Yapay zekâ kullanmadan yazmak istiyorum', 'Kaynaktan kendi cümlene geçmenin yöntemi'],
   ['rehber/karar', 'Karar maddesi yazamıyorum', 'Üç örnek karar ve maddeyi soru sorarak kuran araç'],
   ['oyun', 'Bir komitenin nasıl geçtiğini yaşamak istiyorum', 'On dakikalık oyun: ülkeni seç, kararını oylamadan geçir'],
-  ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Haberlerin peş peşe geldiği üç kriz'],
+  ['oyun/kriz', 'Hızlı karar vermeyi denemek istiyorum', 'Directive yazarak ya da hızlıca seçerek oynanan üç kriz'],
   ['alistirma', 'Oturumdan önce pratik yapmak istiyorum', 'Kısa durumlar ve açıklamaları'],
 ]

@@ -16,7 +16,7 @@ Model United Nations için araştırmadan oylamaya kadar hazırlık uygulaması.
 | Oturum modu | Delege | Salonda tek elle: ihtiyaca göre cümle, konuşma sayacı, ülke tutumlu hızlı not, oylama yardımı |
 | Kürsü provası | Yeni başlayan | Dört basamaklı konuşma provası, cihazda kalan ses kaydı, süre ve hız, tek maddelik öneri |
 | Komite oyunu | Delege | Hayalî ülkelerle on aşamalı oyun. Görüşmeler, sözler ve seçilen maddeler oylamayı belirler |
-| Kriz anı | Delege | Süreli üç hayalî kriz. Haberler, directive yazma ve üç göstergeyi ayakta tutma |
+| Kriz anı | Delege | Üç hayalî kriz. Yazarak (dosya, açık uçlu metin, backroom soruları, örnek metin; `src/data/crisisFile.ts`) ya da hızlı ve seçmeli oynanır |
 | Yazma ve usul | Delege | İlk konferans günü (akış ve çanta listesi), study guide çalışma, QTBA cevaplama ve cevap defteri, araştırma yöntemi, position paper örnekleri, yapay zekâsız yazma, karar yazma, rules of procedure, code of conduct, opening speech, motion, GSL ve başkanlık rehberleri |
 | Konu rehberi | Delege | 17 konu: nedenler, terimler, taraflar, gerçek örnek, öneriler, zor sorular ve komiteye göre bakış |
 | Araştır | Delege | Ülke ve konuya göre hazır aramalar, kaynak notları |

@@ -29,6 +29,8 @@ import { questions } from '../data/questions'
 import * as game from './game'
 import * as kriz from './crisis'
 import { crises } from '../data/crisis'
+import { files } from '../data/crisisFile'
+import { review } from './crisisWrite'
 import { axes, countries as gameCountries, roles, type Draft } from '../data/game'
 import { makeVotes } from './votes'
 import { orders, sets, talks, topicsOf } from '../data/practice'
@@ -241,6 +243,15 @@ describe('veri', () => {
       const run = (good: boolean) => { let p = kriz.startPlay(); while (!kriz.finished(c, p)) { const s = c.steps[p.at]; if ('directive' in s) p = kriz.order(p, s.directive, good ? s.directive.parts.map(x => x.options.findIndex(o => o.points === 2)) : null, 5); else { const e = kriz.eventFor(s.events, p.flags); p = kriz.decide(p, e, good ? e.options[0] : null, 5) } } return p }
       expect(['tam', 'denge']).toContain(kriz.crisisEnding(run(true))); expect(run(true).log).toHaveLength(8); expect(kriz.crisisEnding(run(false))).toBe('coktu')
     }
+  })
+  it('yazılı kriz: dosyalar eksiksiz, örnek metinler dört ayrıntıyı taşır', () => {
+    for (const c of crises) {
+      const f = files[c.id]; expect(f.scenes, c.id).toHaveLength(c.steps.length)
+      c.steps.forEach((s, i) => { expect(f.scenes[i], c.id + i).toHaveLength('events' in s ? s.events.length : 1); for (const x of f.scenes[i]) { expect(x.facts).toHaveLength(3); const r = review(x.form, x.sample); expect(r.list.filter(k => !k.ok).map(k => k.name), x.sample).toEqual([]); expect(r.vague).toBe(false); expect(r.score).toBe(4) } })
+    }
+    expect(review('directive', 'Sahil güvenlik ekipleri yarın sabah 06.00’ya kadar 4 bin kişiyi on iki gemiyle karşı kıyıya taşıyacak ve kurula rapor verecek.').score).toBe(4)
+    expect(review('directive', 'We should help them as soon as possible because this is very bad for the people of this island.')).toMatchObject({ score: 0, vague: true })
+    expect(review('not', 'Merhaba').short).toBe(true); expect(review('basin', '').score).toBe(0)
   })
   it('oyun: üç ülke de iyi oynanınca kazanabilir, kötü oynanınca kaybeder', () => {
     let drafts: Record<string, string>[] = [{}]
