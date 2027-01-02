@@ -1,3 +1,4 @@
+import { limits } from './agenda'
 import { billGaps, billText, briefGaps, briefText, newBrief, newBill, newOrder, orderGaps, orderText, senateResult, shareResult } from './special'
 import { speak, specialDrills, specialNeeds, specialOf } from '../data/special'
 import { questionsFor } from '../data/roles'
@@ -566,4 +567,12 @@ describe('yapıştırılan davet ve geri bildirim', () => {
 
 it('geri: geçmiş yoksa bir üst sayfaya gider', () => {
   for (const [hash, tab, to] of [['#konular/iklim-gocu', 'hazirlan', '#konular'], ['#konular', 'hazirlan', '#hazirlan'], ['#hazirlan', 'hazirlan', '#panel'], ['#katil/2027-01-08/2027-01-10/hmun/x', 'panel', '#panel'], ['#munlar', 'panel', '#panel']]) expect([hash, parentOf(hash, tab)]).toEqual([hash, to])
+})
+
+it('gündem başlığındaki daraltan kelimeleri bulur', () => {
+  const k = (s: string) => limits(s).map(x => x.kind + ':' + x.word.toLowerCase())
+  expect(k('Combating the misuse of artificial intelligence, with a special emphasis on women in the Sahel')).toEqual(['İş:combating', 'Açı:misuse of', 'Açı:artificial intelligence', 'Özel vurgu:with a special emphasis on', 'Kim:women', 'Yer:sahel'])
+  expect(k('Preventing water scarcity by 2030')).toEqual(['İş:preventing', 'Zaman:by 2030'])
+  expect(k('Banking')).toEqual([])
+  expect(k('')).toEqual([])
 })

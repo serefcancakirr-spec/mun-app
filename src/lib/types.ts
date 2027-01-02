@@ -13,6 +13,10 @@ export interface Conference {
   done: string[]
   /** Eski kayıtlarda bulunmaz. */
   qtba?: Qtba[]
+  /** Konferansın kendi gündem başlığı */
+  agenda?: string
+  /** Study guide’da olup konu rehberinde olmayanlar */
+  agendaNotes?: string
   /** Kriz komitesinde yazılan emir ve mesajlar */
   orders?: Order[]
   /** Senatoda yazılan tasarı */

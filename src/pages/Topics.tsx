@@ -7,6 +7,7 @@ import { topics } from '../data/topics'
 import { useStore } from '../lib/store'
 import { Flips, Sides, Steps } from '../play'
 import { Select } from '../ui'
+import { Agenda } from './Agenda'
 
 const google = (q: string) => 'https://www.google.com/search?udm=14&q=' + encodeURIComponent(q)
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
@@ -55,6 +56,7 @@ function TopicPage({ name }: { name: string }) {
   const pack = (...ids: number[]) => <>{ids.map(n => <section key={n}><h2>{sections[n][0]}</h2>{sections[n][1]}</section>)}</>
   const parts = [{ name: 'Sorun', el: pack(0, 1, 2) }, { name: 'Geçmiş', el: pack(3, 6) }, { name: 'Taraflar', el: pack(4, 5) }, { name: 'Fikirler', el: pack(7, 8, 9) }, { name: 'Sen', el: pack(10, 11, 12, 13) }]
   return <article className="lesson"><p className="up"><a href="#konular">Bütün konular</a></p><h1>{name}</h1><div className="topic"><div className="stat"><b>{g.stat.value}</b><p>{g.stat.text}</p><small>{g.stat.source}</small></div><p>{g.summary}</p></div>
+    <Agenda />
     <Steps parts={parts} end={<>
       <div className="row">{data.read?.includes(name) ? <span className="ok">✓ Bu rehberi okudun</span> : <button onClick={() => update(x => ({ ...x, read: [...(x.read ?? []), name] }))}>Okudum</button>}{!conf || conf.topic === name ? <a className="next" href="#arastir">Bu konuyu araştır</a> : <button className="main" onClick={() => { setConf({ topic: name, keywords: t.keywords[0] }); say(`Konun “${name}” oldu.`) }}>Konferans konum yap</button>}</div>
       <p>Sayılar ve gelişmeler {checkedAt} itibarıyladır. Rehber yapay zekâ yardımıyla hazırlandı, öneriler ve cevap yolları tartışma içindir. Konuşmanda kullanmadan önce asıl kaynağı aç ve onu kaynak göster.</p></>} />
@@ -67,6 +69,7 @@ export function Topics() {
   if (name) return <TopicPage key={name} name={name} />
   const mine = conf && depth[conf.topic] ? conf.topic : ''
   return <><h1>Konu rehberi</h1><p className="lead">Konuyu, tarafları ve çözüm fikirlerini Türkçe öğren. Araştırmaya hazır başla.</p>
+    <Agenda />
     {mine && <div className="panel"><h2>Senin konun: {mine}</h2><p>{guides[mine].summary}</p><p><a className="next" href={topicHref(mine)}>Rehberi aç</a></p></div>}
     {topicGroups.map(([t, about, list]) => <section className="stage" key={t}><div><h2>{t}</h2><p>{about}</p></div><ul className="lessons topics">{list.map(x => <li key={x} className={data.read?.includes(x) ? 'done' : ''}><a href={topicHref(x)}>{x}</a>{data.read?.includes(x) && <span className="ok"> ✓ Okundu</span>}<p>{depth[x].caucus.map(c => c[1]).slice(0, 3).join(', ')}</p></li>)}</ul></section>)}
     <p>Konun listede yoksa <a href="#rehber/arastirma">araştırma rehberindeki</a> yöntemle başla.</p></>
